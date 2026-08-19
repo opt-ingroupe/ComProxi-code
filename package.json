@@ -1,0 +1,38 @@
+{
+  "name": "comproxi",
+  "productName": "ComProxi",
+  "version": "1.0.0",
+  "description": "ComProxi — compteur de journée pour une assistance de proximité : clôtures, rythme horaire et propositions mobiles.",
+  "author": "Clément",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "fr.comproxi.app",
+    "productName": "ComProxi",
+    "directories": { "output": "dist" },
+    "files": [
+      "main.js",
+      "Compteur-Proxi.html",
+      "package.json",
+      "build/icon.ico"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "ComProxi.exe"
+    },
+    "compression": "maximum"
+  }
+}

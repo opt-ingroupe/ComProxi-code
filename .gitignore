@@ -1,0 +1,14 @@
+# Dépendances téléchargées depuis Internet.
+# Ne se publient jamais : « npm install » les réinstalle à l'identique
+# à partir de package.json et package-lock.json.
+node_modules/
+
+# Application fabriquée (l'exécutable, ~74 Mo).
+# Il se publie dans les Releases GitHub, pas dans le code source.
+dist/
+
+# Divers
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

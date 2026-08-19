@@ -1,0 +1,72 @@
+╔══════════════════════════════════════════════════════════════╗
+║               COMPROXI — Compteur de journée                   ║
+╚══════════════════════════════════════════════════════════════╝
+
+MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
+
+──────────────────────────────────────────────────────────────
+1. INSTALLER (une seule fois)
+──────────────────────────────────────────────────────────────
+• Copie le fichier « ComProxi.exe » où tu veux :
+  le Bureau, un dossier, une clé USB… peu importe.
+• Il n'y a RIEN à installer. Tu double-cliques, l'application
+  s'ouvre dans sa propre fenêtre. Tu la fermes comme n'importe
+  quel logiciel (la croix en haut à droite).
+
+• Au tout premier lancement, Windows peut afficher un écran bleu
+  « Windows a protégé votre ordinateur » (SmartScreen). C'est
+  NORMAL pour un programme qui n'est pas signé — ce n'est pas un
+  virus, c'est juste un logiciel « maison ».
+      → Clique sur « Informations complémentaires »
+      → puis sur « Exécuter quand même ».
+  Windows ne te le redemandera plus ensuite.
+
+──────────────────────────────────────────────────────────────
+2. FERMER = MISE EN VEILLE (zone de notification / tray)
+──────────────────────────────────────────────────────────────
+• Quand tu cliques sur la croix, l'application NE se ferme PAS :
+  elle se réduit dans la zone de notification, en bas à droite
+  (à côté de l'horloge), et le compteur continue de tourner.
+• Pour la rouvrir : un clic sur son icône (le petit logo bleu à
+  barres) dans cette zone.
+• Pour quitter POUR DE BON : clic droit sur cette icône →
+  « Quitter ComProxi ».
+
+  Astuce Windows 11 : par défaut, Windows range les nouvelles
+  icônes dans le petit menu « ^ » (flèche vers le haut, à gauche
+  des icônes système). Pour garder l'icône ComProxi toujours
+  visible, ouvre ce menu « ^ » et fais-la glisser sur la barre.
+
+──────────────────────────────────────────────────────────────
+3. UTILISER AU QUOTIDIEN
+──────────────────────────────────────────────────────────────
+• En arrivant : clique « ▶ Démarrer ».
+• Au déjeuner / en pause : clique « ⏸ Pause ».
+• Pour compter, sans lâcher tes dossiers des yeux :
+      C = une clôture
+      P = une proposition mobile
+      V = une vente signée (compte aussi comme 1 proposition)
+      A = annuler la dernière action
+      Espace = démarrer / mettre en pause
+• L'anneau central montre ton AVANCE ou ton RETARD en direct
+  sur les 3,5 clôtures / heure.
+
+──────────────────────────────────────────────────────────────
+4. TES DONNÉES
+──────────────────────────────────────────────────────────────
+• Tout reste sur CE poste. Rien ne part sur Internet, aucune
+  donnée client n'est enregistrée — uniquement tes compteurs.
+• Pense à exporter une sauvegarde de temps en temps
+  (onglet « Partage & sauvegarde » → « Exporter la sauvegarde »).
+  Ça te permet de tout retrouver si le poste est réinitialisé
+  ou si tu changes de machine.
+• L'onglet Partage propose aussi un résumé prêt à coller dans
+  Teams, quand tu veux faire un point avec l'équipe.
+
+──────────────────────────────────────────────────────────────
+5. RÉGLAGES
+──────────────────────────────────────────────────────────────
+• L'engrenage ⚙ en haut à droite : prénom, objectif horaire,
+  nombre d'heures, minimum et idéal de propositions mobiles.
+
+Bonne journée, et bonnes clôtures !
