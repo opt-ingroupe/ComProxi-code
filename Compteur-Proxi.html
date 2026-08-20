@@ -143,15 +143,13 @@ input,select{font-family:inherit;font-size:13px}
 }
 .icon-btn:hover{background:var(--panel-2);color:var(--txt)}
 .icon-btn.on{color:var(--green-dark);border-color:var(--green-3);background:var(--green-soft)}
-/* Numéro de version, à gauche de la roue dentée. Écrit en dur : la page
-   ne peut pas lire package.json (isolation complète, aucun pont système).
-   À changer EN MÊME TEMPS que "version" dans package.json. */
-/* Marges négatives : la barre est déjà à saturation dans la fenêtre
-   minimale (900 px). Elles resserrent le numéro contre la roue dentée
-   — ce qui évite un débordement de 3 px, et le rattache visuellement
-   au bouton auquel il se rapporte. */
-.app-ver{font-size:10.5px;color:var(--txt-3);flex:0 0 auto;white-space:nowrap;
-  margin-left:-3px;margin-right:-3px}
+/* Numéro de version, affiché à droite du titre de la fenêtre Réglages.
+   Écrit en dur : la page ne peut pas lire package.json (isolation
+   complète, aucun pont système).
+   ⚠ À changer EN MÊME TEMPS que "version" dans package.json. */
+.app-ver{font-size:12px;font-weight:500;color:var(--txt-3);white-space:nowrap}
+/* Ciblé sur cette seule modale : les autres gardent leur titre normal. */
+#ovlSettings h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 
 .kbd{
   display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;
@@ -498,6 +496,14 @@ textarea.prev{
   .hist-top{grid-template-columns:1fr 1fr}
   .sc-list{grid-template-columns:1fr}
 }
+/* Fenêtre basse : la barre du haut se replie sur trois lignes (~154 px).
+   Collée, elle mangerait jusqu'au tiers de la hauteur utile. On la laisse
+   donc défiler avec le contenu en dessous de 620 px de haut.
+   Choix de Clément le 2026-08-20, en connaissance de la contrepartie :
+   le chrono n'est plus sous les yeux en permanence dans ce cas. */
+@media (max-height:620px){
+  .topbar{position:static}
+}
 </style>
 </head>
 <body>
@@ -553,7 +559,6 @@ textarea.prev{
       </div>
       <button class="icon-btn" id="btnSound" title="Sons (désactivés)">🔇</button>
       <button class="icon-btn" id="btnHelp" title="Raccourcis clavier">?</button>
-      <span class="app-ver" title="Version de ComProxi">v1.1.0</span>
       <button class="icon-btn" id="btnSettings" title="Réglages">⚙</button>
     </div>
   </header>
@@ -706,7 +711,7 @@ textarea.prev{
 <!-- ======================= MODALE RÉGLAGES ======================= -->
 <div class="ovl" id="ovlSettings">
   <div class="modal">
-    <h3>Réglages</h3>
+    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.2.0</span></h3>
     <p class="msub">Tout est enregistré sur ce poste uniquement. Rien ne part sur Internet.</p>
     <div class="frow"><label>Prénom<small>Apparaît dans le résumé partagé</small></label><input type="text" id="setName" placeholder="Clément"></div>
     <div class="frow"><label>Clôtures par heure<small>Objectif imposé</small></label><input type="number" id="setPerHour" step="0.1" min="0.5" max="20"></div>
@@ -1437,11 +1442,40 @@ function bindExport(){
 }
 
 /* ---------- rendu global ---------- */
-function renderAll(){ renderHeader(); renderPace(); renderCounters(); renderChart(); renderGoals(); renderTabs(); }
+function renderAll(){ renderHeader(); renderPace(); renderCounters(); renderChart(); renderGoals(); renderTabs(); publierAuTray(); }
 function tick(){
   ensureDay();
   if (isRunning(D)){ D.lastSeen=Date.now(); if (Date.now()%10000<1000) save(); }
-  renderHeader(); renderPace(); renderCounters();
+  renderHeader(); renderPace(); renderCounters(); publierAuTray();
+}
+
+/* ---------- le pont vers le tray (ajouté le 2026-08-20) ----------
+   Tout ce bloc est SANS EFFET hors de l'application Windows : dans un
+   navigateur, window.comproxi n'existe pas et rien ne se déclenche.
+   C'est voulu — l'aperçu de développement doit continuer de marcher.  */
+
+function publierAuTray(){
+  if (!window.comproxi || !D) return;
+  window.comproxi.publierChiffres({
+    closures : D.closures.length,
+    proposals: D.proposals.length,
+    sales    : salesOf(D),
+    rate     : fmtFixed(rate(), 1)
+  });
+}
+
+if (window.comproxi){
+  window.comproxi.surAction(function(quoi){
+    /* Une fenêtre bloquante attend une réponse qui conditionne le calcul
+       du temps : on refuse de compter tant qu'elle est ouverte, sinon on
+       fausserait la journée sans que personne ne le voie. On montre donc
+       la fenêtre pour que l'utilisateur réponde d'abord. */
+    if (document.querySelector('#ovlWelcome.open, #ovlGap.open')) return;
+
+    if (quoi === 'closure') addClosure();
+    else if (quoi === 'prop') addProposal(false);
+    else if (quoi === 'sale') addProposal(true);
+  });
 }
 
 /* ============================================================ ÉVÉNEMENTS ============================================================ */

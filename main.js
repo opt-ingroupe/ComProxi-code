@@ -7,7 +7,7 @@
 // Aucune connexion réseau ; les données (localStorage) restent
 // dans le dossier utilisateur de l'application, sur ce poste.
 // ============================================================
-const { app, BrowserWindow, Menu, Tray, shell, nativeImage } = require('electron');
+const { app, BrowserWindow, Menu, Tray, shell, nativeImage, ipcMain, screen } = require('electron');
 const path = require('path');
 
 // Identité d'application Windows : nécessaire pour que la barre des tâches
@@ -25,6 +25,7 @@ if (!gotLock) {
 } else {
   let win = null;
   let tray = null;
+  let panneau = null;         // la petite fenêtre colorée du tray
   let isQuitting = false;     // passe à true uniquement quand on veut vraiment quitter
   let trayHintShown = false;  // pour n'expliquer la mise en veille qu'une fois
 
@@ -39,8 +40,14 @@ if (!gotLock) {
     win = new BrowserWindow({
       width: 1280,
       height: 840,
-      minWidth: 900,
-      minHeight: 620,
+      // Minimum abaissé le 2026-08-20 : à 900 px, la fenêtre ne pouvait
+      // pas descendre sous la moitié d'un écran large. La page, elle,
+      // sait déjà se replier — son basculement en colonne unique est
+      // prévu à 880 px et ne pouvait donc jamais se déclencher.
+      // Mesuré : rien ne déborde et aucun texte n'est tronqué jusqu'à
+      // 330 px, sur les cinq onglets. 360 garde une marge de sécurité.
+      minWidth: 360,
+      minHeight: 420,
       backgroundColor: '#EEF2F8',
       title: 'ComProxi',
       autoHideMenuBar: true,          // pas de barre de menus visible
@@ -48,7 +55,10 @@ if (!gotLock) {
       webPreferences: {
         contextIsolation: true,
         nodeIntegration: false,
-        spellcheck: false
+        spellcheck: false,
+        // Le pont vers le tray. Il n'ouvre que deux fonctions nommées,
+        // pas l'accès au système : voir l'en-tête de preload.js.
+        preload: path.join(__dirname, 'preload.js')
       }
     });
 
@@ -81,20 +91,180 @@ if (!gotLock) {
     });
   }
 
+  // Derniers chiffres publiés par la page. Sert au menu du tray et à
+  // l'infobulle. Reste à null tant que la page n'a rien envoyé — au
+  // tout premier lancement, ou si le pont est absent du paquet.
+  let chiffres = null;
+  let attenteDoubleClic = null;  // minuteur qui distingue clic simple et double
+
+  // « 1 clôture » et non « 1 clôtures » : le menu est lu cent fois par jour.
+  const pluriel = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
+
+  ipcMain.on('comproxi:chiffres', (_e, c) => {
+    chiffres = c;
+    if (tray) {
+      tray.setToolTip(
+        'ComProxi — ' + pluriel(c.closures, 'clôture') + ' · ' +
+        pluriel(c.proposals, 'proposition') + ' · ' +
+        pluriel(c.sales, 'vente') + ' · ' + c.rate + '/h'
+      );
+    }
+    // Le panneau, s'il est ouvert, se met à jour en direct : compter
+    // depuis le panneau doit faire bouger ses chiffres sous les yeux.
+    if (panneau && !panneau.isDestroyed()) panneau.webContents.send('panneau:chiffres', c);
+  });
+
+  // ---- le panneau du tray -------------------------------------------
+  // Fenêtre sans cadre et transparente : c'est ce qui permet des coins
+  // arrondis et une ombre portée, impossibles dans un menu Windows.
+  const PANNEAU_L = 320;
+  const PANNEAU_H = 202;
+  let montreA = 0;            // instant du dernier affichage, pour filtrer le blur
+
+  // ---- trace TEMPORAIRE (2026-08-20) --------------------------------
+  // Pour identifier le clignotement au surgissement. Une application à
+  // fenêtre n'écrit rien dans une sortie console sous Windows : on passe
+  // donc par un fichier. À RETIRER une fois le défaut confirmé corrigé.
+  const JOURNAL = path.join(app.getPath('userData'), 'trace-panneau.txt');
+  function tracer(quoi) {
+    try {
+      require('fs').appendFileSync(JOURNAL, Date.now() + ' ms — ' + quoi + '\n');
+    } catch (e) { /* une trace qui échoue ne doit rien casser */ }
+  }
+
+  function creerPanneau() {
+    panneau = new BrowserWindow({
+      width: PANNEAU_L,
+      height: PANNEAU_H,
+      show: false,
+      frame: false,
+      transparent: true,
+      resizable: false,
+      movable: false,
+      minimizable: false,
+      maximizable: false,
+      skipTaskbar: true,      // il n'a rien à faire dans la barre des tâches
+      alwaysOnTop: true,
+      // Transparence déclarée explicitement. Sans elle, Windows peint un
+      // fond opaque sur la première image, ce qui se voit comme un flash
+      // au moment où le panneau surgit.
+      backgroundColor: '#00000000',
+      webPreferences: {
+        contextIsolation: true,
+        nodeIntegration: false,
+        preload: path.join(__dirname, 'preload-panneau.js')
+      }
+    });
+
+    panneau.loadFile(path.join(__dirname, 'panneau.html'));
+
+    // Il se referme dès qu'on clique ailleurs, comme tout panneau surgissant.
+    //
+    // ⚠ Mais PAS tout de suite après son apparition. Cliquer sur l'icône du
+    //   tray donne d'abord le focus à la barre des tâches ; Windows le rend
+    //   ensuite au panneau. Entre les deux, un blur transitoire arrive et
+    //   refermait le panneau à peine ouvert — d'où le clignotement.
+    panneau.on('blur', () => {
+      if (!panneau || panneau.isDestroyed()) return;
+      if (Date.now() - montreA < 250) return;   // blur transitoire : on l'ignore
+      tracer('blur → on cache');
+      panneau.hide();
+    });
+
+    panneau.on('show', () => tracer('show'));
+    panneau.on('hide', () => tracer('hide'));
+    panneau.on('focus', () => tracer('focus'));
+  }
+
+  // Placé juste au-dessus de l'icône, sans jamais sortir de l'écran :
+  // la barre des tâches peut être en haut, à gauche ou à droite.
+  function placerPanneau() {
+    const icone = tray.getBounds();
+    const ecran = screen.getDisplayMatching(icone).workArea;
+
+    let x = Math.round(icone.x + icone.width / 2 - PANNEAU_L / 2);
+    x = Math.max(ecran.x + 4, Math.min(x, ecran.x + ecran.width - PANNEAU_L - 4));
+
+    // Au-dessus de l'icône si elle est en bas de l'écran, en dessous sinon.
+    const enBas = icone.y > ecran.y + ecran.height / 2;
+    const y = enBas ? icone.y - PANNEAU_H + 6 : icone.y + icone.height - 6;
+
+    panneau.setPosition(x, Math.max(ecran.y + 4, y));
+  }
+
+  function montrerPanneau() {
+    if (!panneau || panneau.isDestroyed()) creerPanneau();
+    // Placer AVANT d'afficher : positionner une fenêtre déjà visible la
+    // ferait sauter d'un endroit à l'autre sous les yeux.
+    placerPanneau();
+    if (chiffres) panneau.webContents.send('panneau:chiffres', chiffres);
+    montreA = Date.now();
+    tracer('montrerPanneau');
+    panneau.show();           // show() active et donne le focus sous Windows,
+                              // ce qui suffit à obtenir le blur plus tard.
+  }
+
+  function cacherPanneau() {
+    if (panneau && !panneau.isDestroyed()) panneau.hide();
+  }
+
+  ipcMain.on('panneau:compter', (_e, quoi) => demander(quoi));
+  ipcMain.on('panneau:ouvrir', () => { cacherPanneau(); showWindow(); });
+  ipcMain.on('panneau:fermer', cacherPanneau);
+
+  // Demande une action à la page. Elle seule décide de l'exécuter :
+  // elle refuse tant qu'une fenêtre bloquante attend une réponse,
+  // parce que celle-ci conditionne le calcul du temps travaillé.
+  function demander(quoi) {
+    if (win && !win.isDestroyed()) win.webContents.send('comproxi:action', quoi);
+  }
+
+  // Les menus se construisent AU MOMENT du clic, pour porter les chiffres
+  // du moment. Les reconstruire à chaque message serait inutile.
+
+  // Clic droit : ce qui touche à l'application elle-même.
+  // ⚠ « Quitter ComProxi » ne vit plus QUE là : c'est désormais le seul
+  //   chemin pour sortir de l'application. Ne pas le retirer d'ici.
+  function menuApplication() {
+    return Menu.buildFromTemplate([
+      { label: 'Ouvrir le compteur', click: showWindow },
+      { label: 'Quitter ComProxi', click: () => { isQuitting = true; app.quit(); } }
+    ]);
+  }
+
   function createTray() {
     tray = new Tray(APP_ICON);
     tray.setToolTip('ComProxi — Compteur de journée');
 
-    const menu = Menu.buildFromTemplate([
-      { label: 'Ouvrir le compteur', click: showWindow },
-      { type: 'separator' },
-      { label: 'Quitter ComProxi', click: () => { isQuitting = true; app.quit(); } }
-    ]);
-    tray.setContextMenu(menu);
+    // Trois gestes, trois réponses (choix de Clément, 2026-08-20) :
+    //   clic gauche  → la position du jour + de quoi compter
+    //   double-clic  → la fenêtre, directement
+    //   clic droit   → ouvrir / quitter
+    //
+    // ⚠ Windows émet TOUJOURS un clic simple avant un double-clic. Sans
+    //   précaution, un double-clic ouvrirait donc le menu PUIS la fenêtre.
+    //   On retarde l'affichage du menu le temps de voir venir un second
+    //   clic. 300 ms : au-dessus d'un double-clic ordinaire (~200 ms),
+    //   assez court pour que le menu paraisse immédiat. Si un double-clic
+    //   lent ouvrait quand même le menu, augmenter cette valeur.
+    tray.on('click', () => {
+      if (attenteDoubleClic) return;          // un double-clic est en cours
+      attenteDoubleClic = setTimeout(() => {
+        attenteDoubleClic = null;
+        // Un second clic sur l'icône alors que le panneau est ouvert
+        // doit le refermer, et non le rouvrir au même endroit.
+        if (panneau && !panneau.isDestroyed() && panneau.isVisible()) cacherPanneau();
+        else montrerPanneau();
+      }, 300);
+    });
 
-    // Clic simple (ou double) sur l'icône du tray : on rouvre la fenêtre.
-    tray.on('click', showWindow);
-    tray.on('double-click', showWindow);
+    tray.on('double-click', () => {
+      if (attenteDoubleClic) { clearTimeout(attenteDoubleClic); attenteDoubleClic = null; }
+      cacherPanneau();
+      showWindow();
+    });
+
+    tray.on('right-click', () => tray.popUpContextMenu(menuApplication()));
   }
 
   app.on('second-instance', showWindow);
@@ -102,6 +272,7 @@ if (!gotLock) {
   app.whenReady().then(() => {
     createWindow();
     createTray();
+    creerPanneau();   // créé caché, pour qu'il surgisse sans temps de chargement
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow(); else showWindow();
     });

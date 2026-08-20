@@ -1,7 +1,7 @@
 {
   "name": "comproxi",
   "productName": "ComProxi",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "ComProxi — compteur de journée pour une assistance de proximité : clôtures, rythme horaire et propositions mobiles.",
   "author": "Clément",
   "license": "UNLICENSED",
@@ -21,7 +21,10 @@
     "directories": { "output": "dist" },
     "files": [
       "main.js",
+      "preload.js",
+      "preload-panneau.js",
       "Compteur-Proxi.html",
+      "panneau.html",
       "package.json",
       "build/icon.ico"
     ],
