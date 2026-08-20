@@ -143,6 +143,15 @@ input,select{font-family:inherit;font-size:13px}
 }
 .icon-btn:hover{background:var(--panel-2);color:var(--txt)}
 .icon-btn.on{color:var(--green-dark);border-color:var(--green-3);background:var(--green-soft)}
+/* Numéro de version, à gauche de la roue dentée. Écrit en dur : la page
+   ne peut pas lire package.json (isolation complète, aucun pont système).
+   À changer EN MÊME TEMPS que "version" dans package.json. */
+/* Marges négatives : la barre est déjà à saturation dans la fenêtre
+   minimale (900 px). Elles resserrent le numéro contre la roue dentée
+   — ce qui évite un débordement de 3 px, et le rattache visuellement
+   au bouton auquel il se rapporte. */
+.app-ver{font-size:10.5px;color:var(--txt-3);flex:0 0 auto;white-space:nowrap;
+  margin-left:-3px;margin-right:-3px}
 
 .kbd{
   display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;
@@ -544,6 +553,7 @@ textarea.prev{
       </div>
       <button class="icon-btn" id="btnSound" title="Sons (désactivés)">🔇</button>
       <button class="icon-btn" id="btnHelp" title="Raccourcis clavier">?</button>
+      <span class="app-ver" title="Version de ComProxi">v1.1.0</span>
       <button class="icon-btn" id="btnSettings" title="Réglages">⚙</button>
     </div>
   </header>
