@@ -120,17 +120,8 @@ if (!gotLock) {
   const PANNEAU_L = 320;
   const PANNEAU_H = 202;
   let montreA = 0;            // instant du dernier affichage, pour filtrer le blur
+  let panneauOuvert = false;  // état voulu — la fenêtre, elle, reste toujours affichée
 
-  // ---- trace TEMPORAIRE (2026-08-20) --------------------------------
-  // Pour identifier le clignotement au surgissement. Une application à
-  // fenêtre n'écrit rien dans une sortie console sous Windows : on passe
-  // donc par un fichier. À RETIRER une fois le défaut confirmé corrigé.
-  const JOURNAL = path.join(app.getPath('userData'), 'trace-panneau.txt');
-  function tracer(quoi) {
-    try {
-      require('fs').appendFileSync(JOURNAL, Date.now() + ' ms — ' + quoi + '\n');
-    } catch (e) { /* une trace qui échoue ne doit rien casser */ }
-  }
 
   function creerPanneau() {
     panneau = new BrowserWindow({
@@ -158,22 +149,34 @@ if (!gotLock) {
 
     panneau.loadFile(path.join(__dirname, 'panneau.html'));
 
-    // Il se referme dès qu'on clique ailleurs, comme tout panneau surgissant.
+    // ⚠ CŒUR DE LA CORRECTION DU CLIGNOTEMENT (2026-08-20)
+    // Cette fenêtre est affichée UNE FOIS, au démarrage, et ne l'est
+    // plus jamais ensuite : on la rend invisible en jouant sur son
+    // opacité, jamais en la masquant.
     //
-    // ⚠ Mais PAS tout de suite après son apparition. Cliquer sur l'icône du
-    //   tray donne d'abord le focus à la barre des tâches ; Windows le rend
-    //   ensuite au panneau. Entre les deux, un blur transitoire arrive et
-    //   refermait le panneau à peine ouvert — d'où le clignotement.
-    panneau.on('blur', () => {
-      if (!panneau || panneau.isDestroyed()) return;
-      if (Date.now() - montreA < 250) return;   // blur transitoire : on l'ignore
-      tracer('blur → on cache');
-      panneau.hide();
+    // Pourquoi : masquer une fenêtre transparente fait jeter à Windows
+    // l'image qu'il en avait composée. Au réaffichage il doit tout
+    // repeindre, et cela se voit — le panneau paraissait s'ouvrir, se
+    // refermer et se rouvrir. Mesuré par la trace : un seul show et un
+    // seul hide, donc le défaut n'était pas dans l'enchaînement des
+    // fenêtres mais bien dans leur peinture.
+    //
+    // showInactive() plutôt que show() : la fenêtre se met en place sans
+    // voler le focus à ce que Clément est en train de faire.
+    panneau.once('ready-to-show', () => {
+      panneau.setOpacity(0);
+      panneau.setIgnoreMouseEvents(true);   // invisible ET transparente aux clics
+      panneau.showInactive();
     });
 
-    panneau.on('show', () => tracer('show'));
-    panneau.on('hide', () => tracer('hide'));
-    panneau.on('focus', () => tracer('focus'));
+    // Il se referme dès qu'on clique ailleurs, comme tout panneau surgissant.
+    // Le filtre des 250 ms évite qu'un blur transitoire, juste après
+    // l'ouverture, ne le referme aussitôt.
+    panneau.on('blur', () => {
+      if (!panneau || panneau.isDestroyed() || !panneauOuvert) return;
+      if (Date.now() - montreA < 250) return;
+      cacherPanneau();
+    });
   }
 
   // Placé juste au-dessus de l'icône, sans jamais sortir de l'écran :
@@ -192,20 +195,28 @@ if (!gotLock) {
     panneau.setPosition(x, Math.max(ecran.y + 4, y));
   }
 
+  // Rendre visible = remonter l'opacité. La fenêtre, elle, était déjà là.
   function montrerPanneau() {
     if (!panneau || panneau.isDestroyed()) creerPanneau();
-    // Placer AVANT d'afficher : positionner une fenêtre déjà visible la
-    // ferait sauter d'un endroit à l'autre sous les yeux.
+    // Positionner pendant qu'elle est encore invisible : sinon on la
+    // verrait sauter d'un endroit à l'autre.
     placerPanneau();
     if (chiffres) panneau.webContents.send('panneau:chiffres', chiffres);
     montreA = Date.now();
-    tracer('montrerPanneau');
-    panneau.show();           // show() active et donne le focus sous Windows,
-                              // ce qui suffit à obtenir le blur plus tard.
+    panneauOuvert = true;
+    panneau.setIgnoreMouseEvents(false);
+    panneau.setOpacity(1);
+    panneau.focus();          // indispensable : sans focus, pas de blur, donc
+                              // le panneau ne se refermerait jamais tout seul.
   }
 
+  // Refermer = redescendre l'opacité et laisser passer les clics.
+  // On ne masque PAS : c'est ce qui provoquait le clignotement.
   function cacherPanneau() {
-    if (panneau && !panneau.isDestroyed()) panneau.hide();
+    if (!panneau || panneau.isDestroyed()) return;
+    panneauOuvert = false;
+    panneau.setOpacity(0);
+    panneau.setIgnoreMouseEvents(true);
   }
 
   ipcMain.on('panneau:compter', (_e, quoi) => demander(quoi));
@@ -253,7 +264,10 @@ if (!gotLock) {
         attenteDoubleClic = null;
         // Un second clic sur l'icône alors que le panneau est ouvert
         // doit le refermer, et non le rouvrir au même endroit.
-        if (panneau && !panneau.isDestroyed() && panneau.isVisible()) cacherPanneau();
+        // On se fie à panneauOuvert, pas à isVisible() : la fenêtre est
+        // désormais TOUJOURS visible au sens de Windows, même invisible
+        // à l'œil (voir la correction du clignotement).
+        if (panneauOuvert) cacherPanneau();
         else montrerPanneau();
       }, 300);
     });
