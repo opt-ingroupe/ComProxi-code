@@ -56,10 +56,26 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
       C = une clôture
       P = une proposition mobile
       V = une vente signée (compte aussi comme 1 proposition)
-      A = annuler la dernière action
+      A = annuler la dernière action, quelle qu'elle soit
       Espace = démarrer / mettre en pause
+
+• Chaque catégorie a AUSSI son propre « ↩ annuler », sous son
+  bouton : il ne retire que de cette catégorie-là. Annuler une
+  proposition ne touche jamais une vente.
 • L'anneau central montre ton AVANCE ou ton RETARD en direct
-  sur les 3,5 clôtures / heure.
+  sur ton CPH attendu (3,5 clôtures par heure).
+
+• TROIS TAUX, ET C'EST TOUT CE QU'IL FAUT RETENIR :
+      CPH = clôtures par heure   (attendu : 3,5)
+      PPH = propositions / heure (attendu : 1)
+      VPH = ventes par heure     (déduit des ventes du mois)
+
+• DEUX VUES, en haut de l'écran :
+      « Aujourd'hui »  → où tu en es de ta journée.
+      « Ce mois-ci »   → où tu en es du mois, et surtout
+                         CE QU'IL TE RESTE À FAIRE.
+  C'est le mois que l'entreprise regarde : les taux y sont
+  instables les premiers jours, puis ils se stabilisent.
 
 ──────────────────────────────────────────────────────────────
 4. TES DONNÉES
@@ -76,7 +92,17 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
 ──────────────────────────────────────────────────────────────
 5. RÉGLAGES
 ──────────────────────────────────────────────────────────────
-• L'engrenage ⚙ en haut à droite : prénom, objectif horaire,
-  nombre d'heures, minimum et idéal de propositions mobiles.
+• L'engrenage ⚙ en haut à droite : prénom, CPH attendu,
+  heures d'une journée, PPH attendu, ventes attendues par
+  mois, ventes idéales par jour.
+
+• LES HEURES D'UNE JOURNÉE SONT UN PLANCHER : si tu pointes
+  moins de 7 h, l'application en compte quand même 7. Si tu
+  dépasses, c'est ton temps réel qui compte, et ton objectif
+  du jour monte avec lui.
+
+• Chaque réglage affiche en dessous ce que ça donne PAR JOUR,
+  pour que tu vérifies d'un coup d'œil que tu as tapé le
+  bon chiffre.
 
 Bonne journée, et bonnes clôtures !

@@ -122,7 +122,8 @@ if (!gotLock) {
       tray.setToolTip(
         'ComProxi — ' + pluriel(c.closures, 'clôture') + ' · ' +
         pluriel(c.proposals, 'proposition') + ' · ' +
-        pluriel(c.sales, 'vente') + ' · ' + c.rate + '/h'
+        pluriel(c.sales, 'vente') + ' · CPH ' + c.cph +
+        (c.moisCph !== undefined ? '  |  Ce mois : CPH ' + c.moisCph + ' · ' + c.moisVentes + '/' + c.moisCible + ' ventes' : '')
       );
     }
     // Le panneau, s'il est ouvert, se met à jour en direct : compter

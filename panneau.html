@@ -62,6 +62,17 @@
   .s-sale b{color:var(--amber)}
   .s-rate b{color:var(--txt)}
 
+  /* ---------- où on en est du MOIS ----------
+     L'entreprise juge le CPH et les ventes sur le mois, et le panneau
+     est souvent le seul endroit qu'on ouvre de la journée. */
+  .mois{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:6px 12px; background:var(--panel);
+    border-bottom:1px solid var(--line);
+    font-size:10px; color:var(--txt-3); font-weight:600; white-space:nowrap;
+  }
+  .mois b{color:var(--txt-2); font-weight:750}
+
   /* ---------- le pilotage du temps ---------- */
   .pilote{display:grid; grid-template-columns:1fr auto; gap:8px; padding:10px 10px 0}
   .p{
@@ -122,7 +133,12 @@
     <div class="stat s-clo"><b id="nClo">0</b><span>clôtures</span></div>
     <div class="stat s-prop"><b id="nProp">0</b><span>prop.</span></div>
     <div class="stat s-sale"><b id="nSale">0</b><span>ventes</span></div>
-    <div class="stat s-rate"><b id="nRate">0,0</b><span>par heure</span></div>
+    <div class="stat s-rate"><b id="nRate">0,0</b><span>CPH</span></div>
+  </div>
+
+  <div class="mois">
+    <span>Ce mois · CPH <b id="mCph">0,00</b></span>
+    <span>Ventes <b id="mVentes">0</b> / <span id="mCible">10</span></span>
   </div>
 
   <div class="pilote">
@@ -175,7 +191,15 @@
     $('nClo').textContent  = c.closures;
     $('nProp').textContent = c.proposals;
     $('nSale').textContent = c.sales;
-    $('nRate').textContent = c.rate;
+    $('nRate').textContent = c.cph;
+    /* Une vieille page (ou l'aperçu navigateur) n'envoie pas le mois :
+       on laisse alors les valeurs en place plutôt que d'afficher
+       « undefined » — le panneau n'invente jamais un chiffre. */
+    if (c.moisCph !== undefined){
+      $('mCph').textContent    = c.moisCph;
+      $('mVentes').textContent = c.moisVentes;
+      $('mCible').textContent  = c.moisCible;
+    }
     etat.running = !!c.running;
     etat.ended   = !!c.ended;
     etat.started = !!c.started;
