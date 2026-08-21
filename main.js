@@ -19,6 +19,18 @@ app.setAppUserModelId('fr.comproxi.app');
 const APP_ICON = nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.ico'));
 
 // Une seule instance : un second lancement ramène/réaffiche la fenêtre existante.
+// Windows nous lance avec cet argument quand ComProxi est réglé pour
+// démarrer tout seul : la fenêtre reste alors fermée et seule l'icône de
+// la zone de notification apparaît. Lancé à la main, rien ne change.
+const demarrageDiscret = process.argv.includes('--discret');
+
+// Le vrai fichier ComProxi.exe, et non la copie déballée dans le dossier
+// temporaire au lancement — c'est CE chemin qu'on inscrit dans Windows.
+// Sans ça, l'entrée pointerait vers un dossier disparu au redémarrage.
+function cheminExecutable() {
+  return process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+}
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
@@ -51,6 +63,10 @@ if (!gotLock) {
       backgroundColor: '#EEF2F8',
       title: 'ComProxi',
       autoHideMenuBar: true,          // pas de barre de menus visible
+      // Démarrage automatique : la fenêtre est créée mais pas montrée. Elle
+      // charge quand même la page, donc le tray affiche les bons chiffres
+      // dès le premier clic, sans temps de chargement.
+      show: !demarrageDiscret,
       icon: APP_ICON,
       webPreferences: {
         contextIsolation: true,
@@ -118,7 +134,11 @@ if (!gotLock) {
   // Fenêtre sans cadre et transparente : c'est ce qui permet des coins
   // arrondis et une ombre portée, impossibles dans un menu Windows.
   const PANNEAU_L = 320;
-  const PANNEAU_H = 202;
+  // Hauteur de DÉPART seulement : le panneau mesure son contenu au
+  // chargement et nous renvoie sa vraie hauteur (canal panneau:hauteur).
+  // Un chiffre figé ici finit toujours par couper le bas du panneau le
+  // jour où on lui ajoute une ligne — c'est arrivé le 2026-08-20.
+  let panneauH = 202;
   let montreA = 0;            // instant du dernier affichage, pour filtrer le blur
   let panneauOuvert = false;  // état voulu — la fenêtre, elle, reste toujours affichée
 
@@ -126,7 +146,7 @@ if (!gotLock) {
   function creerPanneau() {
     panneau = new BrowserWindow({
       width: PANNEAU_L,
-      height: PANNEAU_H,
+      height: panneauH,
       show: false,
       frame: false,
       transparent: true,
@@ -190,7 +210,7 @@ if (!gotLock) {
 
     // Au-dessus de l'icône si elle est en bas de l'écran, en dessous sinon.
     const enBas = icone.y > ecran.y + ecran.height / 2;
-    const y = enBas ? icone.y - PANNEAU_H + 6 : icone.y + icone.height - 6;
+    const y = enBas ? icone.y - panneauH + 6 : icone.y + icone.height - 6;
 
     panneau.setPosition(x, Math.max(ecran.y + 4, y));
   }
@@ -220,8 +240,53 @@ if (!gotLock) {
   }
 
   ipcMain.on('panneau:compter', (_e, quoi) => demander(quoi));
+  // La page pilote le temps depuis le panneau : démarrer, pause, terminer.
+  ipcMain.on('panneau:piloter', (_e, quoi) => demander(quoi));
+  // La page réclame la fenêtre pour poser une question à l'utilisateur.
+  ipcMain.on('comproxi:montrer', () => { cacherPanneau(); showWindow(); });
+
+  // ---- Lancement au démarrage de Windows -------------------------------
+  // Seule fonction de ce programme qui touche à Windows au-delà de sa propre
+  // fenêtre. Elle est NOMMÉE et fait UNE chose : poser ou retirer l'entrée de
+  // démarrage. Ce n'est pas un accès générique au système, et il ne faut pas
+  // qu'elle en devienne un.
+  function optionsDemarrage() {
+    return { path: cheminExecutable(), args: ['--discret'] };
+  }
+  ipcMain.handle('comproxi:demarrage-lire', () => {
+    try {
+      return { ok: true, actif: app.getLoginItemSettings(optionsDemarrage()).openAtLogin, chemin: cheminExecutable() };
+    } catch (e) {
+      return { ok: false, erreur: String(e && e.message || e) };
+    }
+  });
+  ipcMain.handle('comproxi:demarrage-regler', (_e, actif) => {
+    try {
+      app.setLoginItemSettings(Object.assign({ openAtLogin: !!actif }, optionsDemarrage()));
+      // On relit plutôt que de faire confiance : c'est Windows qui décide,
+      // et une stratégie d'entreprise peut refuser l'écriture en silence.
+      const relu = app.getLoginItemSettings(optionsDemarrage()).openAtLogin;
+      return { ok: relu === !!actif, actif: relu, chemin: cheminExecutable() };
+    } catch (e) {
+      return { ok: false, erreur: String(e && e.message || e) };
+    }
+  });
   ipcMain.on('panneau:ouvrir', () => { cacherPanneau(); showWindow(); });
   ipcMain.on('panneau:fermer', cacherPanneau);
+
+  // Le panneau annonce la hauteur qu'il lui faut. Bornes larges mais
+  // présentes : une valeur folle venue d'un défaut de mise en page ne doit
+  // pas produire une fenêtre de 4 000 px.
+  ipcMain.on('panneau:hauteur', (_e, h) => {
+    h = Math.max(120, Math.min(600, Math.round(h || 0)));
+    if (!panneau || panneau.isDestroyed() || !h || h === panneauH) return;
+    panneauH = h;
+    const b = panneau.getBounds();
+    panneau.setBounds({ x: b.x, y: b.y, width: PANNEAU_L, height: panneauH });
+    // La position se calcule à partir de la hauteur : la refaire, sinon le
+    // panneau resterait accroché au haut de son ancien cadre.
+    if (tray) placerPanneau();
+  });
 
   // Demande une action à la page. Elle seule décide de l'exécuter :
   // elle refuse tant qu'une fenêtre bloquante attend une réponse,

@@ -3,7 +3,7 @@
      ComProxi — le panneau du tray.
 
      Petite fenêtre sans cadre qui surgit au-dessus de l'icône de la
-     zone de notification. Elle sert à compter sans ouvrir
+     zone de notification. Elle sert à compter et à pointer sans ouvrir
      l'application, et reprend la palette exacte de Compteur-Proxi.html
      pour qu'on reconnaisse l'outil au premier coup d'œil.
 
@@ -62,6 +62,20 @@
   .s-sale b{color:var(--amber)}
   .s-rate b{color:var(--txt)}
 
+  /* ---------- le pilotage du temps ---------- */
+  .pilote{display:grid; grid-template-columns:1fr auto; gap:8px; padding:10px 10px 0}
+  .p{
+    border:1px solid var(--line); background:var(--panel-2); color:var(--txt-2);
+    border-radius:9px; cursor:pointer; font-family:inherit;
+    font-size:11px; font-weight:700; padding:8px 12px;
+    transition:background .13s, color .13s, border-color .13s;
+  }
+  .p:hover{background:#fff; color:var(--txt); border-color:var(--txt-3)}
+  .p--marche{background:#EAF7F1; border-color:#A9E2CB; color:var(--green-dark)}
+  .p--fin{color:var(--txt-3)}
+  .p--fin:hover{background:#FDF2F1; border-color:#F0B7B0; color:#B42318}
+  .p[hidden]{display:none}
+
   /* ---------- les trois boutons ---------- */
   .boutons{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; padding:10px}
   .b{
@@ -111,6 +125,11 @@
     <div class="stat s-rate"><b id="nRate">0,0</b><span>par heure</span></div>
   </div>
 
+  <div class="pilote">
+    <button class="p" id="pToggle">▶ Démarrer</button>
+    <button class="p p--fin" id="pFin" hidden>■ Terminer</button>
+  </div>
+
   <div class="boutons">
     <button class="b b-clo"  id="bClo"><span class="plus">+1</span><span class="quoi">Clôture</span></button>
     <button class="b b-prop" id="bProp"><span class="plus">+1</span><span class="quoi">Proposition</span></button>
@@ -127,16 +146,56 @@
 <script>
   function $(id){ return document.getElementById(id); }
 
+  // Hors de l'application Windows — par exemple dans l'aperçu de
+  // développement ouvert au navigateur — le pont n'existe pas. Sans ce
+  // repli, la première ligne qui l'appelle emporte TOUT le script : plus
+  // aucun bouton ne répond et le panneau devient inspectable par personne.
+  var muet = function(){};
+  var pont = window.panneau || { surChiffres:muet, compter:muet, piloter:muet, hauteur:muet, ouvrir:muet, fermer:muet };
+
+  // La fenêtre qui nous contient a une hauteur fixée par main.js. Si notre
+  // contenu grandit — une ligne de boutons en plus — le bas est coupé, sans
+  // le moindre signal. On mesure donc, et on le dit.
+  var derniereHauteur = 0;
+  function annoncerHauteur(){
+    var carte = document.querySelector('.carte');
+    if (!carte) return;
+    // + les marges du body : la fenêtre est transparente et l'ombre portée
+    // a besoin de cette place pour ne pas être rognée.
+    var marges = parseFloat(getComputedStyle(document.body).paddingTop)
+               + parseFloat(getComputedStyle(document.body).paddingBottom);
+    var h = Math.ceil(carte.getBoundingClientRect().height + marges);
+    if (h === derniereHauteur) return;   // sinon un message par seconde
+    derniereHauteur = h;
+    pont.hauteur(h);
+  }
+
   // Les chiffres arrivent de main.js, qui les tient de la page principale.
-  window.panneau.surChiffres(function(c){
+  pont.surChiffres(function(c){
     $('nClo').textContent  = c.closures;
     $('nProp').textContent = c.proposals;
     $('nSale').textContent = c.sales;
     $('nRate').textContent = c.rate;
+    etat.running = !!c.running;
+    etat.ended   = !!c.ended;
+    etat.started = !!c.started;
+    majPilotage();
   });
 
+  // Le panneau ne DÉDUIT rien de l'état : il l'affiche. Si la page ne dit
+  // rien (vieille version, aperçu navigateur), on reste sur « Démarrer ».
+  var etat = { running:false, ended:false, started:false };
+  function majPilotage(){
+    var b = $('pToggle');
+    b.textContent = etat.ended ? '▶ Reprendre' : (etat.running ? '⏸ Pause' : '▶ Démarrer');
+    b.classList.toggle('p--marche', etat.running);
+    // Terminer n'a de sens que sur une journée commencée et pas encore close.
+    $('pFin').hidden = !(etat.started && !etat.ended);
+    annoncerHauteur();
+  }
+
   function compter(quoi, bouton){
-    window.panneau.compter(quoi);
+    pont.compter(quoi);
     bouton.classList.remove('recu');
     void bouton.offsetWidth;      // force le rejeu de l'animation
     bouton.classList.add('recu');
@@ -145,11 +204,18 @@
   $('bClo').addEventListener('click',  function(){ compter('closure', this); });
   $('bProp').addEventListener('click', function(){ compter('prop', this); });
   $('bSale').addEventListener('click', function(){ compter('sale', this); });
-  $('bOuvrir').addEventListener('click', function(){ window.panneau.ouvrir(); });
+  $('pToggle').addEventListener('click', function(){ pont.piloter('toggle'); });
+  $('pFin').addEventListener('click',   function(){ pont.piloter('end'); });
+  $('bOuvrir').addEventListener('click', function(){ pont.ouvrir(); });
 
   // Échap referme le panneau, comme n'importe quelle fenêtre surgissante.
+  // Au chargement : la mesure ne vaut que si les polices sont posées.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(annoncerHauteur);
+  window.addEventListener('load', annoncerHauteur);
+  annoncerHauteur();
+
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape') window.panneau.fermer();
+    if (e.key === 'Escape') pont.fermer();
   });
 </script>
 </body>

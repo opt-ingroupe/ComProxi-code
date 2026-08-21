@@ -15,7 +15,7 @@ html,body{margin:0;padding:0}
 :root{
   --blue:#2563EB;   --blue-2:#3B82F6;  --blue-3:#93B4F7;  --blue-dark:#1E4FC4;  --blue-soft:#EAF1FE;
   --green:#0FB57E;  --green-2:#12C98C; --green-3:#8FE3C7; --green-dark:#0A8E63; --green-soft:#E7F7F1;
-  --amber:#E8930C;  --amber-soft:#FDF1DC;
+  --amber:#E8930C;  --amber-2:#F5A623;  --amber-dark:#B87309;  --amber-soft:#FDF1DC;
   --red:#E11D48;    --red-soft:#FDE7EC;
 
   --bg:#EEF2F8;
@@ -272,11 +272,17 @@ input,select{font-family:inherit;font-size:13px}
 
 /* ==================== GRAPHIQUE HEURES ====================
    Géométrie déterministe : zone de tracé de hauteur fixe (--plot)
-   au-dessus d'une ligne de libellés fixe (--lblh). Deux barres par
-   heure : clôtures (bleu) et propositions (vert). */
+   au-dessus d'une ligne de libellés fixe (--lblh). TROIS barres par
+   heure : clôtures (bleu), propositions (vert) et ventes signées (ambre).
+   La barre verte ne compte QUE les propositions non signées : une vente
+   reste une proposition dans les compteurs, mais la faire monter dans les
+   deux barres à la fois rendrait le graphique illisible. Vert + ambre =
+   le total des propositions de l'heure. */
 .chart{
   --plot:150px; --lblh:20px; --ptop:16px;
-  position:relative;height:186px;display:flex;align-items:stretch;gap:7px;padding-top:var(--ptop);
+  position:relative;height:186px;padding-top:var(--ptop);
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  align-items:stretch;gap:7px;
 }
 .chart-line{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--blue-3);pointer-events:none}
 .chart-line span{
@@ -287,20 +293,22 @@ input,select{font-family:inherit;font-size:13px}
 .col{flex:1 1 0;position:relative;min-width:0}
 .col .bars{
   position:absolute;left:0;right:0;top:0;bottom:var(--lblh);
-  display:flex;align-items:flex-end;justify-content:center;gap:3px;
+  display:flex;align-items:flex-end;justify-content:center;gap:2px;
 }
 .col .bar{
-  width:15px;max-width:34%;border-radius:4px 4px 2px 2px;position:relative;
+  width:14px;max-width:29%;border-radius:4px 4px 2px 2px;position:relative;
   transition:height .5s cubic-bezier(.2,.8,.2,1);
 }
 .bar--clo{background:linear-gradient(180deg,var(--blue-2),var(--blue))}
 .bar--prop{background:linear-gradient(180deg,var(--green-2),var(--green))}
+.bar--sale{background:linear-gradient(180deg,var(--amber-2),var(--amber))}
 .col .bv{
   position:absolute;top:-14px;left:50%;transform:translateX(-50%);
   font-size:10px;font-weight:700;white-space:nowrap;
 }
 .bar--clo .bv{color:var(--blue-dark)}
 .bar--prop .bv{color:var(--green-dark)}
+.bar--sale .bv{color:var(--amber-dark)}
 .col .bl{
   position:absolute;left:0;right:0;bottom:0;
   height:var(--lblh);line-height:var(--lblh);
@@ -317,11 +325,12 @@ input,select{font-family:inherit;font-size:13px}
   position:absolute;inset:0;display:grid;place-items:center;
   font-size:11.5px;color:var(--txt-3);text-align:center;padding:0 20px;line-height:1.5;
 }
-.chart-legend{display:flex;align-items:center;gap:13px;font-size:10.5px;color:var(--txt-2)}
+.chart-legend{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;font-size:10.5px;color:var(--txt-2)}
 .chart-legend i{display:inline-flex;align-items:center;gap:5px}
 .chart-legend .sw{width:9px;height:9px;border-radius:3px;display:inline-block}
 .chart-legend .sw--clo{background:var(--blue)}
 .chart-legend .sw--prop{background:var(--green)}
+.chart-legend .sw--sale{background:var(--amber)}
 .chart-legend .sw--line{width:13px;height:0;border-top:1px dashed var(--blue-3)}
 
 /* ==================== OBJECTIFS ==================== */
@@ -452,6 +461,20 @@ textarea.prev{
 }
 .frow input[type=text]{width:154px;text-align:left}
 .frow input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+/* Interrupteur — réservé aux réglages qui n'ont que deux états. */
+.frow input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;flex:0 0 auto;
+  width:44px;height:24px;border-radius:99px;cursor:pointer;position:relative;
+  background:var(--line-2);border:1px solid var(--line-2);
+  transition:background .16s ease,border-color .16s ease;
+}
+.frow input[type=checkbox]::after{
+  content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(23,32,46,.28);transition:transform .16s ease;
+}
+.frow input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}
+.frow input[type=checkbox]:checked::after{transform:translateX(20px)}
+.frow.hors-appli{display:none}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .danger-zone{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .danger-zone .dz-t{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
@@ -546,6 +569,7 @@ textarea.prev{
         </div>
       </div>
       <button class="btn btn--go" id="btnToggleDay">▶ Démarrer</button>
+      <button class="btn btn--ghost" id="btnEndDay" title="Clore la journée : le compteur s'arrête et le graphique se fige à cette heure">■ Terminer</button>
     </div>
 
     <div class="spacer"></div>
@@ -669,6 +693,7 @@ textarea.prev{
           <div class="chart-legend">
             <i><span class="sw sw--clo"></span>Clôtures</i>
             <i><span class="sw sw--prop"></span>Propositions</i>
+            <i><span class="sw sw--sale"></span>Ventes</i>
             <i><span class="sw sw--line"></span>objectif 3,5/h</i>
           </div>
         </div>
@@ -711,13 +736,17 @@ textarea.prev{
 <!-- ======================= MODALE RÉGLAGES ======================= -->
 <div class="ovl" id="ovlSettings">
   <div class="modal">
-    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.2.0</span></h3>
+    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.3.0</span></h3>
     <p class="msub">Tout est enregistré sur ce poste uniquement. Rien ne part sur Internet.</p>
     <div class="frow"><label>Prénom<small>Apparaît dans le résumé partagé</small></label><input type="text" id="setName" placeholder="Clément"></div>
     <div class="frow"><label>Clôtures par heure<small>Objectif imposé</small></label><input type="number" id="setPerHour" step="0.1" min="0.5" max="20"></div>
     <div class="frow"><label>Heures travaillées / jour<small>Sert à calculer l'objectif du jour</small></label><input type="number" id="setWorkHours" step="0.25" min="1" max="14"></div>
     <div class="frow"><label>Propositions mobiles minimum<small>Le socle à ne pas manquer</small></label><input type="number" id="setPropMin" step="1" min="0" max="60"></div>
     <div class="frow"><label>Propositions mobiles idéales<small>Le vrai bon score</small></label><input type="number" id="setPropIdeal" step="1" min="0" max="60"></div>
+    <div class="frow hors-appli" id="rowStartup">
+      <label>Lancer au démarrage de Windows<small id="startupNote">ComProxi apparaît dans la zone de notification, sans ouvrir sa fenêtre</small></label>
+      <input type="checkbox" id="setStartup">
+    </div>
     <div class="modal-actions">
       <button class="btn btn--ghost" data-close>Annuler</button>
       <button class="btn btn--primary" id="btnSaveSettings">Enregistrer</button>
@@ -750,6 +779,18 @@ textarea.prev{
 </div>
 
 <!-- ======================= MODALE REPRISE ======================= -->
+<!-- ================ MODALE ROUVRIR UNE JOURNÉE CLOSE ================ -->
+<div class="ovl" id="ovlReopen">
+  <div class="modal">
+    <h3>Cette journée est terminée</h3>
+    <p class="msub" id="reopenTxt">—</p>
+    <div class="modal-actions">
+      <button class="btn btn--ghost" id="btnReopenNo">Non, laisser close</button>
+      <button class="btn btn--primary" id="btnReopenYes">Oui, rouvrir et compter</button>
+    </div>
+  </div>
+</div>
+
 <div class="ovl" id="ovlGap">
   <div class="modal">
     <h3>Le compteur tournait encore</h3>
@@ -828,7 +869,7 @@ function save(){
 }
 
 /* ---------- modèle ---------- */
-function blankDay(key){ return { date:key, sessions:[], closures:[], proposals:[], badges:[], lastSeen:Date.now(), alert:{pace:0,prop:false} }; }
+function blankDay(key){ return { date:key, sessions:[], closures:[], proposals:[], badges:[], lastSeen:Date.now(), ended:null, alert:{pace:0,prop:false} }; }
 function normalizeDay(d, key){
   if (!d || typeof d!=='object') return blankDay(key);
   d.date = d.date || key;
@@ -838,6 +879,7 @@ function normalizeDay(d, key){
   if (!Array.isArray(d.badges))    d.badges    = [];
   if (!d.alert || typeof d.alert!=='object') d.alert = {pace:0,prop:false};
   if (!d.lastSeen) d.lastSeen = Date.now();
+  if (d.ended === undefined) d.ended = null;
   return d;
 }
 function normalizeAll(){ for (var k in DB.days) if (DB.days.hasOwnProperty(k)) DB.days[k]=normalizeDay(DB.days[k],k); }
@@ -1035,6 +1077,7 @@ function floatXp(txt, el){
 function startDay(){
   ensureDay();
   if (isRunning(D)) return;
+  D.ended = null;                 // reprendre une journée close la rouvre
   D.sessions.push({ s:Date.now(), e:null }); D.lastSeen=Date.now();
   save(); renderAll();
   toast('green','▶','Journée démarrée','Objectif : '+fmt(dayGoalClosures(),1)+' clôtures en '+fmt(DB.settings.workHours,2)+' h.');
@@ -1044,11 +1087,23 @@ function pauseDay(){
   closeOpenSession(D, Date.now()); save(); renderAll();
   toast('amber','⏸','Pause','Le temps ne compte plus. Ton rythme est figé à '+fmtFixed(rate(),2)+' / h.');
 }
+// Terminer n'est pas une pause : la pause suspend, ceci CLÔT. Le graphique
+// s'arrête à cette heure et la question « ce temps compte-t-il ? » ne se
+// posera plus à la réouverture. On peut rouvrir — jamais sans le voir.
+function endDay(){
+  ensureDay();
+  if (!D.sessions.length || D.ended) return;
+  if (isRunning(D)) closeOpenSession(D, Date.now());
+  D.ended = Date.now();
+  save(); renderAll();
+  toast('blue','■','Journée terminée','Temps travaillé : '+fmtDurShort(workedMs(D))+'. Tu peux la rouvrir avec Reprendre.');
+}
 function toggleDay(){ isRunning(D)?pauseDay():startDay(); }
 function rate(){ var h=workedMs(D)/HOUR; return h>0.008 ? D.closures.length/h : 0; }
 
 function addClosure(){
   ensureDay();
+  if (D.ended) { demanderReouverture('closure'); return; }
   if (!isRunning(D)) startDay();
   D.closures.push(Date.now());
   pulse('btnClosure'); floatXp('+10 XP', $('btnClosure')); ding('closure');
@@ -1058,6 +1113,7 @@ function addClosure(){
 }
 function addProposal(sold){
   ensureDay();
+  if (D.ended) { demanderReouverture(sold?'sale':'prop'); return; }
   if (!isRunning(D)) startDay();
   D.proposals.push({ t:Date.now(), sold:!!sold });
   pulse(sold?'btnSale':'btnProp'); floatXp(sold?'+52 XP':'+12 XP', $(sold?'btnSale':'btnProp')); ding(sold?'sale':'prop');
@@ -1067,6 +1123,19 @@ function addProposal(sold){
   if (sold) toast('amber','💰','Vente signée !','Bravo. Conversion : '+convTxt()+'.');
   if (hitMin) toast('green','📱','Minimum mobile atteint', DB.settings.propMin+' propositions. Vise '+DB.settings.propIdeal+' pour la journée idéale.');
   if (hitIdeal){ burst(100); toast('green','📶','Journée mobile idéale', DB.settings.propIdeal+' propositions faites. Rien à redire.'); }
+}
+// Sans cette question, un appui par réflexe sur C à 21 h rouvrirait la
+// journée et relancerait le chronomètre sans que rien ne le montre —
+// exactement ce que le bouton « Terminer » sert à empêcher.
+var actionEnAttente = null;
+function demanderReouverture(quoi){
+  actionEnAttente = quoi;
+  var nom = quoi==='closure' ? 'cette clôture' : (quoi==='sale' ? 'cette vente' : 'cette proposition');
+  $('reopenTxt').innerHTML = 'Ta journée a été terminée à <b>'+hhmm(D.ended)+'</b>. Faut-il la rouvrir pour compter '+nom+' ?';
+  // Depuis le tray, la fenêtre est masquée : sans ça, la question
+  // s'ouvrirait là où personne ne peut la voir, et le clic paraîtrait mort.
+  if (window.comproxi && window.comproxi.montrerFenetre) window.comproxi.montrerFenetre();
+  openModal('ovlReopen');
 }
 function convTxt(){ var p=D.proposals.length; return p ? Math.round(salesOf(D)/p*100)+' %' : '—'; }
 function pulse(id){ var el=$(id); el.classList.remove('pressed'); void el.offsetWidth; el.classList.add('pressed'); }
@@ -1093,9 +1162,17 @@ function renderHeader(){
   var run = isRunning(D);
   $('timerBox').classList.toggle('running', run);
   $('liveDot').classList.toggle('live', run);
-  $('btnToggleDay').innerHTML = run ? '⏸ Pause' : '▶ Démarrer';
+  var fini = !!D.ended;
+  $('btnToggleDay').innerHTML = fini ? '▶ Reprendre' : (run ? '⏸ Pause' : '▶ Démarrer');
   $('btnToggleDay').className = 'btn '+(run?'btn--ghost':'btn--go');
-  $('dayStartLabel').textContent = D.sessions.length ? ('Arrivée '+hhmm(D.sessions[0].s)+(run?'':' · en pause')) : 'Journée non démarrée';
+  // « Terminer » n'a de sens que sur une journée commencée et pas encore close.
+  $('btnEndDay').style.display = (D.sessions.length && !fini) ? '' : 'none';
+  $('dayStartLabel').textContent = D.sessions.length
+    ? ('Arrivée '+hhmm(D.sessions[0].s) + (fini ? ' · terminée à '+hhmm(D.ended) : (run?'':' · en pause')))
+    // Une journée terminée en moins de 30 s perd sa session (anti-parasite,
+    // voir closeOpenSession) : sans ce cas, l'en-tête annoncerait « non
+    // démarrée » une journée qu'on vient de clore.
+    : (fini ? 'Journée terminée à '+hhmm(D.ended) : 'Journée non démarrée');
   var xp=totalXp(), L=levelOf(xp), cur=xpForLevel(L), nxt=xpForLevel(L+1);
   $('levelNum').textContent = L;
   $('levelName').textContent = levelName(L);
@@ -1193,20 +1270,41 @@ function renderCounters(){
 function renderChart(){
   var box=$('chart'); box.innerHTML='';
   if (!D.sessions.length){
-    box.innerHTML='<div class="chart-empty">Démarre ta journée : chaque heure travaillée apparaîtra ici,<br>clôtures en bleu et propositions mobiles en vert.</div>';
+    box.innerHTML='<div class="chart-empty">Démarre ta journée : chaque heure travaillée apparaîtra ici,<br>clôtures en bleu, propositions en vert et ventes signées en jaune.</div>';
     return;
   }
   var startH=new Date(D.sessions[0].s).getHours();
   var nowH=new Date().getHours();
-  var endH=Math.max(nowH, startH+Math.ceil(DB.settings.workHours)-1);
-  if (endH-startH>15) endH=startH+15;
+  // AMPLITUDE — on montre toujours les 8 heures qui suivent l'heure de début,
+  // arrondie à l'heure pile : parti à 13 h 30, on voit 13 h → 21 h ; parti à
+  // 8 h, on voit 8 h → 16 h. C'est la journée POINTÉE (7 h travaillées + la
+  // pause), d'où le « workHours + 1 » : le réglage reste maître, mais la
+  // pause est comptée dans ce qu'on affiche.
+  var amplitude = Math.ceil(DB.settings.workHours) + 1;
+  // Si la journée déborde de son amplitude, le graphique suit l'heure réelle
+  // — ou l'heure de FIN quand la journée a été terminée : inutile d'aligner
+  // des heures vides parce qu'on consulte son bilan le soir.
+  var finH = D.ended ? new Date(D.ended).getHours() : nowH;
+  var ecoulees = finH - startH; if (ecoulees < 0) ecoulees += 24;
+  var nbCol = Math.min(16, Math.max(amplitude, ecoulees) + 1);
 
-  var clo={}, prop={};
+  var clo={}, prop={}, sale={};
   for (var i=0;i<D.closures.length;i++){ var hc=new Date(D.closures[i]).getHours(); clo[hc]=(clo[hc]||0)+1; }
-  for (var j=0;j<D.proposals.length;j++){ var hp=new Date(D.proposals[j].t).getHours(); prop[hp]=(prop[hp]||0)+1; }
+  // Une vente EST une proposition (décision verrouillée) et le reste dans
+  // D.proposals : les compteurs, l'objectif mobile et la conversion ne
+  // bougent pas. Ici, et ICI SEULEMENT, on la range dans sa propre barre —
+  // sinon un clic sur « Vente signée » ferait monter le vert ET l'ambre.
+  // Total des propositions de l'heure = prop[h] + sale[h].
+  for (var j=0;j<D.proposals.length;j++){
+    var hp=new Date(D.proposals[j].t).getHours();
+    if (D.proposals[j].sold) sale[hp]=(sale[hp]||0)+1; else prop[hp]=(prop[hp]||0)+1;
+  }
 
   var max=Math.max(DB.settings.perHour+1.5, 4);
-  for (var h=startH;h<=endH;h++){ if ((clo[h]||0)>max) max=clo[h]; if ((prop[h]||0)>max) max=prop[h]; }
+  for (var e=0;e<nbCol;e++){
+    var h=(startH+e)%24;
+    if ((clo[h]||0)>max) max=clo[h]; if ((prop[h]||0)>max) max=prop[h]; if ((sale[h]||0)>max) max=sale[h];
+  }
 
   var PLOT=150, LBL=20;
   var line=document.createElement('div');
@@ -1215,19 +1313,29 @@ function renderChart(){
   line.innerHTML='<span>'+fmt(DB.settings.perHour,2)+' / h</span>';
   box.appendChild(line);
 
-  for (var k=startH;k<=endH;k++){
-    var nC=clo[k]||0, nP=prop[k]||0;
+  for (var i2=0;i2<nbCol;i2++){
+    // %24 : après 23 h vient 0 h, pas « 24 h ». Sans ça le graphique
+    // affichait des nombres qui ne sont pas des heures, et cherchait ses
+    // événements dans des cases qui ne peuvent pas exister.
+    var k=(startH+i2)%24;
+    var nC=clo[k]||0, nP=prop[k]||0, nS=sale[k]||0;
     var col=document.createElement('div');
-    col.className='col'+(nC>=DB.settings.perHour?' hit':'')+(nC===0&&nP===0?' empty':'')+(k===nowH?' now':'');
+    // ' vide' et non ' empty' : la classe .empty est celle des messages
+    // « aucune donnee » (padding 30px 16px). Appliquee a une colonne, elle lui
+    // imposait 32 px de large et faisait deborder le graphique en fenetre etroite.
+    col.className='col'+(nC>=DB.settings.perHour?' hit':'')+(nC===0&&nP===0&&nS===0?' vide':'')+(k===nowH?' now':'');
     var hC = nC===0?0:Math.max(5, Math.min(PLOT,(nC/max)*PLOT));
     var hP = nP===0?0:Math.max(5, Math.min(PLOT,(nP/max)*PLOT));
+    var hS = nS===0?0:Math.max(5, Math.min(PLOT,(nS/max)*PLOT));
     col.innerHTML =
       '<div class="bars">' +
         '<div class="bar bar--clo" style="height:'+hC.toFixed(1)+'px">'+(nC>0?'<span class="bv">'+nC+'</span>':'')+'</div>' +
         '<div class="bar bar--prop" style="height:'+hP.toFixed(1)+'px">'+(nP>0?'<span class="bv">'+nP+'</span>':'')+'</div>' +
+        '<div class="bar bar--sale" style="height:'+hS.toFixed(1)+'px">'+(nS>0?'<span class="bv">'+nS+'</span>':'')+'</div>' +
       '</div>' +
       '<div class="bl">'+k+'h</div>';
-    col.title = k+'h — '+nC+' clôture'+(nC>1?'s':'')+', '+nP+' proposition'+(nP>1?'s':'');
+    var nT=nP+nS;
+    col.title = k+'h — '+nC+' clôture'+(nC>1?'s':'')+', '+nT+' proposition'+(nT>1?'s':'')+(nS>0?' dont '+nS+' signée'+(nS>1?'s':''):'');
     box.appendChild(col);
   }
 }
@@ -1335,6 +1443,7 @@ function viewJournal(){
   for (var i=0;i<D.closures.length;i++) ev.push({t:D.closures[i],k:'c',i:i});
   for (var j=0;j<D.proposals.length;j++) ev.push({t:D.proposals[j].t,k:D.proposals[j].sold?'v':'p',i:j});
   for (var s=0;s<D.sessions.length;s++){ ev.push({t:D.sessions[s].s,k:'s',txt:'Début de session'}); if (D.sessions[s].e) ev.push({t:D.sessions[s].e,k:'s',txt:'Pause'}); }
+  if (D.ended) ev.push({t:D.ended,k:'s',txt:'Fin de journée'});
   ev.sort(function(a,b){ return b.t-a.t; });
   if (!ev.length) return '<div class="empty">Rien enregistré aujourd’hui.<br>Chaque clic apparaîtra ici, avec son heure — et tu pourras le supprimer.</div>';
   var META={ c:{ico:'✓',lbl:'Clôture',cls:'ji--c'}, p:{ico:'📱',lbl:'Proposition mobile',cls:'ji--p'}, v:{ico:'💰',lbl:'Vente mobile signée',cls:'ji--v'}, s:{ico:'⏱',lbl:'',cls:'ji--s'} };
@@ -1460,7 +1569,10 @@ function publierAuTray(){
     closures : D.closures.length,
     proposals: D.proposals.length,
     sales    : salesOf(D),
-    rate     : fmtFixed(rate(), 1)
+    rate     : fmtFixed(rate(), 1),
+    running  : isRunning(D),
+    ended    : !!D.ended,
+    started  : D.sessions.length > 0
   });
 }
 
@@ -1469,17 +1581,34 @@ if (window.comproxi){
     /* Une fenêtre bloquante attend une réponse qui conditionne le calcul
        du temps : on refuse de compter tant qu'elle est ouverte, sinon on
        fausserait la journée sans que personne ne le voie. On montre donc
-       la fenêtre pour que l'utilisateur réponde d'abord. */
-    if (document.querySelector('#ovlWelcome.open, #ovlGap.open')) return;
+       la fenêtre pour que l'utilisateur réponde d'abord.
+       ⚠ Ce commentaire promettait de montrer la fenêtre, mais le code se
+       contentait de refuser. Sans conséquence tant que la fenêtre était
+       toujours ouverte ; depuis le démarrage automatique en mode discret,
+       ce refus rendait le tray inerte sans que rien ne l'explique. */
+    if (document.querySelector('#ovlWelcome.open, #ovlGap.open')){
+      if (window.comproxi.montrerFenetre) window.comproxi.montrerFenetre();
+      return;
+    }
 
     if (quoi === 'closure') addClosure();
     else if (quoi === 'prop') addProposal(false);
     else if (quoi === 'sale') addProposal(true);
+    else if (quoi === 'toggle') toggleDay();
+    else if (quoi === 'end') endDay();
   });
 }
 
 /* ============================================================ ÉVÉNEMENTS ============================================================ */
 $('btnToggleDay').addEventListener('click', toggleDay);
+$('btnEndDay').addEventListener('click', endDay);
+$('btnReopenNo').addEventListener('click', function(){ closeModal('ovlReopen'); actionEnAttente=null; });
+$('btnReopenYes').addEventListener('click', function(){
+  closeModal('ovlReopen');
+  var quoi=actionEnAttente; actionEnAttente=null;
+  D.ended=null; startDay();
+  if (quoi==='closure') addClosure(); else if (quoi) addProposal(quoi==='sale');
+});
 $('btnClosure').addEventListener('click', addClosure);
 $('btnProp').addEventListener('click', function(){ addProposal(false); });
 $('btnSale').addEventListener('click', function(){ addProposal(true); });
@@ -1494,6 +1623,15 @@ $('tabs').addEventListener('click', function(e){
   renderTabs();
 });
 function openModal(id){ $(id).classList.add('open'); }
+
+// Une question BLOQUANTE doit toujours être vue. Depuis que l'application
+// peut démarrer fenêtre masquée (lancement au démarrage de Windows), ouvrir
+// une de ces questions sans montrer la fenêtre revient à figer le tray en
+// silence : le pont refuse de compter tant qu'une réponse est attendue.
+function openModalVisible(id){
+  if (window.comproxi && window.comproxi.montrerFenetre) window.comproxi.montrerFenetre();
+  openModal(id);
+}
 function closeModal(id){ $(id).classList.remove('open'); }
 document.addEventListener('click', function(e){
   if (e.target.hasAttribute && e.target.hasAttribute('data-close')){ var o=e.target.closest('.ovl'); if (o) o.classList.remove('open'); }
@@ -1502,6 +1640,17 @@ document.addEventListener('click', function(e){
 $('btnSettings').addEventListener('click', function(){
   $('setName').value=DB.settings.name; $('setPerHour').value=DB.settings.perHour; $('setWorkHours').value=DB.settings.workHours;
   $('setPropMin').value=DB.settings.propMin; $('setPropIdeal').value=DB.settings.propIdeal;
+  // Ce réglage-là ne vit pas dans nos données : c'est Windows qui le tient.
+  // On le lui demande à chaque ouverture, sinon on afficherait un état périmé
+  // dès que quelqu'un décoche depuis le Gestionnaire des tâches.
+  if (window.comproxi && window.comproxi.demarrageWindows){
+    $('rowStartup').classList.remove('hors-appli');
+    window.comproxi.demarrageWindows.lire().then(function(r){
+      $('setStartup').checked = !!(r && r.actif);
+      $('setStartup').disabled = !(r && r.ok);
+      if (r && !r.ok) $('startupNote').textContent = 'Windows a refusé la lecture : '+(r.erreur||'raison inconnue');
+    });
+  }
   openModal('ovlSettings');
 });
 $('btnSaveSettings').addEventListener('click', function(){
@@ -1515,6 +1664,17 @@ $('btnSaveSettings').addEventListener('click', function(){
   if (pi>=0&&pi<=60) DB.settings.propIdeal=pi;
   save(); closeModal('ovlSettings'); renderAll();
   toast('green','⚙','Réglages enregistrés','Objectif du jour : '+fmt(dayGoalClosures(),1)+' clôtures.');
+
+  if (window.comproxi && window.comproxi.demarrageWindows && !$('setStartup').disabled){
+    var voulu = $('setStartup').checked;
+    window.comproxi.demarrageWindows.regler(voulu).then(function(r){
+      if (r && r.ok) toast(voulu?'green':'blue', voulu?'⏻':'○',
+        voulu ? 'Démarrage automatique activé' : 'Démarrage automatique désactivé',
+        voulu ? 'ComProxi apparaîtra dans la zone de notification à l’ouverture de Windows.'
+              : 'ComProxi ne se lancera plus tout seul.');
+      else toast('amber','⚠','Windows n’a pas accepté', (r && r.erreur) ? r.erreur : 'Le réglage n’a pas pris. Une stratégie d’entreprise peut l’interdire.');
+    });
+  }
 });
 $('btnResetDay').addEventListener('click', function(){
   if (!confirm('Remettre la journée à zéro ?\n\nClôtures, propositions et temps travaillé d’aujourd’hui seront effacés. Les journées précédentes ne bougent pas.')) return;
@@ -1566,7 +1726,7 @@ D = DB.days[today];
   closeOpenSession(D, gapEnd);
   save();
   $('gapTxt').innerHTML='L’application a été fermée pendant <b>'+fmtDurShort(gap)+'</b> alors que le compteur tournait. Ce temps doit-il compter comme du temps travaillé ?';
-  openModal('ovlGap');
+  openModalVisible('ovlGap');
   $('btnGapKeep').onclick=function(){ closeModal('ovlGap'); D.sessions.push({s:gapEnd,e:null}); D.lastSeen=Date.now(); save(); renderAll(); toast('green','▶','Temps conservé','Le compteur continue. Bon retour.'); };
   $('btnGapDrop').onclick=function(){ closeModal('ovlGap'); D.lastSeen=Date.now(); save(); renderAll(); toast('amber','⏸','Temps retiré','Le compteur est en pause. Clique sur Démarrer quand tu reprends.'); };
 })();
@@ -1575,7 +1735,7 @@ renderAll();
 setInterval(tick, 1000);
 
 if (!DB.settings.seen){
-  openModal('ovlWelcome');
+  openModalVisible('ovlWelcome');
   $('btnWelcomeGo').addEventListener('click', function(){
     DB.settings.name=$('wName').value.trim().slice(0,30);
     var wh=parseFloat(String($('wHours').value).replace(',','.'));

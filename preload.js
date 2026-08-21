@@ -11,6 +11,13 @@
 // Compter une clôture depuis le tray exige donc un canal entre les
 // deux. C'est ce fichier, et il ne fait que ça.
 //
+// ⚠ CE QU'IL OUVRE DEPUIS LE 2026-08-21, ET QUI EST NOUVEAU
+// « demarrageWindows » est la première et la seule fonction de ce pont qui
+// touche à Windows au-delà de l'application : elle pose ou retire l'entrée
+// de démarrage automatique. Elle est nommée, elle fait UNE chose, et elle ne
+// prend qu'un oui/non. Ce n'est pas un accès au système — et le registre des
+// verrous interdit toujours d'en ouvrir un « puisque le canal existe déjà ».
+//
 // CE QU'IL N'OUVRE PAS
 // L'isolation reste entière : contextIsolation:true et
 // nodeIntegration:false ne changent pas. La page ne reçoit PAS l'accès
@@ -34,6 +41,20 @@ contextBridge.exposeInMainWorld('comproxi', {
 
   // La page annonce ses chiffres du moment ; le tray s'en sert pour
   // son menu et son infobulle. Sens unique, aucune réponse attendue.
+  // Faire apparaître la fenêtre. Sert quand une question doit être posée
+  // à l'utilisateur alors qu'il compte depuis le tray : sans ça, la
+  // fenêtre reste masquée et le clic paraît mort.
+  montrerFenetre: function () {
+    ipcRenderer.send('comproxi:montrer');
+  },
+
+  // Lancement au démarrage de Windows. Deux fonctions, pas une de plus :
+  // savoir si c'est actif, et le régler. Aucune autre écriture système.
+  demarrageWindows: {
+    lire:   function ()      { return ipcRenderer.invoke('comproxi:demarrage-lire'); },
+    regler: function (actif) { return ipcRenderer.invoke('comproxi:demarrage-regler', !!actif); }
+  },
+
   publierChiffres: function (c) {
     ipcRenderer.send('comproxi:chiffres', c);
   }
