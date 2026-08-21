@@ -44,12 +44,33 @@
     overflow:hidden;
   }
 
-  /* ---------- la position du jour ---------- */
+  /* ---------- la position du jour ----------
+     TROIS colonnes depuis le 2026-08-21, une par catégorie — et chacune
+     porte son compte ET son taux, à l'aplomb de son bouton et de son
+     annuler. C'est la structure « un bloc par catégorie » de la fenêtre,
+     transposée ici : l'œil descend une colonne au lieu de sauter d'une
+     case de chiffres à une rangée de boutons.
+     ⚠ La 4e case « CPH » a disparu : le taux vit désormais sous son
+     propre compteur, là où il veut dire quelque chose. */
   .stats{
-    display:grid; grid-template-columns:repeat(4,1fr);
+    display:grid; grid-template-columns:repeat(3,1fr);
     background:var(--panel-2); border-bottom:1px solid var(--line);
+    position:relative; cursor:pointer; transition:background .15s;
   }
-  .stat{padding:9px 4px; text-align:center; position:relative}
+  .stats:hover{background:#EEF3FA}
+  .stats:focus-visible{outline:2px solid var(--blue); outline-offset:-2px}
+  /* L'échelle en cours, en tout petit dans le coin : elle ne coûte AUCUNE
+     hauteur (position absolue) et lève l'ambiguïté d'un chiffre qui a
+     changé de sens sans que rien ne bouge à l'écran. */
+  .echelle{
+    position:absolute; top:3px; right:6px;
+    font-size:8px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--txt-3); pointer-events:none;
+  }
+  .stats.mois{background:#EAF1FE}
+  .stats.mois:hover{background:#E1EBFD}
+  .stats.mois .echelle{color:var(--blue)}
+  .stat{padding:6px 4px 5px; text-align:center; position:relative}
   .stat + .stat::before{
     content:""; position:absolute; left:0; top:8px; bottom:8px;
     width:1px; background:var(--line);
@@ -57,41 +78,53 @@
   .stat b{display:block; font-size:19px; font-weight:750; line-height:1.1; letter-spacing:-.02em}
   .stat span{display:block; font-size:9px; color:var(--txt-3); text-transform:uppercase;
     letter-spacing:.06em; margin-top:2px; font-weight:600}
+  /* Le taux, sous son compte. Discret : c'est le nombre qui se lit en
+     premier, le taux ne se consulte que si on le cherche. */
+  .stat em{display:block; font-style:normal; font-size:9.5px; font-weight:700;
+    margin-top:3px; letter-spacing:.01em}
+  .s-clo em{color:var(--blue)}
+  .s-prop em{color:var(--green-dark)}
+  .s-sale em{color:var(--amber-dark)}
   .s-clo b{color:var(--blue)}
   .s-prop b{color:var(--green)}
   .s-sale b{color:var(--amber)}
-  .s-rate b{color:var(--txt)}
 
-  /* ---------- où on en est du MOIS ----------
-     L'entreprise juge le CPH et les ventes sur le mois, et le panneau
-     est souvent le seul endroit qu'on ouvre de la journée. */
-  .mois{
-    display:flex; align-items:center; justify-content:space-between; gap:8px;
-    padding:6px 12px; background:var(--panel);
-    border-bottom:1px solid var(--line);
-    font-size:10px; color:var(--txt-3); font-weight:600; white-space:nowrap;
-  }
-  .mois b{color:var(--txt-2); font-weight:750}
+  /* ---------- le MOIS : plus AUCUNE ligne à lui (2026-08-21) ----------
+     Il a occupé une bande entière, d'abord avec le CPH mensuel et les
+     ventes, puis avec les seules ventes. Les deux fois, c'était une
+     ligne de plus sur un panneau qu'on veut petit.
+     Il vit désormais à deux endroits qui ne coûtent AUCUNE hauteur :
+     la fraction « 6 / 10 » sous le compteur de ventes, et l'infobulle
+     de chaque colonne, qui donne le CPH et le PPH du mois au survol.
+     ⚠ Ne pas recréer de bande « Ce mois » : elle a été retirée deux
+     fois, pour la même raison. */
 
-  /* ---------- le pilotage du temps ---------- */
-  .pilote{display:grid; grid-template-columns:1fr auto; gap:8px; padding:10px 10px 0}
-  .p{
-    border:1px solid var(--line); background:var(--panel-2); color:var(--txt-2);
-    border-radius:9px; cursor:pointer; font-family:inherit;
-    font-size:11px; font-weight:700; padding:8px 12px;
-    transition:background .13s, color .13s, border-color .13s;
+  /* ---------- le menu « Action » ----------
+     ⚠ Il REMPLACE la rangée « Démarrer / Terminer » (2026-08-21, 3e
+     séance). Elle occupait une ligne entière et permanente pour des
+     gestes qu'on fait deux fois par jour, sur un panneau qu'on veut
+     petit. Replié, il ne coûte rien ; déplié, la carte grandit et la
+     fenêtre s'ajuste toute seule.
+     ⚠ « Ouvrir le compteur » a migré ici : c'est le seul chemin qui
+     disparaissait du pied, et il devait rester atteignable. */
+  .menu{border-top:1px solid var(--line); background:var(--panel-2); padding:5px}
+  .menu[hidden]{display:none}
+  .mi{
+    display:block; width:100%; text-align:left;
+    border:none; background:none; color:var(--txt-2); font-family:inherit;
+    font-size:11.5px; font-weight:650; padding:8px 10px; border-radius:8px;
+    cursor:pointer; transition:background .12s, color .12s;
   }
-  .p:hover{background:#fff; color:var(--txt); border-color:var(--txt-3)}
-  .p--marche{background:#EAF7F1; border-color:#A9E2CB; color:var(--green-dark)}
-  .p--fin{color:var(--txt-3)}
-  .p--fin:hover{background:#FDF2F1; border-color:#F0B7B0; color:#B42318}
-  .p[hidden]{display:none}
+  .mi:hover{background:#fff; color:var(--txt)}
+  .mi[hidden]{display:none}
+  #miToggle.marche{color:var(--green-dark)}
+  #miFin:hover{background:#FDF2F1; color:#B42318}
 
   /* ---------- les trois boutons ---------- */
-  .boutons{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; padding:10px}
+  .boutons{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; padding:8px 10px 0}
   .b{
     border:none; border-radius:11px; cursor:pointer;
-    padding:12px 4px 10px; color:#fff; font-family:inherit;
+    padding:10px 4px 8px; color:#fff; font-family:inherit;
     display:flex; flex-direction:column; align-items:center; gap:3px;
     transition:transform .1s ease, filter .14s ease, box-shadow .14s ease;
   }
@@ -107,10 +140,28 @@
   .b-sale{background:linear-gradient(160deg,var(--amber-2),var(--amber));
           box-shadow:0 5px 14px -5px rgba(232,147,12,.72)}
 
+  /* ---------- les trois « annuler » (2026-08-21) ----------
+     Un par catégorie, à l'aplomb de son bouton — jamais un annuler
+     unique : le bouton commun retirait « la dernière action », donc on
+     comptait une vente, on annulait, et c'était la clôture d'avant qui
+     partait. Ils sont volontairement DISCRETS : on compte cent fois par
+     jour, on annule trois fois, et un bouton de repentir de la taille du
+     bouton d'action invite à douter de ce qu'on vient de faire. */
+  .annuls{padding:5px 10px 8px}
+  .u{
+    display:block; width:100%;
+    border:1px solid var(--line); background:var(--panel-2); color:var(--txt-3);
+    border-radius:8px; cursor:pointer; font-family:inherit;
+    font-size:10.5px; font-weight:700; padding:5px 2px;
+    transition:background .13s, color .13s, border-color .13s;
+  }
+  .u:hover{background:#fff; color:var(--blue); border-color:var(--blue)}
+  .u:active{transform:translateY(1px)}
+
   /* ---------- le pied ---------- */
   .pied{
     display:flex; align-items:center; justify-content:space-between;
-    padding:7px 12px 9px; border-top:1px solid var(--line);
+    padding:5px 12px 7px; border-top:1px solid var(--line);
   }
   .ouvrir{
     background:none; border:none; font-family:inherit; cursor:pointer;
@@ -129,21 +180,18 @@
 
 <div class="carte">
 
-  <div class="stats">
-    <div class="stat s-clo"><b id="nClo">0</b><span>clôtures</span></div>
-    <div class="stat s-prop"><b id="nProp">0</b><span>prop.</span></div>
-    <div class="stat s-sale"><b id="nSale">0</b><span>ventes</span></div>
-    <div class="stat s-rate"><b id="nRate">0,0</b><span>CPH</span></div>
-  </div>
-
-  <div class="mois">
-    <span>Ce mois · CPH <b id="mCph">0,00</b></span>
-    <span>Ventes <b id="mVentes">0</b> / <span id="mCible">10</span></span>
-  </div>
-
-  <div class="pilote">
-    <button class="p" id="pToggle">▶ Démarrer</button>
-    <button class="p p--fin" id="pFin" hidden>■ Terminer</button>
+  <!-- LA BANDE BASCULE au clic entre « aujourd'hui » et « ce mois ».
+       C'est ce qui donne accès aux six chiffres (CPH, PPH, VPH aux deux
+       échelles) sans ajouter une seule ligne. Les trois colonnes basculent
+       ENSEMBLE : trois échelles de temps différentes affichées côte à côte
+       est précisément ce qui rendait la lecture confuse quand le CPH du
+       mois voisinait celui du jour. -->
+  <div class="stats" id="stats" role="button" tabindex="0"
+       title="Cliquer pour basculer entre aujourd’hui et ce mois">
+    <div class="stat s-clo"  id="cClo"><b id="nClo">0</b><span id="lClo">clôtures</span><em id="nCph">CPH 0,00</em></div>
+    <div class="stat s-prop" id="cProp"><b id="nProp">0</b><span id="lProp">prop.</span><em id="nPph">PPH 0,00</em></div>
+    <div class="stat s-sale" id="cSale"><b id="nSale">0</b><span id="lSale">ventes</span><em id="nVentes">0/10</em></div>
+    <span class="echelle" id="echelle">jour</span>
   </div>
 
   <div class="boutons">
@@ -152,9 +200,30 @@
     <button class="b b-sale" id="bSale"><span class="plus">+1</span><span class="quoi">Vente</span></button>
   </div>
 
+  <!-- UN SEUL « annuler », et c'est celui des CLÔTURES.
+       Motif donné par Clément, et il vient du terrain : la seule chose
+       qu'un conseiller retire vraiment, c'est une clôture — quand le
+       client rappelle et que la discussion ne devait pas compter. Les
+       propositions et les ventes ne s'annulent quasiment jamais ; leurs
+       boutons restent dans la grande fenêtre, où la place ne manque pas. -->
+  <div class="annuls">
+    <button class="u u-clo" id="uClo"
+            title="Retirer la dernière clôture&#10;(le client est revenu, la discussion ne compte pas)">↩ Annuler une clôture</button>
+  </div>
+
   <div class="pied">
-    <button class="ouvrir" id="bOuvrir">Ouvrir le compteur →</button>
+    <button class="ouvrir" id="bAction">Action ▾</button>
     <span class="marque">ComProxi</span>
+  </div>
+
+  <!-- Le menu des actions : il remplace la rangée « Démarrer / Terminer »,
+       qui occupait une ligne entière pour des gestes qu'on fait deux fois
+       par jour. Il s'ouvre DANS le flux : la carte grandit, la fenêtre
+       s'ajuste toute seule par le canal de hauteur. -->
+  <div class="menu" id="menu" hidden>
+    <button class="mi" id="miToggle">▶ Démarrer</button>
+    <button class="mi" id="miFin">■ Terminer la journée</button>
+    <button class="mi" id="miOuvrir">Ouvrir le compteur →</button>
   </div>
 
 </div>
@@ -167,7 +236,7 @@
   // repli, la première ligne qui l'appelle emporte TOUT le script : plus
   // aucun bouton ne répond et le panneau devient inspectable par personne.
   var muet = function(){};
-  var pont = window.panneau || { surChiffres:muet, compter:muet, piloter:muet, hauteur:muet, ouvrir:muet, fermer:muet };
+  var pont = window.panneau || { surChiffres:muet, compter:muet, annuler:muet, piloter:muet, hauteur:muet, ouvrir:muet, fermer:muet };
 
   // La fenêtre qui nous contient a une hauteur fixée par main.js. Si notre
   // contenu grandit — une ligne de boutons en plus — le bas est coupé, sans
@@ -186,23 +255,69 @@
     pont.hauteur(h);
   }
 
+  /* L'échelle affichée. Le panneau ne DÉDUIT rien : il garde le dernier
+     jeu de chiffres reçu et le réaffiche à l'échelle choisie. C'est ce qui
+     permet de basculer instantanément, sans redemander quoi que ce soit à
+     la page — et sans que le panneau se mette à calculer, ce qu'il ne doit
+     jamais faire. */
+  var surMois = false;
+  var derniers = null;
+
+  function afficher(){
+    var c = derniers; if (!c) return;
+    if (surMois){
+      $('nClo').textContent  = (c.moisClotures !== undefined) ? c.moisClotures : '—';
+      $('nProp').textContent = (c.moisProps    !== undefined) ? c.moisProps    : '—';
+      $('nSale').textContent = (c.moisVentes   !== undefined) ? c.moisVentes   : '—';
+      $('nCph').textContent  = 'CPH ' + (c.moisCph || '—');
+      $('nPph').textContent  = 'PPH ' + (c.moisPph || '—');
+      /* Le VPH n'apparaît QU'ICI : sur le mois il varie continûment, alors
+         qu'à l'échelle du jour il ne prend que deux valeurs. */
+      $('nVentes').textContent = 'VPH ' + (c.moisVph || '—');
+      $('lClo').textContent = 'clôtures'; $('lProp').textContent = 'prop.'; $('lSale').textContent = 'ventes';
+      $('echelle').textContent = 'ce mois';
+    } else {
+      $('nClo').textContent  = c.closures;
+      $('nProp').textContent = c.proposals;
+      $('nSale').textContent = c.sales;
+      $('nCph').textContent  = 'CPH ' + c.cph;
+      $('nPph').textContent  = 'PPH ' + c.pph;
+      /* Sur la journée, les ventes se lisent en FRACTION du mois : c'est le
+         seul repère qui dise quelque chose quand on en est à 0 ou 1. */
+      $('nVentes').textContent = (c.moisVentes !== undefined)
+        ? c.moisVentes + '/' + c.moisCible : '—';
+      $('lClo').textContent = 'clôtures'; $('lProp').textContent = 'prop.'; $('lSale').textContent = 'ventes';
+      $('echelle').textContent = 'jour';
+    }
+    $('stats').classList.toggle('mois', surMois);
+    annoncerHauteur();
+  }
+
+  $('stats').addEventListener('click', function(){ surMois = !surMois; afficher(); });
+  $('stats').addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); surMois = !surMois; afficher(); }
+  });
+
   // Les chiffres arrivent de main.js, qui les tient de la page principale.
   pont.surChiffres(function(c){
-    $('nClo').textContent  = c.closures;
-    $('nProp').textContent = c.proposals;
-    $('nSale').textContent = c.sales;
-    $('nRate').textContent = c.cph;
-    /* Une vieille page (ou l'aperçu navigateur) n'envoie pas le mois :
-       on laisse alors les valeurs en place plutôt que d'afficher
-       « undefined » — le panneau n'invente jamais un chiffre. */
-    if (c.moisCph !== undefined){
-      $('mCph').textContent    = c.moisCph;
-      $('mVentes').textContent = c.moisVentes;
-      $('mCible').textContent  = c.moisCible;
-    }
+    derniers = c;
+    /* Les infobulles portent les DEUX échelles d'un coup : elles rendent
+       service à qui survole sans cliquer, et elles restent justes quelle
+       que soit l'échelle affichée. Une vieille page n'envoie pas le mois :
+       on laisse alors l'infobulle vide plutôt que d'écrire « undefined ». */
+    if (c.moisCph !== undefined)
+      $('cClo').title = 'Aujourd’hui : ' + c.closures + ' clôture' + (c.closures > 1 ? 's' : '')
+                      + ' · CPH ' + c.cph + '\nCe mois : ' + c.moisClotures + ' · CPH ' + c.moisCph;
+    if (c.moisPph !== undefined)
+      $('cProp').title = 'Aujourd’hui : ' + c.proposals + ' proposition' + (c.proposals > 1 ? 's' : '')
+                       + ' · PPH ' + c.pph + '\nCe mois : ' + c.moisProps + ' · PPH ' + c.moisPph;
+    if (c.moisVentes !== undefined)
+      $('cSale').title = 'Aujourd’hui : ' + c.sales + ' vente' + (c.sales > 1 ? 's' : '')
+                       + '\nCe mois : ' + c.moisVentes + ' sur ' + c.moisCible + ' attendues · VPH ' + c.moisVph;
     etat.running = !!c.running;
     etat.ended   = !!c.ended;
     etat.started = !!c.started;
+    afficher();
     majPilotage();
   });
 
@@ -210,11 +325,11 @@
   // rien (vieille version, aperçu navigateur), on reste sur « Démarrer ».
   var etat = { running:false, ended:false, started:false };
   function majPilotage(){
-    var b = $('pToggle');
-    b.textContent = etat.ended ? '▶ Reprendre' : (etat.running ? '⏸ Pause' : '▶ Démarrer');
-    b.classList.toggle('p--marche', etat.running);
+    var b = $('miToggle');
+    b.textContent = etat.ended ? '▶ Reprendre la journée' : (etat.running ? '⏸ Mettre en pause' : '▶ Démarrer la journée');
+    b.classList.toggle('marche', etat.running);
     // Terminer n'a de sens que sur une journée commencée et pas encore close.
-    $('pFin').hidden = !(etat.started && !etat.ended);
+    $('miFin').hidden = !(etat.started && !etat.ended);
     annoncerHauteur();
   }
 
@@ -228,9 +343,31 @@
   $('bClo').addEventListener('click',  function(){ compter('closure', this); });
   $('bProp').addEventListener('click', function(){ compter('prop', this); });
   $('bSale').addEventListener('click', function(){ compter('sale', this); });
-  $('pToggle').addEventListener('click', function(){ pont.piloter('toggle'); });
-  $('pFin').addEventListener('click',   function(){ pont.piloter('end'); });
-  $('bOuvrir').addEventListener('click', function(){ pont.ouvrir(); });
+
+  /* Annuler : le panneau dit seulement CE QU'IL VISE. Il ne vérifie pas
+     s'il y a quelque chose à retirer, et il ne doit pas : c'est la page
+     qui détient les événements, et elle répond par son propre message
+     quand il n'y a rien. Un panneau qui déciderait tout seul de griser
+     un bouton finirait par le griser à tort.
+     ⚠ Il n'y a plus qu'UN annuler ici, celui des CLÔTURES — voir le
+     commentaire de sa rangée. Les deux autres restent dans la fenêtre. */
+  $('uClo').addEventListener('click', function(){ pont.annuler('closure'); });
+
+  /* Le menu « Action ». Il se referme après chaque geste : le laisser
+     ouvert derrière soi garderait la fenêtre haute pour rien. */
+  function fermerMenu(){
+    $('menu').hidden = true;
+    $('bAction').textContent = 'Action ▾';   // le chevron suit l'état, toujours
+    annoncerHauteur();
+  }
+  $('bAction').addEventListener('click', function(){
+    $('menu').hidden = !$('menu').hidden;
+    $('bAction').textContent = $('menu').hidden ? 'Action ▾' : 'Action ▴';
+    annoncerHauteur();
+  });
+  $('miToggle').addEventListener('click', function(){ pont.piloter('toggle'); fermerMenu(); });
+  $('miFin').addEventListener('click',    function(){ pont.piloter('end');    fermerMenu(); });
+  $('miOuvrir').addEventListener('click', function(){ fermerMenu(); pont.ouvrir(); });
 
   // Échap referme le panneau, comme n'importe quelle fenêtre surgissante.
   // Au chargement : la mesure ne vaut que si les polices sont posées.

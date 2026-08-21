@@ -299,11 +299,39 @@ input,select{font-family:inherit;font-size:13px}
   display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   align-items:stretch;gap:7px;
 }
-.chart-line{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--blue-3);pointer-events:none}
+/* ⚠ z-index:2 — une ligne d'objectif se lit À TRAVERS le graphique, sinon
+   elle ne dit plus rien là où il y a justement quelque chose à comparer.
+   Sans lui, la ligne et son étiquette passaient DERRIÈRE les barres :
+   l'étiquette du CPH ne se voyait que par chance, aux heures vides, et
+   celle du PPH était franchement masquée par une barre verte. Défaut
+   antérieur au chantier du 2026-08-21, trouvé en demandant à la page quel
+   élément est réellement peint au centre de l'étiquette.
+   Le 2 (et non 1) est délibéré : les barres de l'heure en cours portent
+   déjà z-index:1 (voir .col.now .bars). */
+.chart-line{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--blue-3);
+  pointer-events:none;z-index:2}
 .chart-line span{
   position:absolute;right:0;top:-8px;
   font-size:9px;color:var(--blue-dark);background:var(--blue-soft);
   padding:0 5px;border-radius:4px;border:1px solid var(--blue-3);white-space:nowrap;
+}
+/* La SECONDE ligne d'objectif : le PPH attendu, en vert (2026-08-21).
+   Il y avait un repère visuel pour les clôtures et aucun pour les
+   propositions — on voyait où devait être le CPH sans jamais voir où
+   devait être le PPH.
+   ⚠ Son étiquette est à DROITE, sous celle du CPH — demandé par Clément
+   après essai. Elle a d'abord été posée à gauche pour écarter tout
+   risque de recouvrement si les deux lignes venaient à se croiser ; à
+   l'usage, isolée de son côté, elle se lisait mal. Les deux valeurs
+   sont loin l'une de l'autre (3,5 contre 1) et rien ne les rapproche
+   dans les réglages réels. <b>Si un réglage exotique les faisait se
+   toucher, c'est ici qu'il faudrait décaler l'une des deux.</b>
+   ⚠ Aucune ligne pour les ventes, et c'est délibéré : une vente par
+   jour n'est pas une obligation, donc un objectif horaire de ventes
+   afficherait une exigence qui n'existe pas. */
+.chart-line--pph{border-top-color:var(--green-3)}
+.chart-line--pph span{
+  color:var(--green-dark);background:var(--green-soft);border-color:var(--green-3);
 }
 .col{flex:1 1 0;position:relative;min-width:0}
 .col .bars{
@@ -347,6 +375,11 @@ input,select{font-family:inherit;font-size:13px}
 .chart-legend .sw--prop{background:var(--green)}
 .chart-legend .sw--sale{background:var(--amber)}
 .chart-legend .sw--line{width:13px;height:0;border-top:1px dashed var(--blue-3)}
+.chart-legend .sw--line-p{border-top-color:var(--green-3)}
+/* Les deux témoins du soubassement du graphique du mois : un trait, pas
+   un carré — pour qu'on ne les confonde pas avec les couleurs de série. */
+.chart-legend .sw--soc{width:13px;height:3px;border-radius:99px;background:var(--green)}
+.chart-legend .sw--soc-no{width:13px;height:3px;border-radius:99px;background:var(--amber)}
 
 /* ==================== OBJECTIFS ==================== */
 .goals{display:flex;flex-direction:column;gap:7px}
@@ -522,35 +555,118 @@ input,select{font-family:inherit;font-size:13px}
 .hero-mois .hero-phrase{margin-top:0}
 
 /* ==================== GRAPHIQUE DU MOIS ====================
-   Une colonne par jour. UNE seule barre — les clôtures —, colorée
-   selon que le CPH du jour tient la cible. Trois séries seraient
-   illisibles sur 23 colonnes en fenêtre étroite ; les propositions et
-   les ventes vivent dans le tableau juste en dessous.
+   Une colonne par jour, et TROIS barres par colonne depuis le
+   2026-08-21 : clôtures (bleu), propositions (vert), ventes (jaune) —
+   exactement les couleurs et l'ordre du graphique du jour, pour qu'on
+   lise le mois avec l'habitude prise sur la journée.
+
+   ⚠ CE QUE CETTE REFONTE A CORRIGÉ, et c'est un défaut de fond : la
+   barre unique était colorée en VERT quand le CPH tenait et en BLEU
+   sinon. Le même vert voulait donc dire « propositions » sur un écran
+   et « objectif tenu » sur l'autre, et le même bleu « clôtures » ici,
+   « objectif manqué » là. La couleur redit désormais CE QUI EST COMPTÉ,
+   partout et sans exception ; « CPH tenu » se dit par le soubassement.
+
+   LE SOUBASSEMENT (--msoc) : un trait fin sous chaque colonne, vert si
+   le CPH du jour tient, ambre s'il a été travaillé sans l'atteindre,
+   rien s'il n'a pas été travaillé. Il se lit d'un trait sur 31 colonnes,
+   là où 31 couleurs de barre demanderaient de comparer deux à deux.
+
+   ⚠ PLUS DE GRISÉ WEEK-END (retiré le 2026-08-21). Il présumait qu'on
+   ne travaille pas le samedi ; or les rotations font travailler 5 jours
+   sur 7, week-ends compris. Une colonne pâle veut désormais dire « rien
+   d'enregistré », et rien d'autre. Les CALCULS, eux, continuent de
+   compter 5 jours par semaine au calendrier — voir joursOuvres().
+
    Même principe que le graphique du jour : les colonnes se PARTAGENT
    la largeur (minmax(0,1fr)), elles ne se l'imposent jamais. */
 .mchart{
-  --mplot:126px; --mlbl:17px; --mtop:16px;
-  position:relative;height:159px;padding-top:var(--mtop);
+  --mplot:126px; --mlbl:17px; --msoc:5px; --mtop:16px;
+  position:relative;height:164px;padding-top:var(--mtop);
   display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   align-items:stretch;gap:3px;
 }
-.mcol{position:relative;min-width:0}
-.mcol .mb{
-  position:absolute;left:11%;right:11%;bottom:var(--mlbl);
-  border-radius:3px 3px 1px 1px;transition:height .5s cubic-bezier(.2,.8,.2,1);
+.mcol{position:relative;min-width:0;cursor:pointer}
+.mcol .mbars{
+  position:absolute;left:0;right:0;top:0;bottom:calc(var(--mlbl) + var(--msoc));
+  display:flex;align-items:flex-end;justify-content:center;gap:1px;
 }
-.mb--ok{background:linear-gradient(180deg,var(--green-2),var(--green))}
-.mb--no{background:linear-gradient(180deg,var(--blue-3),var(--blue-2))}
-.mb--vide{background:var(--panel-3)}
+.mcol .mb{
+  width:5px;max-width:31%;border-radius:2px 2px 1px 1px;
+  transition:height .5s cubic-bezier(.2,.8,.2,1);
+}
+.mb--clo{background:linear-gradient(180deg,var(--blue-2),var(--blue))}
+.mb--prop{background:linear-gradient(180deg,var(--green-2),var(--green))}
+.mb--sale{background:linear-gradient(180deg,var(--amber-2),var(--amber))}
+/* Le soubassement : l'état du CPH, sans voler la couleur des séries.
+   ⚠ Les deux modificateurs sont écrits « .mcol .msoc--… » et non
+   « .msoc--… » tout court, et ce n'est pas une coquetterie : la règle de
+   base ci-dessus compte DEUX classes, donc elle l'emportait sur un
+   modificateur qui n'en compte qu'une, et le soubassement restait
+   transparent. La classe était bien posée sur l'élément, la couleur
+   n'était jamais peinte, et RIEN ne le signalait — trouvé en mesurant la
+   couleur réellement calculée, pas en regardant l'écran. */
+.mcol .msoc{
+  position:absolute;left:15%;right:15%;bottom:var(--mlbl);height:3px;border-radius:99px;
+  background:transparent;
+}
+.mcol .msoc--ok{background:var(--green)}
+.mcol .msoc--no{background:var(--amber)}
 .mcol .mlb{
   position:absolute;left:0;right:0;bottom:0;
   height:var(--mlbl);line-height:var(--mlbl);
   font-size:9px;color:var(--txt-3);text-align:center;overflow:hidden;white-space:nowrap;
 }
-.mcol.we::before{content:"";position:absolute;left:0;right:0;top:0;bottom:var(--mlbl);background:var(--panel-2);border-radius:5px}
-.mcol.we .mlb{color:var(--line-2)}
+/* TOUTES les dates sont écrites (2026-08-21) : on ne voyait que 1, 5, 10,
+   15… et retrouver un jour précis obligeait à compter les colonnes. En
+   fenêtre étroite, 31 nombres ne tiennent pas — ce sont alors les seuls
+   jalons qui restent, et c'est le CSS qui décide, jamais le JS : le texte
+   est toujours écrit, donc l'agrandissement de la fenêtre le fait
+   réapparaître sans qu'il faille redessiner.
+   ⚠ 560 px est MESURÉ, pas choisi : le balayage des largeurs montre que le
+   premier numéro est tronqué vers 480 px de contenu, soit ~550 px de
+   fenêtre. Le seuil a d'abord été posé à 820 px au jugé — les dates
+   disparaissaient alors dans des fenêtres où elles tenaient largement.
+   ⚠ Et le premier contrôle n'a rien vu : il cherchait des CHEVAUCHEMENTS,
+   or .mlb est en overflow:hidden — les numéros ne se superposent jamais,
+   ils sont coupés. Mesurer scrollWidth contre clientWidth, pas les
+   rectangles. */
+@media (max-width:560px){
+  .mcol .mlb .mnum:not(.jalon){display:none}
+  /* ⚠ Et on laisse le jalon DÉBORDER de sa colonne. En fenêtre minimale
+     (360 px) une colonne fait 6,5 px quand « 30 » en réclame 9,7 : coupé
+     par overflow:hidden, il s'affichait « 3 », voire « » — un nombre faux,
+     pas un nombre absent. Comme il ne reste qu'un jalon tous les cinq
+     jours, les colonnes voisines sont libres : le laisser dépasser le rend
+     lisible sans rien recouvrir. Défaut ANTÉRIEUR au chantier du
+     2026-08-21 — il existait déjà avec les seuls 1, 5, 10, 15… */
+  .mcol .mlb{overflow:visible}
+}
 .mcol.auj .mlb{color:var(--blue-dark);font-weight:800}
-.mcol.auj::before{content:"";position:absolute;left:0;right:0;top:0;bottom:var(--mlbl);background:var(--blue-soft);border-radius:5px}
+.mcol.auj .mlb .mnum{display:inline !important}
+.mcol::before{
+  content:"";position:absolute;left:0;right:0;top:0;bottom:var(--mlbl);
+  border-radius:5px;background:transparent;transition:background .15s;
+}
+.mcol:hover::before{background:var(--panel-2)}
+.mcol.auj::before{background:var(--blue-soft)}
+.mcol.sel::before{background:var(--blue-soft);box-shadow:inset 0 0 0 1.5px var(--blue-3)}
+.mcol .mbars,.mcol .msoc,.mcol .mlb{z-index:1}
+
+/* ---- le détail du jour cliqué, sous le graphique ----
+   Répond à « pouvoir rechercher un jour précis » : les infobulles
+   portaient déjà tout, mais il fallait survoler une colonne à la fois,
+   ce qui ne permet pas de comparer ni de garder le chiffre sous les yeux. */
+.mday{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-top:10px;padding:9px 12px;border-radius:var(--r);
+  background:var(--panel-2);border:1px solid var(--line);font-size:12px;
+}
+.mday b{font-size:13px}
+.mday .mdv{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.mday .mdv .sw{width:9px;height:9px;border-radius:3px;display:inline-block}
+.mday .mdx{margin-left:auto;color:var(--txt-3);font-size:11px}
+.mday .mdrien{color:var(--txt-3);font-style:italic}
 
 /* ==================== CE QU'IL RESTE À FAIRE ==================== */
 .reste{display:flex;flex-direction:column;gap:7px}
@@ -592,11 +708,42 @@ tbody tr:hover{background:var(--panel-2)}
 .tag--no{background:var(--amber-soft);color:var(--amber)}
 .tag--today{background:var(--blue-soft);color:var(--blue-dark)}
 
-.hist-top{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-.spark{display:flex;align-items:flex-end;gap:3px;height:40px;margin-top:6px}
-.spark i{flex:1 1 0;border-radius:2px;min-height:2px;background:var(--panel-3)}
-.spark i.ok{background:var(--green)}
-.spark i.no{background:var(--blue-3)}
+/* ==================== LE RUBAN DE RÉGULARITÉ ====================
+   Remplace, le 2026-08-21, une bande de barres hautes de 40 px.
+   ⚠ POURQUOI L'ANCIENNE ÉTAIT ILLISIBLE, et c'était structurel : sa
+   hauteur valait « clôtures ÷ objectif », PLAFONNÉE À 100 %. Dès qu'une
+   journée atteignait sa cible, la barre était pleine — et comme presque
+   toutes l'atteignent, elles étaient toutes pleines. Le graphique était
+   donc PLAT PAR CONSTRUCTION : il n'affichait plus que deux couleurs,
+   sur 40 px de haut et toute la largeur, sans dire de quel jour il
+   parlait. Clément : « c'est absolument dégueulasse » — et le défaut
+   n'était pas le goût, c'était l'échelle.
+   Ce qui le remplace dit la MÊME chose en trois fois moins de place, et
+   ajoute ce qui manquait : QUEL jour. Une pastille par journée, son
+   quantième écrit dedans, verte si l'objectif est tenu. */
+.reg{margin-bottom:14px}
+.reg-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:7px}
+.reg-t{font-size:10px;color:var(--txt-3);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.reg-s{font-size:11px;color:var(--txt-3)}
+.reg-s b{color:var(--txt-2)}
+.ruban{display:flex;flex-wrap:wrap;gap:4px}
+.ruban i{
+  width:27px;height:27px;border-radius:8px;flex:0 0 auto;
+  display:grid;place-items:center;
+  font-style:normal;font-size:10.5px;font-weight:700;
+  /* ⚠ Le quantième est en --txt-2 et non --txt-3 : sur le fond gris pâle
+     d'une journée sous objectif, le gris clair donnait un contraste de
+     ~2,4:1 — trop peu pour un chiffre qu'on doit LIRE. La pastille reste
+     discrète par sa couleur de fond, pas en rendant son texte illisible. */
+  background:var(--panel-3);color:var(--txt-2);
+  border:1px solid var(--line);cursor:default;
+  transition:transform .12s;
+}
+.ruban i:hover{transform:translateY(-2px)}
+.ruban i.ok{background:var(--green);color:#fff;border-color:transparent}
+/* Aujourd'hui se repère à son anneau, jamais à une couleur de plus :
+   la couleur est déjà prise par « objectif tenu ou non ». */
+.ruban i.auj{box-shadow:0 0 0 2px var(--blue)}
 
 .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:9px}
 .bdg{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:var(--r);background:var(--panel-2);border:1px solid var(--line);transition:.2s}
@@ -655,6 +802,10 @@ textarea.prev{
 @keyframes pop{from{transform:translateY(12px) scale(.98);opacity:0}to{transform:none;opacity:1}}
 .modal h3{margin:0 0 3px;font-size:17px;font-weight:750}
 .modal .msub{margin:0 0 16px;font-size:12px;color:var(--txt-3);line-height:1.5}
+/* La note qui remplace le champ « heures par jour » de l'accueil : elle
+   rassure au lieu de faire saisir, donc elle se pose SOUS le formulaire. */
+.modal .msub--fin{margin:14px 0 0;padding:9px 11px;border-radius:var(--r);
+  background:var(--panel-2);border:1px solid var(--line);color:var(--txt-2)}
 .frow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--panel-3)}
 .frow:last-of-type{border-bottom:0}
 .frow label{font-size:12.5px;font-weight:600}
@@ -720,7 +871,6 @@ textarea.prev{
 @media (max-width:880px){
   .card,.card--wide,.card--full{grid-column:span 12}
   .topbar{flex-wrap:wrap;gap:9px}
-  .hist-top{grid-template-columns:1fr 1fr}
   .sc-list{grid-template-columns:1fr}
 }
 /* Fenêtre basse : la barre du haut se replie sur trois lignes (~154 px).
@@ -924,6 +1074,7 @@ textarea.prev{
             <i><span class="sw sw--prop"></span>Propositions</i>
             <i><span class="sw sw--sale"></span>Ventes</i>
             <i><span class="sw sw--line"></span><span id="chartLineLbl">CPH attendu 3,5</span></i>
+            <i><span class="sw sw--line sw--line-p"></span><span id="chartLineLblP">PPH attendu 1</span></i>
           </div>
         </div>
         <div class="chart" id="chart"></div>
@@ -1005,22 +1156,28 @@ textarea.prev{
         <div class="card-head">
           <div class="card-title"><i class="pip"></i>Jour par jour</div>
           <div class="chart-legend">
-            <i><span class="sw sw--prop"></span>CPH tenu</i>
-            <i><span class="sw" style="background:var(--blue-2)"></span>sous le CPH attendu</i>
-            <i><span class="sw sw--line"></span><span id="mchartLineLbl">objectif du jour</span></i>
+            <i><span class="sw sw--clo"></span>Clôtures</i>
+            <i><span class="sw sw--prop"></span>Propositions</i>
+            <i><span class="sw sw--sale"></span>Ventes</i>
+            <i><span class="sw sw--line"></span><span id="mchartLineLbl">clôtures</span></i>
+            <i><span class="sw sw--line sw--line-p"></span><span id="mchartLineLblP">propositions</span></i>
+            <i><span class="sw sw--soc"></span>CPH tenu</i>
+            <i><span class="sw sw--soc-no"></span>sous le CPH</i>
           </div>
         </div>
         <div class="mchart" id="mchart"></div>
+        <!-- Le détail du jour cliqué. Sans clic, il porte le total du mois :
+             une zone vide n'apprendrait pas qu'on peut cliquer. -->
+        <div class="mday" id="mday"></div>
       </section>
 
-      <!-- ------------- LE DÉTAIL DU MOIS ------------- -->
-      <section class="card card--full">
-        <div class="card-head">
-          <div class="card-title"><i class="pip"></i>Le détail du mois</div>
-          <div class="card-note">Le cumul se lit dans la dernière colonne.</div>
-        </div>
-        <div id="moisTable"></div>
-      </section>
+      <!-- ⚠ LE TABLEAU « DÉTAIL DU MOIS » A ÉTÉ RETIRÉ D'ICI le 2026-08-21
+           (3e séance) et fusionné dans l'onglet Historique, juste en
+           dessous. Motif : les deux racontaient la même chose — une ligne
+           par journée du mois — à deux endroits de la même page, et il
+           fallait les tenir à jour tous les deux.
+           L'onglet Historique porte désormais le ruban de régularité ET ce
+           tableau, cumul des ventes compris. Ne pas le recréer ici. -->
 
     </div><!-- /vueMois -->
 
@@ -1032,10 +1189,12 @@ textarea.prev{
       <section class="card card--full">
         <div class="card-head">
           <div class="tabs" id="tabs">
-            <button class="tab active" data-tab="hist">Historique</button>
+            <!-- Historique : masqué au départ, puisqu'on démarre sur la vue
+                 du jour. allerVue() l'affiche quand on passe au mois. -->
+            <button class="tab" data-tab="hist" hidden>Historique</button>
             <button class="tab" data-tab="bdg">Badges <span class="badge-n" id="bdgCount">0</span></button>
             <button class="tab" data-tab="rec">Records</button>
-            <button class="tab" data-tab="jrn">Journal</button>
+            <button class="tab active" data-tab="jrn">Journal</button>
             <button class="tab" data-tab="exp">Partage &amp; sauvegarde</button>
           </div>
         </div>
@@ -1052,7 +1211,7 @@ textarea.prev{
 <!-- ======================= MODALE RÉGLAGES ======================= -->
 <div class="ovl" id="ovlSettings">
   <div class="modal">
-    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.4.0</span></h3>
+    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.5.0</span></h3>
     <p class="msub">Tout est enregistré sur ce poste uniquement. Rien ne part sur Internet.</p>
     <div class="frow"><label>Prénom<small>Apparaît dans le résumé partagé</small></label><input type="text" id="setName" placeholder="Clément"></div>
     <!-- Les objectifs se règlent en TAUX HORAIRES. Chaque ligne montre
@@ -1133,7 +1292,13 @@ textarea.prev{
       Tout reste sur ce poste.
     </p>
     <div class="frow"><label>Ton prénom<small>Pour le résumé que tu partages à l'équipe</small></label><input type="text" id="wName" placeholder="Clément"></div>
-    <div class="frow"><label>Heures travaillées par jour<small>7 h par défaut</small></label><input type="number" id="wHours" value="7" step="0.25" min="1" max="14"></div>
+    <!-- ⚠ On ne demande PLUS les heures par jour ici (retiré le 2026-08-21).
+         Une journée fait 7 h, et c'est le cas de tout le monde : poser la
+         question à l'accueil, c'était faire réfléchir dès la première
+         seconde à un réglage qui n'a qu'une réponse. Si quelqu'un dépasse
+         ses 7 h, l'objectif monte tout seul — le réglage est un PLANCHER,
+         pas une valeur fixe. Il reste modifiable dans les Réglages. -->
+    <p class="msub msub--fin">Une journée compte <b>7 h</b>. Si la tienne déborde, ton objectif monte tout seul.</p>
     <div class="modal-actions"><button class="btn btn--primary" id="btnWelcomeGo">C'est parti</button></div>
   </div>
 </div>
@@ -1866,6 +2031,7 @@ function renderCounters(){
 function renderChart(){
   var box=$('chart'); box.innerHTML='';
   $('chartLineLbl').textContent='CPH attendu '+fmt(DB.settings.perHour,2);
+  $('chartLineLblP').textContent='PPH attendu '+fmt(DB.settings.propPerHour,2);
   if (!D.sessions.length){
     box.innerHTML='<div class="chart-empty">Démarre ta journée : chaque heure travaillée apparaîtra ici,<br>clôtures en bleu, propositions en vert et ventes signées en jaune.</div>';
     return;
@@ -1909,6 +2075,16 @@ function renderChart(){
   line.style.bottom=(LBL + (DB.settings.perHour/max)*PLOT)+'px';
   line.innerHTML='<span>CPH '+fmt(DB.settings.perHour,2)+'</span>';
   box.appendChild(line);
+
+  /* La ligne du PPH attendu (2026-08-21) — même géométrie, même échelle.
+     Elle se trace forcément SOUS celle du CPH (1 contre 3,5), mais on ne
+     le suppose pas : les deux se calculent pareil, donc un réglage exotique
+     ne les fait pas se marcher dessus. */
+  var lineP=document.createElement('div');
+  lineP.className='chart-line chart-line--pph';
+  lineP.style.bottom=(LBL + (DB.settings.propPerHour/max)*PLOT)+'px';
+  lineP.innerHTML='<span>PPH '+fmt(DB.settings.propPerHour,2)+'</span>';
+  box.appendChild(lineP);
 
   for (var i2=0;i2<nbCol;i2++){
     // %24 : après 23 h vient 0 h, pas « 24 h ». Sans ça le graphique
@@ -1962,6 +2138,22 @@ function allerVue(v){
   $('vueJour').hidden=(v!=='jour');
   $('vueMois').hidden=(v!=='mois');
   $('moisNav').hidden=(v!=='mois');
+  /* ⚠ L'onglet HISTORIQUE ne vit plus que du côté du mois (2026-08-21,
+     3e séance) : il parle du mois affiché, pas de la journée. Les quatre
+     autres — Badges, Records, Journal, Partage — restent communs aux deux
+     vues, comme ils l'ont toujours été.
+     Si on quitte le mois alors que l'Historique est ouvert, il faut
+     rebasculer sur un onglet qui existe encore, sans quoi le corps
+     resterait affiché sous un onglet devenu invisible. On va au Journal :
+     c'est celui qui parle de la journée en cours. */
+  var ongletHist=$('tabs').querySelector('.tab[data-tab="hist"]');
+  if (ongletHist) ongletHist.hidden=(v!=='mois');
+  if (v!=='mois' && activeTab==='hist') activeTab='jrn';
+  if (v!=='mois'){
+    var tous=$('tabs').querySelectorAll('.tab');
+    for (var j=0;j<tous.length;j++) tous[j].classList.toggle('active', tous[j].getAttribute('data-tab')===activeTab);
+    renderTabs();
+  }
   if (v==='mois'){ moisAffiche=moisKey(Date.now()); renderMois(); }
   renderResume();
 }
@@ -2070,7 +2262,10 @@ function renderMois(){
   });
 
   renderMchart(mk, s);
-  $('moisTable').innerHTML = viewMoisTable(mk, s);
+  /* L'onglet Historique suit le mois affiché : changer de mois avec les
+     flèches ‹ › doit le redessiner, sinon il resterait sur le précédent
+     sans que rien ne le signale. On ne le rejoue QUE s'il est ouvert. */
+  if (activeTab === 'hist') renderTabs();
 }
 
 /* ---- le graphique du mois : UNE barre par jour, les clôtures ----
@@ -2078,94 +2273,129 @@ function renderMois(){
    La couleur porte l'information manquante : vert = le CPH du jour
    tenait la cible, bleu = il était en dessous. Les propositions et les
    ventes vivent dans le tableau juste en dessous. */
+/* Le jour choisi au clic dans le graphique du mois. Null = aucun, et on
+   affiche alors le résumé du mois plutôt qu'une ligne vide. */
+var mjourSel = null;
+
 function renderMchart(mk, s){
   var box=$('mchart'); box.innerHTML='';
   var p=mk.split('-'), an=+p[0], mo=+p[1]-1, dans=joursDansMois(mk);
   /* Une prévision : on ne peut pas connaître à l'avance les heures des
-     journées à venir, donc la ligne se trace sur le plancher réglé. */
+     journées à venir, donc les lignes se tracent sur le plancher réglé. */
   var goalJ=DB.settings.perHour*DB.settings.workHours;
-  $('mchartLineLbl').textContent='objectif du jour '+fmt(goalJ,1);
+  var goalP=DB.settings.propPerHour*DB.settings.workHours;
+  $('mchartLineLbl').textContent='clôtures '+fmt(goalJ,1);
+  $('mchartLineLblP').textContent='propositions '+fmt(goalP,1);
+  /* Un mois affiché n'est plus celui d'où venait le jour sélectionné :
+     on efface la sélection plutôt que d'afficher le détail d'un jour qui
+     n'est plus à l'écran. */
+  if (mjourSel && moisDeCle(mjourSel)!==mk) mjourSel=null;
   if (!s.cles.length){
     box.innerHTML='<div class="chart-empty">Aucune journée enregistrée sur ce mois.<br>Chaque journée travaillée apparaîtra ici, en colonne.</div>';
+    mjourSel=null; renderMday(mk, s);
     return;
   }
+  /* L'échelle est COMMUNE aux trois séries — c'est ce qui rend les
+     hauteurs comparables entre elles. Les clôtures la dominent presque
+     toujours ; on balaie quand même les trois, pour qu'un réglage
+     inhabituel ne fasse pas sortir une barre du cadre. */
   var max=Math.max(goalJ*1.15, 5);
   for (var j=1;j<=dans;j++){
     var d0=DB.days[cleJour(an,mo,j)];
-    if (d0 && d0.closures.length>max) max=d0.closures.length;
+    if (!d0) continue;
+    if (d0.closures.length>max) max=d0.closures.length;
+    if (d0.proposals.length>max) max=d0.proposals.length;
   }
-  var MPLOT=126, MLBL=17;
+  var MPLOT=126, MBASE=17+5;   // --mlbl + --msoc : les barres partent au-dessus du soubassement
   var line=document.createElement('div');
   line.className='chart-line';
-  line.style.bottom=(MLBL + (goalJ/max)*MPLOT)+'px';
+  line.style.bottom=(MBASE + (goalJ/max)*MPLOT)+'px';
   line.innerHTML='<span>'+fmt(goalJ,1)+'</span>';
   box.appendChild(line);
 
+  /* La ligne des propositions attendues, comme au graphique du jour.
+     Étiquette à gauche : les deux lignes se croisent d'autant moins
+     qu'elles sont loin, mais on ne le suppose pas. */
+  var lineP=document.createElement('div');
+  lineP.className='chart-line chart-line--pph';
+  lineP.style.bottom=(MBASE + (goalP/max)*MPLOT)+'px';
+  lineP.innerHTML='<span>'+fmt(goalP,1)+'</span>';
+  box.appendChild(lineP);
+
+  /* Une barre à zéro ne se dessine PAS ; une barre non nulle garde 3 px
+     minimum, sinon une journée à une seule vente serait invisible. */
+  var haut = function(n){ return n===0 ? 0 : Math.max(3, Math.min(MPLOT,(n/max)*MPLOT)); };
+
   var ajd=dayKey(Date.now());
   for (var j2=1;j2<=dans;j2++){
-    var k=cleJour(an,mo,j2), d=DB.days[k], jr=new Date(an,mo,j2).getDay();
+    var k=cleJour(an,mo,j2), d=DB.days[k];
     var cl=d?d.closures.length:0, hh=d?workedMs(d)/HOUR:0;
+    var sa=d?salesOf(d):0, pr=d?d.proposals.length-sa:0;
     var cph=hh>0.05?cl/hh:0, tenu=(hh>0.05 && cph>=DB.settings.perHour-0.001);
+    var travaille=(cl>0 || (d&&d.proposals.length>0) || hh>0.05);
     var col=document.createElement('div');
-    col.className='mcol'+((jr===0||jr===6)?' we':'')+(k===ajd?' auj':'');
-    var haut = cl===0 ? 0 : Math.max(4, Math.min(MPLOT,(cl/max)*MPLOT));
+    /* ⚠ Plus de classe « we » : le samedi et le dimanche sont des jours
+       comme les autres, puisque les rotations y font travailler. */
+    col.className='mcol'+(k===ajd?' auj':'')+(k===mjourSel?' sel':'');
+    col.setAttribute('data-k', k);
     /* Un jour sans activité ne montre RIEN, pas une barre de hauteur
        nulle : un trait au ras du sol se lit comme « presque zéro »
        alors qu'il veut dire « pas travaillé ». */
-    var cls = cl===0 ? 'mb--vide' : (tenu?'mb--ok':'mb--no');
-    // Étiquettes espacées : à 360 px de fenêtre, 31 nombres ne tiennent pas.
-    var etiq = (j2===1 || j2%5===0 || k===ajd) ? String(j2) : '';
-    col.innerHTML = (haut>0?'<div class="mb '+cls+'" style="height:'+haut.toFixed(1)+'px"></div>':'')+
-                    '<div class="mlb">'+etiq+'</div>';
+    var hC=haut(cl), hP=haut(pr), hS=haut(sa);
+    // Toutes les dates sont écrites ; le CSS masque les non-jalons en
+    // fenêtre étroite (voir la règle @media du graphique du mois).
+    var jalon = (j2===1 || j2%5===0) ? ' jalon' : '';
+    col.innerHTML =
+      '<div class="mbars">'+
+        '<div class="mb mb--clo"  style="height:'+hC.toFixed(1)+'px"></div>'+
+        '<div class="mb mb--prop" style="height:'+hP.toFixed(1)+'px"></div>'+
+        '<div class="mb mb--sale" style="height:'+hS.toFixed(1)+'px"></div>'+
+      '</div>'+
+      '<div class="msoc'+(travaille?(tenu?' msoc--ok':' msoc--no'):'')+'"></div>'+
+      '<div class="mlb"><span class="mnum'+jalon+'">'+j2+'</span></div>';
     col.title = d
       ? shortDate(k)+' — '+cl+' clôture'+(cl>1?'s':'')+' · CPH '+fmtFixed(cph,2)+' · '+
-        d.proposals.length+' proposition'+(d.proposals.length>1?'s':'')+' · '+salesOf(d)+' vente'+(salesOf(d)>1?'s':'')+' · '+fmtDurShort(workedMs(d))
+        d.proposals.length+' proposition'+(d.proposals.length>1?'s':'')+' · '+sa+' vente'+(sa>1?'s':'')+' · '+fmtDurShort(workedMs(d))
       : shortDate(k)+' — rien d’enregistré';
     box.appendChild(col);
   }
+  renderMday(mk, s);
+}
+
+/* ---- la ligne de détail sous le graphique du mois ----
+   Sans jour choisi, elle porte le total du mois et invite à cliquer :
+   une zone vide n'apprendrait pas qu'on peut cliquer. */
+function renderMday(mk, s){
+  var z=$('mday'); if (!z) return;
+  if (!mjourSel){
+    if (!s.cles.length){ z.innerHTML='<span class="mdrien">Aucune journée sur ce mois.</span>'; return; }
+    z.innerHTML='<b>Tout le mois</b>'+
+      '<span class="mdv"><span class="sw" style="background:var(--blue)"></span>'+s.closures+' clôture'+(s.closures>1?'s':'')+'</span>'+
+      '<span class="mdv"><span class="sw" style="background:var(--green)"></span>'+(s.proposals-s.sales)+' proposition'+((s.proposals-s.sales)>1?'s':'')+'</span>'+
+      '<span class="mdv"><span class="sw" style="background:var(--amber)"></span>'+s.sales+' vente'+(s.sales>1?'s':'')+' signée'+(s.sales>1?'s':'')+'</span>'+
+      '<span class="mdx">clique une colonne pour ouvrir un jour</span>';
+    return;
+  }
+  var d=DB.days[mjourSel];
+  if (!d){
+    z.innerHTML='<b>'+longDate(mjourSel)+'</b><span class="mdrien">rien d’enregistré ce jour-là</span>'+
+      '<span class="mdx">clique ailleurs pour revenir au mois</span>';
+    return;
+  }
+  var hh=workedMs(d)/HOUR, sa=salesOf(d), pr=d.proposals.length-sa;
+  var cph=hh>0.05?d.closures.length/hh:0, pph=hh>0.05?d.proposals.length/hh:0;
+  z.innerHTML='<b>'+longDate(mjourSel)+'</b>'+
+    '<span class="mdv"><span class="sw" style="background:var(--blue)"></span>'+d.closures.length+' clôture'+(d.closures.length>1?'s':'')+' · CPH '+fmtFixed(cph,2)+'</span>'+
+    '<span class="mdv"><span class="sw" style="background:var(--green)"></span>'+pr+' proposition'+(pr>1?'s':'')+' · PPH '+fmtFixed(pph,2)+'</span>'+
+    '<span class="mdv"><span class="sw" style="background:var(--amber)"></span>'+sa+' vente'+(sa>1?'s':'')+' signée'+(sa>1?'s':'')+'</span>'+
+    '<span class="mdx">'+fmtDurShort(workedMs(d))+' travaillées</span>';
 }
 function cleJour(an,mo,j){ return an+'-'+String(mo+1).padStart(2,'0')+'-'+String(j).padStart(2,'0'); }
 
-/* ---- le détail du mois, dans l'ordre du calendrier ----
-   La dernière colonne porte le CUMUL des ventes : c'est elle qui dit,
-   d'un coup d'œil, si les 10 du mois sont en vue. */
-function viewMoisTable(mk, s){
-  if (!s.cles.length) return '<div class="empty">Aucune journée enregistrée sur ce mois.<br>Le détail apparaîtra dès la première clôture.</div>';
-  var cum=0;
-  var rows=s.cles.map(function(k){
-    var d=DB.days[k], hh=workedMs(d)/HOUR, sa=salesOf(d);
-    var cph=hh>0.05?d.closures.length/hh:0, pph=hh>0.05?d.proposals.length/hh:0;
-    cum+=sa;
-    return '<tr>'+
-      '<td>'+shortDate(k)+(k===today?' <span class="tag tag--today">aujourd’hui</span>':'')+'</td>'+
-      '<td style="color:var(--txt-3)">'+esc(longDate(k).split(' ')[0])+'</td>'+
-      '<td class="ta-r num"><b>'+d.closures.length+'</b></td>'+
-      '<td class="ta-r num" style="color:'+(cph>=DB.settings.perHour?'var(--green-dark)':'var(--amber)')+'">'+fmtFixed(cph,2)+'</td>'+
-      '<td class="ta-r num">'+fmtDurShort(workedMs(d))+'</td>'+
-      '<td class="ta-r num">'+d.proposals.length+'</td>'+
-      '<td class="ta-r num" style="color:'+(pph>=DB.settings.propPerHour?'var(--green-dark)':'var(--amber)')+'">'+fmtFixed(pph,2)+'</td>'+
-      '<td class="ta-r num">'+sa+'</td>'+
-      '<td class="ta-r num" style="color:var(--amber)"><b>'+cum+'</b> / '+DB.settings.salesPerMonth+'</td>'+
-    '</tr>';
-  }).join('');
-  var tot='<tr style="background:var(--panel-2)">'+
-    '<td colspan="2"><b>Total du mois</b></td>'+
-    '<td class="ta-r num"><b>'+s.closures+'</b></td>'+
-    '<td class="ta-r num"><b>'+fmtFixed(s.cph,2)+'</b></td>'+
-    '<td class="ta-r num"><b>'+fmtDurShort(s.ms)+'</b></td>'+
-    '<td class="ta-r num"><b>'+s.proposals+'</b></td>'+
-    '<td class="ta-r num"><b>'+fmtFixed(s.pph,2)+'</b></td>'+
-    '<td class="ta-r num"><b>'+s.sales+'</b></td>'+
-    '<td class="ta-r num" style="color:var(--amber)"><b>VPH '+fmtFixed(s.vph,3)+'</b></td>'+
-  '</tr>';
-  return '<div style="overflow-x:auto"><table><thead><tr>'+
-    '<th>Date</th><th>Jour</th><th class="ta-r">Clôtures</th><th class="ta-r">CPH</th><th class="ta-r">Travaillé</th>'+
-    '<th class="ta-r">Prop.</th><th class="ta-r">PPH</th><th class="ta-r">Ventes</th><th class="ta-r">Ventes cumulées</th>'+
-    '</tr></thead><tbody>'+rows+tot+'</tbody></table></div>';
-}
-
-/* ---------- onglets ---------- */
-var activeTab='hist';
+/* ⚠ « jrn » et non « hist » : l'application démarre sur la vue du JOUR, et
+   l'onglet Historique n'y existe plus depuis le 2026-08-21 — il appartient
+   au mois. Démarrer sur lui afficherait un onglet actif invisible. */
+var activeTab='jrn';
 function renderTabs(){
   var got=0; for (var k in DB.badges) if (DB.badges.hasOwnProperty(k)) got++;
   $('bdgCount').textContent = got+'/'+BADGES.length;
@@ -2176,40 +2406,68 @@ function renderTabs(){
   else if (activeTab==='jrn'){ body.innerHTML=viewJournal(); bindJournal(); }
   else if (activeTab==='exp'){ body.innerHTML=viewExport(); bindExport(); }
 }
+
+/* ============================================================
+   L'HISTORIQUE — DU MOIS AFFICHÉ, et de lui seul (2026-08-21, 3e séance)
+
+   ⚠ CE QUI A CHANGÉ, et pourquoi c'est une décision et non un réglage :
+   cet onglet montrait les 60 dernières journées, avec des moyennes
+   glissantes sur 5 et 20 jours. Il ne parlait donc ni du jour ni du
+   mois — et il s'affichait pourtant sous les deux vues. Clément l'a
+   voulu rangé du côté du mois : « ces informations représentent le mois
+   et non la journée ».
+   Il suit désormais `moisAffiche`, donc les flèches ‹ › de la vue
+   mensuelle le font remonter le temps avec le reste.
+
+   ⚠ CE QU'ON PERD, et c'est assumé : la vue longue. Les moyennes 5 et 20
+   jours ont disparu — sur un seul mois elles auraient recopié les jauges
+   du haut, qui donnent déjà CPH, PPH et VPH du mois avec leur cible.
+   ⚠ CE QU'ON GAGNE : le tableau « Détail du mois » a été SUPPRIMÉ de la
+   vue mensuelle et fusionné ici. Il n'y a plus deux tableaux qui
+   racontent la même chose à deux endroits. */
 function viewHistory(){
-  var keys=sortedKeys().filter(function(k){ var d=DB.days[k]; return d.closures.length>0||d.proposals.length>0||workedMs(d)>60000; }).reverse();
-  if (!keys.length) return '<div class="empty">Aucune journée enregistrée pour le moment.<br>Ta première journée apparaîtra ici dès ta première clôture.</div>';
-  var wk=keys.slice(0,5), mo=keys.slice(0,20);
-  /* Un taux se calcule TOUJOURS sur le total des heures, jamais comme
-     une moyenne des taux journaliers : une demi-journée pèserait alors
-     autant qu'une journée pleine. */
-  function avgTaux(arr, quoi){
-    var n=0,h=0;
-    for (var i=0;i<arr.length;i++){
-      var d=DB.days[arr[i]];
-      n += (quoi==='c') ? d.closures.length : (quoi==='p' ? d.proposals.length : salesOf(d));
-      h += workedMs(d)/HOUR;
-    }
-    return h>0.05 ? n/h : 0;
-  }
+  var mk = (typeof moisAffiche !== 'undefined' && moisAffiche) ? moisAffiche : moisKey(Date.now());
+  var s  = statsMois(mk);
+  /* Du plus RÉCENT au plus ancien, comme avant : on lit d'abord ce qui
+     vient de se passer. (statsMois range dans l'ordre du calendrier.) */
+  var keys = s.cles.slice().reverse();
+  if (!keys.length) return '<div class="empty">Aucune journée enregistrée sur '+esc(moisLong(mk))+'.<br>Chaque journée travaillée apparaîtra ici.</div>';
   var okDays=keys.filter(function(k){ return goalReached(DB.days[k]); }).length;
-  var spark=keys.slice(0,16).reverse().map(function(k){
-    var d=DB.days[k], goal=dayGoalClosures(d);
-    var pct=Math.max(4, Math.min(100, d.closures.length/Math.max(goal,1)*100));
-    return '<i class="'+(goalReached(d)?'ok':'no')+'" style="height:'+pct+'%" title="'+shortDate(k)+' — '+d.closures.length+' clôtures"></i>';
+  /* Une pastille par journée, du plus ancien au plus récent. Elle porte
+     le QUANTIÈME : sans lui, on voyait une suite de couleurs sans savoir
+     de quels jours elle parlait, et il fallait aller compter dans le
+     tableau. L'infobulle donne le détail, la couleur donne la réponse. */
+  var ruban=keys.slice().reverse().map(function(k){
+    var d=DB.days[k], h=workedMs(d)/HOUR, ok=goalReached(d);
+    var cph=h>0.05?d.closures.length/h:0;
+    return '<i class="'+(ok?'ok':'no')+(k===today?' auj':'')+'" title="'+
+      esc(longDate(k))+(k===today?' (aujourd’hui)':'')+'\n'+
+      d.closures.length+' clôture'+(d.closures.length>1?'s':'')+' · CPH '+fmtFixed(cph,2)+
+      ' · '+fmtDurShort(workedMs(d))+'\n'+(ok?'objectif tenu':'sous l’objectif')+
+      '">'+(+k.slice(8,10))+'</i>';
   }).join('');
-  var top='<div class="hist-top">'+
-    '<div class="rec"><div class="rl">CPH — 5 derniers jours</div><div class="rv num">'+fmtFixed(avgTaux(wk,'c'),2)+'</div><div class="rd">cible '+fmt(DB.settings.perHour,2)+'</div></div>'+
-    '<div class="rec"><div class="rl">CPH — 20 derniers jours</div><div class="rv num">'+fmtFixed(avgTaux(mo,'c'),2)+'</div><div class="rd">cible '+fmt(DB.settings.perHour,2)+'</div></div>'+
-    '<div class="rec"><div class="rl">PPH — 20 derniers jours</div><div class="rv num">'+fmtFixed(avgTaux(mo,'p'),2)+'</div><div class="rd">socle '+fmt(DB.settings.propPerHour,2)+'</div></div>'+
-    '<div class="rec"><div class="rl">VPH — 20 derniers jours</div><div class="rv num">'+fmtFixed(avgTaux(mo,'v'),3)+'</div><div class="rd">cible '+fmtFixed(vphVise(moisKey(Date.now())),3)+'</div></div>'+
-    '</div>'+
-    '<div style="margin-bottom:12px;font-size:11px;color:var(--txt-3)">Jours à l’objectif : <b style="color:var(--txt-2)">'+okDays+' / '+keys.length+'</b> · série actuelle : <b style="color:var(--txt-2)">'+currentStreak()+'</b></div>'+
-    '<div style="margin-bottom:12px"><div style="font-size:10px;color:var(--txt-3);text-transform:uppercase;letter-spacing:.05em;font-weight:700">16 dernières journées</div><div class="spark">'+spark+'</div></div>';
-  var rows=keys.slice(0,60).map(function(k){
+  /* ⚠ Les quatre cartes « CPH 5 jours / CPH 20 jours / PPH / VPH » ont été
+     RETIRÉES : sur un seul mois, elles recopiaient mot pour mot les trois
+     jauges du haut de la vue mensuelle, qui donnent déjà chaque taux avec
+     sa cible ET son écart en unités. Ne pas les remettre. */
+  var top='<div class="reg">'+
+      '<div class="reg-head">'+
+        '<span class="reg-t">'+esc(moisLong(mk))+'</span>'+
+        '<span class="reg-s"><b>'+okDays+' / '+keys.length+'</b> journée'+(keys.length>1?'s':'')+' à l’objectif'+
+          (mk===moisKey(Date.now()) ? ' · série actuelle : <b>'+currentStreak()+'</b>' : '')+'</span>'+
+      '</div>'+
+      '<div class="ruban">'+ruban+'</div>'+
+    '</div>';
+  /* Le CUMUL des ventes en dernière colonne : c'est lui qui dit, d'un coup
+     d'œil, si les 10 du mois sont en vue. Il vient du tableau « Détail du
+     mois », supprimé de la vue mensuelle et fusionné ici — il n'y a plus
+     deux tableaux qui racontent la même chose. */
+  var cum=0;
+  var rows=keys.slice().reverse().map(function(k){
     var d=DB.days[k], h=workedMs(d)/HOUR, sa=salesOf(d);
     var r=h>0.05?d.closures.length/h:0, ok=goalReached(d);
-    return '<tr>'+
+    cum+=sa;
+    return {k:k, html:'<tr>'+
       '<td>'+shortDate(k)+(k===today?' <span class="tag tag--today">aujourd’hui</span>':'')+'</td>'+
       '<td style="color:var(--txt-3)">'+esc(longDate(k).split(' ')[0])+'</td>'+
       '<td class="ta-r num"><b>'+d.closures.length+'</b></td>'+
@@ -2217,15 +2475,32 @@ function viewHistory(){
       '<td class="ta-r num">'+fmtDurShort(workedMs(d))+'</td>'+
       '<td class="ta-r num">'+d.proposals.length+'</td>'+
       '<td class="ta-r num">'+sa+'</td>'+
-      '<td class="ta-r num" style="color:var(--txt-3)">'+(d.proposals.length?Math.round(sa/d.proposals.length*100)+' %':'—')+'</td>'+
+      '<td class="ta-r num" style="color:var(--txt-3)">'+cum+' / '+DB.settings.salesPerMonth+'</td>'+
       '<td class="ta-c"><span class="tag '+(ok?'tag--ok':'tag--no')+'">'+(ok?'objectif ✓':'sous objectif')+'</span></td>'+
       '<td class="ta-r num" style="color:var(--blue)">'+dayXp(d)+'</td>'+
-    '</tr>';
-  }).join('');
+    '</tr>'};
+  });
+  /* Le cumul se calcule dans l'ordre du calendrier, mais le tableau se lit
+     du plus récent au plus ancien : on retourne APRÈS avoir cumulé. */
+  var corps=rows.reverse().map(function(x){ return x.html; }).join('');
+  /* Le TOTAL du mois en pied de tableau — récupéré du « Détail du mois »
+     supprimé. Les heures affichées sont les heures POINTÉES (plancher de
+     7 h par journée), comme partout ailleurs sur le mois. */
+  var tot='<tr style="background:var(--panel-2)">'+
+    '<td colspan="2"><b>Total du mois</b></td>'+
+    '<td class="ta-r num"><b>'+s.closures+'</b></td>'+
+    '<td class="ta-r num"><b>'+fmtFixed(s.cph,2)+'</b></td>'+
+    '<td class="ta-r num"><b>'+fmtDurShort(s.ms)+'</b></td>'+
+    '<td class="ta-r num"><b>'+s.proposals+'</b></td>'+
+    '<td class="ta-r num"><b>'+s.sales+'</b></td>'+
+    '<td class="ta-r num" style="color:var(--amber)"><b>'+s.sales+' / '+DB.settings.salesPerMonth+'</b></td>'+
+    '<td class="ta-c" style="color:var(--txt-3)">'+okDays+' / '+keys.length+'</td>'+
+    '<td class="ta-r num" style="color:var(--blue)"><b>'+keys.reduce(function(n,k){return n+dayXp(DB.days[k]);},0)+'</b></td>'+
+  '</tr>';
   return top+'<div style="overflow-x:auto"><table><thead><tr>'+
     '<th>Date</th><th>Jour</th><th class="ta-r">Clôtures</th><th class="ta-r">CPH</th><th class="ta-r">Travaillé</th>'+
-    '<th class="ta-r">Prop.</th><th class="ta-r">Ventes</th><th class="ta-r">Conv.</th><th class="ta-c">Résultat</th><th class="ta-r">XP</th>'+
-    '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+    '<th class="ta-r">Prop.</th><th class="ta-r">Ventes</th><th class="ta-r">Cumul</th><th class="ta-c">Résultat</th><th class="ta-r">XP</th>'+
+    '</tr></thead><tbody>'+corps+tot+'</tbody></table></div>';
 }
 function viewBadges(){
   return '<div class="badge-grid">'+BADGES.map(function(b){
@@ -2409,15 +2684,34 @@ function publierAuTray(){
     closures : D.closures.length,
     proposals: D.proposals.length,
     sales    : salesOf(D),
-    cph      : fmtFixed(cphJour(), 1),
+    /* LES DEUX TAUX DU JOUR qui veulent dire quelque chose à cette
+       échelle. Le VPH quotidien a été affiché quelques heures le
+       2026-08-21 puis RETIRÉ par Clément après essai : « si on aligne une
+       vente on est directement à plus de 0,7 [ndlr : 0,14], tandis que si
+       on n'a pas de vente on est à 0 ». Constat identique à la mesure
+       faite le matin même — un indicateur qui ne prend que deux valeurs
+       n'est pas un taux, c'est un voyant. La colonne Ventes porte donc
+       une FRACTION du mois (« 6 / 10 »), qui se comprend sans rien
+       connaître de l'outil. */
+    cph      : fmtFixed(cphJour(), 2),
+    pph      : fmtFixed(pphJour(), 2),
     running  : isRunning(D),
     ended    : !!D.ended,
     started  : D.sessions.length > 0,
-    /* Le mois voyage aussi : c'est ce que l'entreprise regarde, et le
-       panneau du tray est souvent le seul endroit qu'on ouvre. */
-    moisCph  : fmtFixed(sm.cph, 2),
-    moisVentes : sm.sales,
-    moisCible  : DB.settings.salesPerMonth
+    /* LE MOIS ENTIER voyage désormais (2026-08-21, 3e séance) : le panneau
+       BASCULE entre les deux échelles au clic, comme la grande fenêtre.
+       C'est ce qui donne accès à tout — CPH, PPH et VPH, du jour et du
+       mois — sans ajouter une seule ligne à un panneau qu'on veut petit.
+       ⚠ Le VPH n'est envoyé QUE pour le mois : à l'échelle du jour il ne
+       prend que deux valeurs (0, ou son palier dès la première vente), et
+       il a déjà été retiré pour cette raison. */
+    moisClotures : sm.closures,
+    moisProps    : sm.proposals,
+    moisCph      : fmtFixed(sm.cph, 2),
+    moisPph      : fmtFixed(sm.pph, 2),
+    moisVph      : fmtFixed(sm.vph, 3),
+    moisVentes   : sm.sales,
+    moisCible    : DB.settings.salesPerMonth
   });
 }
 
@@ -2441,6 +2735,11 @@ if (window.comproxi){
     else if (quoi === 'sale') addProposal(true);
     else if (quoi === 'toggle') toggleDay();
     else if (quoi === 'end') endDay();
+    /* Annuler depuis le panneau passe par la MÊME fonction que les boutons
+       de la fenêtre (2026-08-21). Rien n'est réécrit ici : deux chemins
+       d'annulation finiraient par ne plus retirer la même chose — c'est
+       exactement le défaut qu'un « annuler » par catégorie a corrigé. */
+    else if (quoi.indexOf('undo-') === 0) undoCategorie(quoi.slice(5));
   });
 }
 
@@ -2469,8 +2768,21 @@ $('vswitch').addEventListener('click', function(e){
 });
 /* On peut remonter le temps, jamais le descendre : un mois à venir
    n'a ni heures travaillées ni cible atteinte, il n'apprendrait rien. */
-$('moisPrev').addEventListener('click', function(){ moisAffiche=moisDecale(moisAffiche,-1); renderMois(); });
-$('moisNext').addEventListener('click', function(){ moisAffiche=moisDecale(moisAffiche, 1); renderMois(); });
+$('moisPrev').addEventListener('click', function(){ moisAffiche=moisDecale(moisAffiche,-1); mjourSel=null; renderMois(); });
+$('moisNext').addEventListener('click', function(){ moisAffiche=moisDecale(moisAffiche, 1); mjourSel=null; renderMois(); });
+
+/* ---- choisir un jour dans le graphique du mois (2026-08-21) ----
+   UN seul écouteur, posé sur le graphique et non sur chaque colonne : les
+   colonnes sont entièrement redessinées à chaque rendu, et des écouteurs
+   posés sur elles seraient à reposer à chaque fois — c'est le genre
+   d'oubli qui ne se voit pas, le clic cessant simplement de répondre.
+   Recliquer le jour déjà choisi le referme : le même geste va et vient. */
+$('mchart').addEventListener('click', function(e){
+  var c=e.target.closest('.mcol'); if (!c) return;
+  var k=c.getAttribute('data-k');
+  mjourSel = (mjourSel===k) ? null : k;
+  renderMchart(moisAffiche, statsMois(moisAffiche));
+});
 
 $('tabs').addEventListener('click', function(e){
   var t=e.target.closest('.tab'); if (!t) return;
@@ -2616,8 +2928,9 @@ if (!DB.settings.seen){
   openModalVisible('ovlWelcome');
   $('btnWelcomeGo').addEventListener('click', function(){
     DB.settings.name=$('wName').value.trim().slice(0,30);
-    var wh=parseFloat(String($('wHours').value).replace(',','.'));
-    if (wh>0&&wh<=14) DB.settings.workHours=wh;
+    /* Les heures par jour ne sont plus demandées ici : elles restent à leur
+       valeur par défaut (7 h). Ne PAS remettre de lecture de champ ici — il
+       n'y a plus de champ, et le lire renverrait une erreur. */
     DB.settings.seen=true;
     save(); closeModal('ovlWelcome'); renderAll();
     toast('green','👋','Tout est prêt','Clique sur Démarrer en arrivant, puis compte avec C, P et V.');

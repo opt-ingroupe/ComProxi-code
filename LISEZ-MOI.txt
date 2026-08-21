@@ -29,10 +29,12 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
   (à côté de l'horloge), et le compteur continue de tourner.
 
 • Sur son icône (le petit logo bleu à barres), trois gestes :
-      CLIC          → un petit panneau s'ouvre avec ta position
-                      du jour et trois boutons pour compter sans
-                      rouvrir l'application. Un clic ailleurs, ou
-                      la touche Échap, le referme.
+      CLIC          → un petit panneau s'ouvre, en trois colonnes :
+                      clôtures, propositions, ventes. Chacune porte
+                      son compte du jour, son taux (CPH, PPH, VPH),
+                      son bouton +1 et son propre « annuler ». Tu
+                      comptes sans rouvrir l'application. Un clic
+                      ailleurs, ou la touche Échap, le referme.
       DOUBLE-CLIC   → la fenêtre complète s'ouvre.
       CLIC DROIT    → « Ouvrir le compteur » ou
                       « Quitter ComProxi » (pour quitter

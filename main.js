@@ -119,11 +119,16 @@ if (!gotLock) {
   ipcMain.on('comproxi:chiffres', (_e, c) => {
     chiffres = c;
     if (tray) {
+      // L'infobulle survit à un survol d'une seconde : elle porte les trois
+      // taux du jour et les ventes du mois, rien de plus.
+      // ⚠ « moisCph » n'est plus envoyé depuis le 2026-08-21 — ne pas le
+      //   remettre ici en croyant réparer un oubli : il a été retiré exprès.
       tray.setToolTip(
         'ComProxi — ' + pluriel(c.closures, 'clôture') + ' · ' +
         pluriel(c.proposals, 'proposition') + ' · ' +
-        pluriel(c.sales, 'vente') + ' · CPH ' + c.cph +
-        (c.moisCph !== undefined ? '  |  Ce mois : CPH ' + c.moisCph + ' · ' + c.moisVentes + '/' + c.moisCible + ' ventes' : '')
+        pluriel(c.sales, 'vente') +
+        '  |  CPH ' + c.cph + ' · PPH ' + c.pph + ' · VPH ' + c.vph +
+        (c.moisVentes !== undefined ? '  |  Ce mois : ' + c.moisVentes + '/' + c.moisCible + ' ventes' : '')
       );
     }
     // Le panneau, s'il est ouvert, se met à jour en direct : compter
@@ -243,6 +248,11 @@ if (!gotLock) {
   ipcMain.on('panneau:compter', (_e, quoi) => demander(quoi));
   // La page pilote le temps depuis le panneau : démarrer, pause, terminer.
   ipcMain.on('panneau:piloter', (_e, quoi) => demander(quoi));
+  // Annuler dans sa catégorie. Le préfixe « undo- » est ajouté ICI, une
+  // seule fois : le panneau dit ce qu'il vise ('closure'), la page reçoit
+  // ce qu'elle doit faire ('undo-closure'). Sans lui, une annulation et un
+  // comptage arriveraient sous le même nom et se confondraient.
+  ipcMain.on('panneau:annuler', (_e, quoi) => demander('undo-' + quoi));
   // La page réclame la fenêtre pour poser une question à l'utilisateur.
   ipcMain.on('comproxi:montrer', () => { cacherPanneau(); showWindow(); });
 

@@ -9,6 +9,7 @@
 // Ce que le panneau peut faire, et rien de plus :
 //   - être averti des chiffres du jour ET de l'état de la journée ;
 //   - demander un comptage ;
+//   - demander l'annulation du dernier geste D'UNE catégorie ;
 //   - demander à démarrer, mettre en pause ou terminer la journée ;
 //   - demander l'ouverture de la fenêtre ;
 //   - se refermer ;
@@ -27,6 +28,12 @@ contextBridge.exposeInMainWorld('panneau', {
   },
 
   compter: function (quoi) { ipcRenderer.send('panneau:compter', quoi); },
+
+  // Annuler DANS SA CATÉGORIE : 'closure', 'prop' ou 'sale'. Canal à part
+  // plutôt qu'un « compter('undo-…') » déguisé — compter et défaire sont
+  // deux gestes, et les confondre rendrait le journal des messages
+  // illisible le jour où il faudra comprendre ce qui s'est passé.
+  annuler: function (quoi) { ipcRenderer.send('panneau:annuler', quoi); },
 
   // Piloter le temps : 'toggle' (démarrer / pause) ou 'end' (terminer).
   // Canal distinct de « compter » : ce n'est pas le même geste, et les
