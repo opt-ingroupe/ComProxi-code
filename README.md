@@ -40,9 +40,10 @@ de notification, les raccourcis clavier et la sauvegarde des données.
 - **Deux compteurs pour le mobile** — propositions et ventes signées, avec le
   taux de conversion. Une vente compte aussi comme une proposition.
 - **Un graphique heure par heure**, clôtures et propositions superposées.
-- **De quoi tenir dans la durée** — points d'expérience, niveaux, badges,
-  records, séries de jours réussis. C'est assumé : un compteur austère est
-  abandonné au bout de trois jours.
+- **De quoi tenir dans la durée** — des badges à décrocher chaque jour et
+  chaque mois, en trois niveaux de difficulté, des records personnels et une
+  série de jours réussis qu'on essaie de ne pas casser. C'est assumé : un
+  compteur austère est abandonné au bout de trois jours.
 - **La mémoire des journées passées** — historique, journal détaillé,
   sauvegarde complète, export vers Excel, et un résumé prêt à coller dans
   Teams.

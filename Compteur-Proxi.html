@@ -98,22 +98,34 @@ input,select{font-family:inherit;font-size:13px}
 
 .spacer{flex:1 1 auto}
 
-.level{display:flex;align-items:center;gap:9px;flex:0 0 auto}
-.lvl-badge{
+/* ⚠ LE NIVEAU EST ADOSSÉ AUX BADGES DÉCROCHÉS — 2026-08-22.
+   Les POINTS D'EXPÉRIENCE ont été supprimés le matin même (« des chiffres
+   qui ne servent à rien »), et la SÉRIE qui les avait remplacés quelques
+   heures a été retirée à son tour : elle obligeait à deviner sa règle.
+   Ce qui reste, et qui est la proposition de Clément : un niveau qui monte
+   avec le nombre de badges DISTINCTS déjà décrochés — jamais un cumul
+   d'obtentions, qui serait les XP sous un autre nom. */
+.niv{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.niv-pill{
   display:flex;align-items:center;gap:4px;flex:0 0 auto;
   padding:4px 9px 4px 6px;border-radius:99px;
   background:var(--blue-soft);border:1px solid var(--blue-3);
 }
-.lvl-badge .lb-n{
+.niv-pill .nv-n{
   width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
   background:var(--blue);color:#fff;font-size:11px;font-weight:750;
 }
-.lvl-badge .lb-t{font-size:11px;font-weight:700;color:var(--blue-dark)}
-.lvl-info{min-width:120px}
-.lvl-name{font-size:11px;font-weight:650;color:var(--txt-2)}
-.xpbar{height:5px;background:var(--panel-3);border-radius:99px;overflow:hidden;margin:3px 0 2px}
-.xpfill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--blue-2));transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.xp-txt{font-size:9.5px;color:var(--txt-3)}
+.niv-pill .nv-t{font-size:11px;font-weight:700;color:var(--blue-dark)}
+.niv-info{min-width:126px}
+.nv-nom{font-size:11px;font-weight:650;color:var(--txt-2)}
+.nvbar{height:5px;background:var(--panel-3);border-radius:99px;overflow:hidden;margin:3px 0 2px}
+.nvfill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--blue-2));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.nv-txt{font-size:9.5px;color:var(--txt-3)}
+/* Collection complète : la barre passe en vert, elle ne peut plus monter. */
+.niv.plein .nvfill{background:linear-gradient(90deg,var(--green),var(--green-2,var(--green)))}
+.niv.plein .niv-pill{background:var(--green-soft);border-color:var(--green)}
+.niv.plein .nv-n{background:var(--green-dark)}
+.niv.plein .nv-t{color:var(--green-dark)}
 
 /* ==================== BOUTONS ==================== */
 .btn{
@@ -400,26 +412,55 @@ input,select{font-family:inherit;font-size:13px}
 .goal .gv{font-size:13px;font-weight:750;white-space:nowrap}
 .goal.done .gv{color:var(--green-dark)}
 
-.xp-today{
-  margin-top:11px;padding:9px 12px;border-radius:var(--r);
-  background:var(--blue-soft);border:1px solid var(--blue-3);
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-}
-.xp-today .l{font-size:10px;color:var(--blue-dark);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
-.xp-today .v{font-size:19px;font-weight:750;color:var(--blue)}
+/* (.xp-today retiré le 2026-08-22 avec les points d'expérience — la règle
+   était de toute façon MORTE : aucun élément du HTML ne la portait.) */
 
 /* ==================== BASCULE JOUR / MOIS ====================
    ⚠ [hidden] en !important : les vues portent la classe .grid, qui
    déclare display:grid. Sans ça, la vue masquée resterait visible —
    une règle de classe l'emporte sur le display:none de l'attribut. */
 [hidden]{display:none !important}
-.vues{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.vswitch{display:inline-flex;padding:3px;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--sh-sm);flex:0 0 auto}
-.vbtn{padding:7px 15px;border-radius:8px;font-size:12.5px;font-weight:650;color:var(--txt-2);transition:.15s;white-space:nowrap}
+/* ⚠ UNE SEULE RANGÉE D'ONGLETS, ET ELLE EST EN HAUT — 2026-08-22.
+   Il y en avait deux : la bascule Jour / Mois en haut, et Historique /
+   Badges / Records / Journal / Partage en bas de page. Clément : « mon but
+   est qu'il n'y ait plus d'onglets supplémentaires en bas et que tous
+   soient placés au-dessus ». Les sept vies au même niveau, dans SON ordre :
+   Aujourd'hui · Mois · Historique (le plus intéressant, il le dit) ·
+   Badges · Records · Journal · Partage.
+   Ce que la fusion NE fait PAS : dupliquer. Chaque page n'existe toujours
+   qu'à un seul endroit — c'était le motif de la règle d'origine, et il est
+   respecté. Un séparateur discret sépare les deux vues qui PILOTENT des
+   cinq qui se CONSULTENT. */
+.vues{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.vswitch{display:flex;flex-wrap:wrap;align-items:center;padding:3px;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--sh-sm)}
+.vbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:650;color:var(--txt-2);transition:.15s;white-space:nowrap}
 .vbtn:hover{color:var(--txt);background:var(--panel-2)}
 .vbtn.active{background:linear-gradient(180deg,var(--blue-2),var(--blue));color:#fff;box-shadow:0 3px 9px -4px rgba(37,99,235,.7)}
+.vsep{width:1px;align-self:stretch;margin:3px 5px;background:var(--line-2);flex:0 0 auto}
+.vn{font-size:10px;font-weight:750;padding:1px 6px;border-radius:99px;background:var(--panel-3);color:var(--txt-3);font-variant-numeric:tabular-nums}
+.vbtn.active .vn{background:rgba(255,255,255,.24);color:#fff}
+.vues-sous{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .vsum{font-size:11.5px;color:var(--txt-3);flex:1 1 180px;min-width:0}
 .vsum b{color:var(--txt-2);font-weight:750}
+/* ⚠ SEPT ONGLETS COÛTENT DE LA HAUTEUR EN FENÊTRE ÉTROITE, et la fenêtre
+   descend jusqu'à 360 × 420. Mesuré le 2026-08-22 : à 380 px de large, la
+   rangée occupait 2 lignes et le bloc de navigation 135 px — soit près du
+   tiers d'une fenêtre minimale, pour des boutons qu'on touche rarement.
+   Deux détentes, dans cet ordre :
+     · sous 700 px, « Partage & sauvegarde » perd sa moitié — « Partage »
+       suffit à le reconnaître ;
+     · sous 560 px, les boutons se resserrent (moins de marge, texte plus
+       petit) au lieu de prendre une ligne de plus.
+   Le compteur de badges disparaît aussi : c'est le seul élément de la
+   rangée qui soit une information et non une destination. */
+@media (max-width:700px){ .vlong{display:none} }
+@media (max-width:560px){
+  .vbtn{padding:6px 9px;font-size:11.5px;gap:4px}
+  .vswitch{padding:2px;gap:2px}
+  .vsep{margin:2px 3px}
+  .vn{display:none}
+  .vues{gap:7px}
+}
 .mois-nav{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
 .mois-nav .mn{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line-2);color:var(--txt-2);font-size:13px;box-shadow:var(--sh-sm);transition:.14s}
 .mois-nav .mn:hover:not([disabled]){background:var(--panel-2);color:var(--txt)}
@@ -680,18 +721,13 @@ input,select{font-family:inherit;font-size:13px}
 .rline .rv{font-size:16px;font-weight:750;white-space:nowrap}
 .rline.ok .rv{color:var(--green-dark)}
 
-/* ==================== ONGLETS ==================== */
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tab{
-  padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;
-  color:var(--txt-3);border:1px solid transparent;transition:.14s;
-}
-.tab:hover{color:var(--txt-2);background:var(--panel-2)}
-.tab.active{color:var(--blue-dark);background:var(--blue-soft);border-color:var(--blue-3)}
-.tab .badge-n{
-  display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;margin-left:4px;
-  font-size:9.5px;font-weight:800;border-radius:99px;background:var(--blue);color:#fff;
-}
+/* ==================== LE CORPS DES PAGES CONSULTÉES ====================
+   ⚠ La rangée d'onglets du BAS (.tabs / .tab) a été supprimée le
+   2026-08-22 : les sept onglets vivent désormais dans .vswitch, en haut.
+   Il ne reste que le conteneur du contenu, et son titre. */
+.page-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:2px}
+.page-t{font-size:14px;font-weight:750;letter-spacing:-.01em}
+.page-s{font-size:11px;color:var(--txt-3);flex:1 1 auto;min-width:0}
 .tab-body{margin-top:12px;min-height:200px}
 
 table{width:100%;border-collapse:collapse;font-size:12px}
@@ -701,6 +737,51 @@ th{
 }
 td{padding:7px 8px;border-bottom:1px solid var(--panel-3);white-space:nowrap}
 tbody tr:hover{background:var(--panel-2)}
+
+/* ============ LE TABLEAU DE L'HISTORIQUE, RENDU LISIBLE (2026-08-22) ============
+   Clément, après essai : « je veux un tableau vraiment lisible », et
+   surtout « on ne voit plus aussi bien » le cumul des ventes.
+   Quatre gestes, et aucun n'est décoratif :
+   1. l'en-tête RESTE VISIBLE au défilement (sticky) — sur 22 lignes, on
+      finissait par lire des colonnes sans savoir laquelle est laquelle ;
+   2. une ligne sur deux est teintée — l'œil suit sa ligne jusqu'au bout ;
+   3. la colonne CUMUL est ambre et séparée par un filet : c'est la
+      colonne qui répond à « est-ce que les 10 ventes du mois sont en
+      vue ? », et elle se repère sans la chercher ;
+   4. la ligne de TOTAL est épaisse et collée en bas (sticky), donc
+      toujours à l'écran quel que soit le défilement. */
+.tbl-scroll{overflow-x:auto;overflow-y:auto;max-height:460px;border:1px solid var(--line);border-radius:var(--r)}
+.tbl-scroll table{font-size:12px}
+.tbl-scroll thead th{position:sticky;top:0;z-index:3;background:var(--panel-2);box-shadow:0 1px 0 var(--line)}
+.tbl-scroll tbody tr:nth-child(even){background:var(--panel-2)}
+.tbl-scroll tbody tr:hover{background:var(--blue-soft)}
+.tbl-scroll tbody tr.est-auj{background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue)}
+.tbl-scroll td,.tbl-scroll th{padding:7px 10px}
+/* ⚠ .c-cum ne s'applique PLUS qu'à la cellule « ventes » de la ligne de
+   TOTAL. La colonne « Cumul ventes » qu'elle habillait a été retirée le
+   2026-08-22 — elle répétait sur vingt lignes ce que le pied dit une fois.
+   Les deux règles qui peignaient le corps et l'en-tête ont été supprimées
+   avec elle : du CSS qui ne peint plus rien fait croire à un style qui
+   n'existe pas, et ce projet l'a déjà payé. */
+.tr-tot td{
+  position:sticky;bottom:0;z-index:3;
+  background:var(--panel-3);border-top:2px solid var(--line-2);border-bottom:none;
+  font-weight:750;
+}
+.tr-tot td.c-cum{background:var(--amber);color:#fff;border-left-color:transparent}
+/* La bannière de tête du mois : le chiffre qui compte, écrit en grand. */
+.hbar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:11px 14px;margin-bottom:12px;border-radius:var(--r);
+  background:var(--panel-2);border:1px solid var(--line);
+}
+.hbar-b{display:flex;flex-direction:column;gap:1px;flex:0 0 auto}
+.hbar-b .hl{font-size:9.5px;color:var(--txt-3);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.hbar-b .hv{font-size:19px;font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums}
+.hbar-b .hv small{font-size:12px;font-weight:650;color:var(--txt-3)}
+.hbar-sep{width:1px;align-self:stretch;background:var(--line);flex:0 0 auto}
+.hbar-fill{flex:1 1 auto;min-width:0}
+.hbar-note{font-size:11px;color:var(--txt-3);line-height:1.45}
 .ta-r{text-align:right}
 .ta-c{text-align:center}
 .tag{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700}
@@ -745,16 +826,47 @@ tbody tr:hover{background:var(--panel-2)}
    la couleur est déjà prise par « objectif tenu ou non ». */
 .ruban i.auj{box-shadow:0 0 0 2px var(--blue)}
 
-.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:9px}
-.bdg{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:var(--r);background:var(--panel-2);border:1px solid var(--line);transition:.2s}
-.bdg .bico{width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;font-size:17px;background:var(--panel-3);filter:grayscale(1) opacity(.4)}
+/* ==================== LES BADGES ====================
+   Refondus le 2026-08-22 : des badges DU JOUR et des badges DU MOIS,
+   rangés par difficulté — facile / moyen / difficile —, à la demande de
+   Clément. Le liseré de gauche porte la difficulté, la couleur de fond
+   porte l'obtention : deux informations, deux canaux, jamais mélangés. */
+.bsec{margin-bottom:20px}
+.bsec:last-child{margin-bottom:0}
+.bsec-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:9px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.bsec-t{font-size:13px;font-weight:750}
+.bsec-s{font-size:11px;color:var(--txt-3)}
+.bsec-s b{color:var(--txt-2);font-weight:750}
+.bpal{margin-bottom:11px}
+.bpal:last-child{margin-bottom:0}
+.bpal-t{
+  display:flex;align-items:center;gap:7px;margin-bottom:6px;
+  font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--txt-3);
+}
+.bpal-t .pip-n{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+.n1 .pip-n,.bdg.n1{--bcol:var(--green)}
+.n2 .pip-n,.bdg.n2{--bcol:var(--blue)}
+.n3 .pip-n,.bdg.n3{--bcol:var(--amber)}
+.bpal-t .pip-n{background:var(--bcol)}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:9px}
+.bdg{
+  display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:var(--r);
+  background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--bcol);
+  opacity:.62;transition:.2s;
+}
+.bdg .bico{width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;font-size:17px;background:var(--panel-3);filter:grayscale(1) opacity(.45)}
+.bdg .btx{min-width:0;flex:1 1 auto}
 .bdg b{display:block;font-size:12px;font-weight:700;color:var(--txt-3)}
-.bdg small{display:block;font-size:10px;color:var(--txt-3);line-height:1.3;margin-top:1px}
-.bdg.got{background:var(--blue-soft);border-color:var(--blue-3)}
-.bdg.got .bico{filter:none;background:#fff;box-shadow:var(--sh-sm)}
+.bdg small{display:block;font-size:10px;color:var(--txt-3);line-height:1.32;margin-top:1px}
+.bdg.got{background:#fff;border-color:var(--line-2);border-left-color:var(--bcol);opacity:1;box-shadow:var(--sh-sm)}
+.bdg.got .bico{filter:none;background:var(--panel-2);box-shadow:var(--sh-sm)}
 .bdg.got b{color:var(--txt)}
 .bdg.got small{color:var(--txt-2)}
-.bdg .bdate{font-size:9px;color:var(--blue);margin-top:2px;font-weight:650}
+.bdate{font-size:9.5px;margin-top:3px;font-weight:700;color:var(--bcol)}
+/* Combien de fois ce badge a déjà été décroché dans le passé. Il se
+   RECALCULE depuis les journées : rien n'est stocké, donc rien ne peut
+   diverger — et il marche rétroactivement sur tout l'historique. */
+.bfois{font-size:9.5px;margin-top:3px;color:var(--txt-3);font-weight:650}
 
 .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px}
 .rec{padding:12px 13px;border-radius:var(--r);background:var(--panel-2);border:1px solid var(--line)}
@@ -773,9 +885,32 @@ tbody tr:hover{background:var(--panel-2)}
 .ji--v{background:var(--amber-soft);color:var(--amber)}
 .ji--s{background:var(--panel-3);color:var(--txt-3)}
 .jrow .jx{flex:1 1 auto;font-size:12px;min-width:0}
-.jrow .jdel{opacity:0;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--txt-3);font-size:12px;transition:.14s;flex:0 0 auto}
-.jrow:hover .jdel{opacity:1}
-.jrow .jdel:hover{background:var(--red-soft);color:var(--red)}
+/* ⚠ LES BOUTONS DE SUPPRESSION SONT VISIBLES EN PERMANENCE — 2026-08-22.
+   Ils n'apparaissaient qu'au survol (opacity:0), et Clément a demandé de
+   « pouvoir supprimer les propositions, les ventes ou les clôtures » : la
+   fonction existait, elle était simplement INTROUVABLE. Une action qu'on
+   ne voit pas n'existe pas pour celui qui l'utilise. */
+.jrow .jdel{
+  width:24px;height:24px;border-radius:6px;display:grid;place-items:center;
+  color:var(--txt-3);font-size:12px;transition:.14s;flex:0 0 auto;
+  border:1px solid var(--line);background:var(--panel);
+}
+.jrow .jdel:hover{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+/* Une vente porte DEUX gestes, parce qu'elle est deux choses à la fois :
+   « ↓ » la ramène au rang de proposition simple, « ✕ » retire tout
+   l'événement. C'est la même distinction que les annuler par catégorie. */
+.jrow .jdel--dev{font-size:11px}
+.jrow .jdel--dev:hover{background:var(--green-soft);color:var(--green-dark);border-color:var(--green)}
+.jrow .jacts{display:flex;gap:4px;flex:0 0 auto}
+/* Le choix de la journée lue par le Journal. Il ne parlait que
+   d'aujourd'hui ; il suit désormais le mois affiché. */
+.jsel{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+.jsel select{
+  padding:6px 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--panel);
+  font-size:12px;font-weight:650;color:var(--txt);font-family:inherit;max-width:100%;
+}
+.jsel .jinfo{font-size:11px;color:var(--txt-3)}
+.jsel .jinfo b{color:var(--txt-2);font-weight:750}
 
 .exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
 .exp-col h4{margin:0 0 3px;font-size:12px;font-weight:700}
@@ -860,7 +995,9 @@ textarea.prev{
 .warnbar.show{display:flex}
 
 #fx{position:fixed;inset:0;z-index:70;pointer-events:none}
-.floatxp{position:fixed;z-index:75;pointer-events:none;font-size:14px;font-weight:750;color:var(--blue);animation:floatup 1s ease-out forwards}
+/* Le « +1 » qui s'envole au clic. Il disait « +10 XP » jusqu'au 2026-08-22 :
+   le plaisir du geste reste, le point de comptabilité disparaît. */
+.floatgain{position:fixed;z-index:75;pointer-events:none;font-size:15px;font-weight:750;animation:floatup 1s ease-out forwards}
 @keyframes floatup{0%{transform:translate(-50%,0) scale(.85);opacity:0}22%{transform:translate(-50%,-12px) scale(1.05);opacity:1}100%{transform:translate(-50%,-52px) scale(1);opacity:0}}
 
 @media (max-width:1140px){
@@ -928,12 +1065,25 @@ textarea.prev{
 
     <div class="spacer"></div>
 
-    <div class="level">
-      <div class="lvl-badge"><span class="lb-n" id="levelNum">1</span><span class="lb-t">Niv.</span></div>
-      <div class="lvl-info">
-        <div class="lvl-name" id="levelName">Recrue</div>
-        <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
-        <div class="xp-txt" id="xpText">0 XP</div>
+    <!-- ⚠ LE NIVEAU EST REVENU ICI le 2026-08-22 — mais il n'est plus
+         adossé à des POINTS, il l'est aux BADGES DÉCROCHÉS. C'est ce que
+         Clément avait proposé, et c'est ce qui manquait aux deux essais
+         précédents : les XP ne se comparaient à rien, et la série
+         obligeait à deviner sa règle (« je n'aurai plus de jour de série
+         le jeudi ? »).
+         Un niveau par badges ne peut pas se casser : un badge décroché
+         une fois reste dans la collection. Un jour de repos ne lui fait
+         rien — il ne parle pas du temps, mais de ce qu'on a déjà réussi.
+         La série n'est pas perdue : elle vit dans l'Historique et les
+         Records, là où son contexte l'explique. -->
+    <div class="niv">
+      <div class="niv-pill" id="nivPill">
+        <span class="nv-n" id="nivNum">1</span><span class="nv-t">Niv.</span>
+      </div>
+      <div class="niv-info">
+        <div class="nv-nom" id="nivNom">Recrue</div>
+        <div class="nvbar"><div class="nvfill" id="nivFill"></div></div>
+        <div class="nv-txt" id="nivTxt">0 badge</div>
       </div>
       <button class="icon-btn" id="btnSound" title="Sons (désactivés)">🔇</button>
       <button class="icon-btn" id="btnHelp" title="Raccourcis clavier">?</button>
@@ -943,20 +1093,39 @@ textarea.prev{
 
   <div class="wrap">
 
-    <!-- ================= BASCULE JOUR / MOIS =================
-         Deux vues, jamais deux écrans : la journée dit quoi faire
-         maintenant, le mois dit où on en est du contrat. -->
+    <!-- ================= LA RANGÉE D'ONGLETS, ET ELLE EST UNIQUE =========
+         Sept vues au même niveau depuis le 2026-08-22. Il y avait
+         auparavant deux rangées — la bascule Jour / Mois ici, et cinq
+         onglets tout en bas de la page. Clément les voulait toutes en
+         haut, dans cet ordre, l'Historique juste après le mois « car
+         c'est le plus intéressant ».
+         ⚠ Le sélecteur de mois ‹ › sert MAINTENANT à deux vues : « Ce
+         mois-ci » et « Historique ». C'est le même mois affiché pour les
+         deux — une seule valeur, `moisAffiche`, jamais deux. -->
     <div class="vues">
       <div class="vswitch" id="vswitch">
         <button class="vbtn active" data-vue="jour">Aujourd’hui</button>
-        <button class="vbtn" data-vue="mois">Ce mois-ci</button>
+        <!-- ⚠ « Mois » et non « Ce mois-ci » — corrigé le 2026-08-22 sur une
+             remarque de Clément, et c'est une remarque de fond : les flèches
+             ‹ › emmènent cette vue sur N'IMPORTE QUEL mois. L'appeler « ce
+             mois-ci » était donc faux dès qu'on regardait juillet. Le
+             libellé du mois affiché, juste en dessous, dit lequel. -->
+        <button class="vbtn" data-vue="mois">Mois</button>
+        <span class="vsep"></span>
+        <button class="vbtn" data-vue="hist">Historique</button>
+        <button class="vbtn" data-vue="bdg">Badges <span class="vn" id="bdgCount">0</span></button>
+        <button class="vbtn" data-vue="rec">Records</button>
+        <button class="vbtn" data-vue="jrn">Journal</button>
+        <button class="vbtn" data-vue="exp">Partage<span class="vlong"> &amp; sauvegarde</span></button>
       </div>
-      <div class="mois-nav" id="moisNav" hidden>
-        <button class="mn" id="moisPrev" title="Mois précédent">‹</button>
-        <span class="ml" id="moisLabel">—</span>
-        <button class="mn" id="moisNext" title="Mois suivant">›</button>
+      <div class="vues-sous">
+        <div class="mois-nav" id="moisNav" hidden>
+          <button class="mn" id="moisPrev" title="Mois précédent">‹</button>
+          <span class="ml" id="moisLabel">—</span>
+          <button class="mn" id="moisNext" title="Mois suivant">›</button>
+        </div>
+        <div class="vsum" id="vueResume">—</div>
       </div>
-      <div class="vsum" id="vueResume">—</div>
     </div>
 
     <!-- ======================= VUE : AUJOURD'HUI ======================= -->
@@ -986,7 +1155,10 @@ textarea.prev{
           <div class="hero-stats">
             <div class="pstat"><div class="v num" id="stNeed">3,50</div><div class="l">CPH requis</div></div>
             <div class="pstat"><div class="v num" id="stLeft">7 h 00</div><div class="l">Temps restant</div></div>
-            <div class="pstat"><div class="v num" id="xpToday" style="color:var(--blue)">0</div><div class="l">XP du jour</div></div>
+            <!-- « XP du jour » vivait ici. Remplacé le 2026-08-22 par les
+                 badges décrochés aujourd'hui : un compte qui se gagne,
+                 pas un solde qui s'accumule. -->
+            <div class="pstat"><div class="v num" id="bdgToday" style="color:var(--blue)">0</div><div class="l">Badges du jour</div></div>
           </div>
         </div>
       </section>
@@ -1181,26 +1353,20 @@ textarea.prev{
 
     </div><!-- /vueMois -->
 
-    <!-- Les onglets restent HORS de la bascule : ils servent les deux
-         vues, et les dupliquer créerait deux endroits à tenir à jour. -->
-    <div class="grid" style="margin-top:12px">
-
-      <!-- ======================= ONGLETS ======================= -->
+    <!-- ======================= LES CINQ PAGES CONSULTÉES =======================
+         Historique · Badges · Records · Journal · Partage. Elles ne sont
+         plus des onglets DE BAS DE PAGE : ce sont des vues à part entière,
+         appelées depuis la rangée du haut, et une seule s'affiche à la
+         fois — exactement comme « Aujourd'hui » et « Mois ».
+         Il n'y a toujours qu'UN exemplaire de chaque page. -->
+    <div class="grid" id="vuePage" hidden>
       <section class="card card--full">
-        <div class="card-head">
-          <div class="tabs" id="tabs">
-            <!-- Historique : masqué au départ, puisqu'on démarre sur la vue
-                 du jour. allerVue() l'affiche quand on passe au mois. -->
-            <button class="tab" data-tab="hist" hidden>Historique</button>
-            <button class="tab" data-tab="bdg">Badges <span class="badge-n" id="bdgCount">0</span></button>
-            <button class="tab" data-tab="rec">Records</button>
-            <button class="tab active" data-tab="jrn">Journal</button>
-            <button class="tab" data-tab="exp">Partage &amp; sauvegarde</button>
-          </div>
+        <div class="page-head">
+          <div class="page-t" id="pageT">—</div>
+          <div class="page-s" id="pageS"></div>
         </div>
         <div class="tab-body" id="tabBody"></div>
       </section>
-
     </div>
   </div>
 </div>
@@ -1211,7 +1377,7 @@ textarea.prev{
 <!-- ======================= MODALE RÉGLAGES ======================= -->
 <div class="ovl" id="ovlSettings">
   <div class="modal">
-    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.5.0</span></h3>
+    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.6.0</span></h3>
     <p class="msub">Tout est enregistré sur ce poste uniquement. Rien ne part sur Internet.</p>
     <div class="frow"><label>Prénom<small>Apparaît dans le résumé partagé</small></label><input type="text" id="setName" placeholder="Clément"></div>
     <!-- Les objectifs se règlent en TAUX HORAIRES. Chaque ligne montre
@@ -1373,7 +1539,15 @@ function migrerReglages(s){
   return s;
 }
 
-var DB = { v:1, settings:Object.assign({}, DEFAULT_SETTINGS), days:{}, badges:{} };
+/* `badges` : l'ancien registre des badges acquis a vie. Il n'est PLUS
+   consulte depuis le 2026-08-22 (les badges se recalculent), mais il reste
+   lu et ecrit pour ne pas abimer une sauvegarde ancienne qu'on relirait.
+   `badgesMois` : la trace de ce qui a deja ete ANNONCE a l'ecran, par mois.
+   Le vider ne retire aucun badge — il les ferait seulement reannoncer. */
+/* `nivVu` : le dernier niveau ANNONCE. Il ne decide de rien — le niveau se
+   recalcule toujours depuis la collection de badges — il evite seulement
+   de refeter dix fois le meme passage. */
+var DB = { v:1, settings:Object.assign({}, DEFAULT_SETTINGS), days:{}, badges:{}, badgesMois:{}, nivVu:null };
 
 function load(){
   if (!storageOK) return;
@@ -1386,10 +1560,15 @@ function load(){
     }
     if (!raw) return;
     var o = JSON.parse(raw);
-    if (o && o.days){ DB.days=o.days; DB.badges=o.badges||{}; DB.settings=Object.assign({}, DEFAULT_SETTINGS, migrerReglages(o.settings||{})); }
+    if (o && o.days){ DB.days=o.days; DB.badges=o.badges||{}; DB.badgesMois=o.badgesMois||{}; DB.nivVu=(typeof o.nivVu==='number')?o.nivVu:null; DB.settings=Object.assign({}, DEFAULT_SETTINGS, migrerReglages(o.settings||{})); }
   } catch (e) {}
 }
 function save(){
+  /* ⚠ Les caches se vident ICI, et nulle part ailleurs : save() est le
+     seul passage obligé après un changement de données. Un cache qu'on
+     oublierait d'invalider afficherait un niveau périmé sans qu'aucune
+     erreur ne le signale. */
+  viderCaches();
   if (!storageOK) return;
   try { localStorage.setItem(KEY, JSON.stringify(DB)); }
   catch (e) { storageOK=false; $('warnbar').classList.add('show'); }
@@ -1540,40 +1719,228 @@ function bestHourOf(day){
 }
 function closuresThisHour(day){ var h=new Date().getHours(),n=0; for (var i=0;i<day.closures.length;i++) if (new Date(day.closures[i]).getHours()===h) n++; return n; }
 
-function dayXp(day){
-  var xp = day.closures.length*10 + day.proposals.length*12 + salesOf(day)*40;
-  xp += (day.badges?day.badges.length:0)*100;
-  if (goalReached(day) || day.closures.length >= dayGoalClosures(day)) xp += 250;
-  return xp;
-}
-function totalXp(){ var t=0; for (var k in DB.days) if (DB.days.hasOwnProperty(k)) t+=dayXp(DB.days[k]); return t; }
-var LEVEL_NAMES = ['Recrue','Apprenti','Équipier','Confirmé','Pilier','Expert','As du plateau','Maître Proxi','Virtuose'];
-function xpForLevel(L){ return 500*(L-1) + 100*(L-1)*(L-1); }
-function levelOf(xp){ var L=1; while (L<99 && xp>=xpForLevel(L+1)) L++; return L; }
-function levelName(L){ if (L<=LEVEL_NAMES.length) return LEVEL_NAMES[L-1]; var s=Math.min(5,L-LEVEL_NAMES.length); return 'Légende '+'★'.repeat(s); }
+/* ============================================================
+   ⚠ LES POINTS D'EXPÉRIENCE ET LES NIVEAUX ONT ÉTÉ SUPPRIMÉS — 2026-08-22
 
-/* ---------- badges ---------- */
-var BADGES = [
-  { id:'kickoff',   ico:'🚀', name:'Coup d’envoi',      desc:'Ta première clôture de la journée.' },
-  { id:'early',     ico:'🌅', name:'Lève-tôt',          desc:'Une clôture avant 9 h 30.' },
-  { id:'fast4',     ico:'⚡', name:'Démarrage canon',    desc:'4 clôtures dans ta première heure travaillée.' },
-  { id:'hour7',     ico:'🔥', name:'Heure canon',        desc:'7 clôtures dans une même heure.' },
-  { id:'hour10',    ico:'🌋', name:'Heure de feu',       desc:'10 clôtures dans une même heure.' },
-  { id:'goal',      ico:'🎯', name:'Contrat rempli',     desc:'Objectif de clôtures atteint sur la journée.' },
-  { id:'goal120',   ico:'💥', name:'Objectif pulvérisé', desc:'120 % de l’objectif de clôtures.' },
-  { id:'sprint',    ico:'🏁', name:'Sprint final',       desc:'5 clôtures dans ta dernière heure.' },
-  { id:'propmin',   ico:'📱', name:'Quota mobile',       desc:'Le minimum de propositions mobiles atteint.' },
-  { id:'propideal', ico:'📶', name:'Journée pleine',     desc:'Une moitié de propositions en plus que l’attendu.' },
-  { id:'sale1',     ico:'💰', name:'Première vente',     desc:'Une vente mobile signée.' },
-  { id:'sale3',     ico:'🎰', name:'Triplé',             desc:'3 ventes mobiles dans la journée.' },
-  { id:'closer',    ico:'🤝', name:'Closeur',            desc:'50 % de conversion sur 6 propositions ou plus.' },
-  { id:'perfect',   ico:'👑', name:'Sans faute',         desc:'Clôtures ET propositions attendues le même jour.' },
-  { id:'streak3',   ico:'⏱️', name:'Métronome',          desc:'Objectif atteint 3 jours d’affilée.' },
-  { id:'streak5',   ico:'🗓️', name:'Semaine parfaite',   desc:'Objectif atteint 5 jours d’affilée.' },
-  { id:'tot100',    ico:'💯', name:'Le cap des 100',     desc:'100 clôtures cumulées.' },
-  { id:'tot500',    ico:'🏆', name:'Vétéran',            desc:'500 clôtures cumulées.' },
-  { id:'record',    ico:'📈', name:'Nouveau record',     desc:'Ta meilleure journée battue.' }
+   Six fonctions vivaient ici : dayXp, totalXp, xpForLevel, levelOf,
+   levelName, et la table LEVEL_NAMES. Elles ont été retirées à la demande
+   de Clément, après son premier essai réel de la 1.5.0 : « les XP sont des
+   chiffres qui ne servent à rien ».
+   Il a raison sur le fond, et ça se démontre : un total d'XP ne se compare
+   à rien — ni à un objectif, ni à un collègue, ni à hier. Il monte, voilà
+   tout. Un badge, lui, dit une chose vraie et atteignable.
+
+   ⚠ CE QUI NE DISPARAÎT PAS, et c'est une décision verrouillée du projet :
+   la mécanique de jeu. Badges, records, série, confettis et sons restent —
+   ils SONT le mécanisme d'adhésion, pas un ornement. Ce qui part, c'est le
+   compteur de points, et lui seul.
+   Ne pas réintroduire de score cumulé sous un autre nom.
+   ============================================================ */
+
+/* ============================================================
+   LES BADGES — DU JOUR ET DU MOIS, EN TROIS PALIERS (2026-08-22)
+
+   ⚠ ILS SONT DÉRIVÉS, PLUS JAMAIS STOCKÉS. C'est le changement de fond.
+   Avant, un badge décroché était inscrit une fois pour toutes dans
+   DB.badges et n'en sortait plus : supprimer une clôture par erreur
+   laissait le badge acquis. C'était exactement le défaut que le projet
+   avait interdit pour les points — « supprimer un événement retire ses
+   points » — et il vivait encore ici.
+   Désormais chaque badge se RECALCULE depuis les journées enregistrées.
+   Trois conséquences, toutes voulues :
+     · rien ne peut diverger, puisque rien n'est tenu à part ;
+     · les badges marchent RÉTROACTIVEMENT sur tout l'historique déjà
+       enregistré — comme la vue mensuelle, pour la même raison ;
+     · un badge journalier peut se regagner chaque jour, ce qui est le
+       propre d'un badge journalier.
+   DB.badges reste lu à l'import pour ne pas casser les vieilles
+   sauvegardes, mais plus rien ne s'en sert pour décider.
+
+   `niv` : 1 = facile, 2 = moyen, 3 = difficile.
+   `test(c)` reçoit un contexte déjà calculé — jamais l'objet brut — pour
+   que la règle du badge se lise en une ligne. */
+
+/* ---------- les badges DU JOUR ---------- */
+var BADGES_JOUR = [
+  /* --- les trois attendus, la progression que Clément a demandée --- */
+  { id:'att1', niv:1, ico:'🥉', name:'Un sur trois',  desc:'Un des trois attendus du jour tenu.',
+    test:function(c){ return c.attendus >= 1; } },
+  { id:'att2', niv:2, ico:'🥈', name:'Deux sur trois', desc:'Deux des trois attendus du jour tenus.',
+    test:function(c){ return c.attendus >= 2; } },
+  { id:'att3', niv:3, ico:'👑', name:'Sans faute',     desc:'Clôtures, propositions ET ventes : les trois attendus du jour.',
+    test:function(c){ return c.attendus >= 3; } },
+
+  /* --- clôtures --- */
+  { id:'clo1',  niv:1, ico:'🚀', name:'Coup d’envoi',  desc:'Ta première clôture de la journée.',
+    test:function(c){ return c.cl >= 1; } },
+  { id:'early', niv:1, ico:'🌅', name:'Lève-tôt',      desc:'Une clôture avant 9 h 30.',
+    test:function(c){ return c.avant930; } },
+  { id:'cloG',  niv:2, ico:'✅', name:'Contrat rempli', desc:'L’objectif de clôtures du jour atteint.',
+    test:function(c){ return c.cl >= c.objClo && c.objClo > 0; } },
+  { id:'fast4', niv:2, ico:'⚡', name:'Démarrage canon', desc:'4 clôtures dans ta première heure travaillée.',
+    test:function(c){ return c.premiereHeure >= 4; } },
+  { id:'hour7', niv:2, ico:'🔥', name:'Heure canon',    desc:'7 clôtures dans une même heure.',
+    test:function(c){ return c.meilleureHeure >= 7; } },
+  { id:'sprint',niv:2, ico:'🏁', name:'Sprint final',   desc:'5 clôtures dans ta dernière heure.',
+    test:function(c){ return c.sprint; } },
+  /* « Challenger » : demandé nommément par Clément — « on demande 3,5 par
+     heure, mais si quelqu'un en réalise davantage, par exemple 7 ». C'est
+     donc le DOUBLE du CPH attendu, tenu sur la journée. Les 2 h minimum
+     sont un garde-fou : à 40 secondes de travail, une clôture donne un
+     CPH de 90 — le projet l'a déjà mesuré. */
+  { id:'chall', niv:3, ico:'🥊', name:'Challenger',     desc:'Le double du CPH attendu tenu sur au moins 2 h.',
+    test:function(c){ return c.h >= 2 && c.cph >= c.cibleCph * 2; } },
+  { id:'hour10',niv:3, ico:'🌋', name:'Heure de feu',   desc:'10 clôtures dans une même heure.',
+    test:function(c){ return c.meilleureHeure >= 10; } },
+
+  /* --- propositions --- */
+  { id:'pro1',  niv:1, ico:'📱', name:'Premier réflexe', desc:'Ta première proposition mobile de la journée.',
+    test:function(c){ return c.pr >= 1; } },
+  { id:'proG',  niv:2, ico:'📶', name:'Quota mobile',    desc:'L’attendu de propositions du jour atteint.',
+    test:function(c){ return c.objProp > 0 && c.pr >= c.objProp; } },
+  /* Le seuil « une moitié de plus que l'attendu » est une décision
+     verrouillée du 2026-08-21 : un badge est un bonus, jamais une
+     exigence de plus. Il reste, et il devient le palier intermédiaire. */
+  { id:'proP',  niv:2, ico:'📈', name:'Journée pleine',  desc:'Une moitié de propositions en plus que l’attendu.',
+    test:function(c){ return c.seuilPlein > 0 && c.pr >= c.seuilPlein; } },
+  /* « Force de vente » : le chiffre est celui de Clément — « quelqu'un qui
+     en réalise 20 pourrait obtenir un badge Force de vente ». */
+  { id:'proF',  niv:3, ico:'💪', name:'Force de vente',  desc:'20 propositions mobiles dans la journée.',
+    test:function(c){ return c.pr >= 20; } },
+
+  /* --- ventes --- */
+  { id:'sale1', niv:1, ico:'💰', name:'Première vente',  desc:'Une vente mobile signée.',
+    test:function(c){ return c.sa >= 1; } },
+  { id:'sale3', niv:2, ico:'🎰', name:'Triplé',          desc:'3 ventes mobiles dans la journée.',
+    test:function(c){ return c.sa >= 3; } },
+  { id:'closer',niv:2, ico:'🤝', name:'Closeur',         desc:'50 % de conversion sur 6 propositions ou plus.',
+    test:function(c){ return c.pr >= 6 && c.sa / c.pr >= 0.5; } },
+  /* « Commercial » et « Marchand de biens » : les deux titres viennent de
+     Clément. Le premier se gagne au VOLUME (ses 10 ventes), le second à
+     la QUALITÉ — beaucoup de ventes ET une conversion très haute. Deux
+     façons différentes d'être bon, deux badges. */
+  { id:'sale10',niv:3, ico:'🏅', name:'Commercial',      desc:'10 ventes mobiles signées dans la journée.',
+    test:function(c){ return c.sa >= 10; } },
+  { id:'mbien', niv:3, ico:'🏛️', name:'Marchand de biens', desc:'5 ventes et plus d’une proposition sur deux signée.',
+    test:function(c){ return c.sa >= 5 && c.pr >= 8 && c.sa / c.pr >= 0.5; } },
+
+  /* --- le record, qui a besoin d'un passé pour tomber --- */
+  { id:'record',niv:3, ico:'🏆', name:'Nouveau record',  desc:'Ta meilleure journée de clôtures battue.',
+    test:function(c){ return c.recordBattu; } }
 ];
+
+/* ---------- les badges DU MOIS ---------- */
+var BADGES_MOIS = [
+  { id:'m5',    niv:1, ico:'📆', name:'Le mois est lancé', desc:'5 journées travaillées dans le mois.',
+    test:function(c){ return c.jours >= 5; } },
+  { id:'m10',   niv:1, ico:'🗓️', name:'Assidu',            desc:'10 journées travaillées dans le mois.',
+    test:function(c){ return c.jours >= 10; } },
+  { id:'mPrem', niv:1, ico:'💰', name:'Compte ouvert',     desc:'Une première vente signée dans le mois.',
+    test:function(c){ return c.sales >= 1; } },
+
+  { id:'mCph',  niv:2, ico:'✅', name:'CPH du mois tenu',  desc:'Le CPH attendu tenu sur l’ensemble du mois.',
+    test:function(c){ return c.actif && c.cph >= c.cibleCph; } },
+  { id:'mPph',  niv:2, ico:'📶', name:'PPH du mois tenu',  desc:'Le PPH attendu tenu sur l’ensemble du mois.',
+    test:function(c){ return c.actif && c.pph >= c.ciblePph; } },
+  { id:'mStr5', niv:2, ico:'⏱️', name:'Semaine parfaite',  desc:'5 journées d’affilée à l’objectif dans le mois.',
+    test:function(c){ return c.serieMax >= 5; } },
+  { id:'mConv', niv:2, ico:'🤝', name:'Convertisseur',     desc:'25 % de conversion sur le mois, en 20 propositions ou plus.',
+    test:function(c){ return c.proposals >= 20 && c.sales / c.proposals >= 0.25; } },
+  { id:'mMoit', niv:2, ico:'🌗', name:'À mi-chemin',       desc:'La moitié des ventes attendues du mois.',
+    test:function(c){ return c.cibleVentes > 0 && c.sales >= c.cibleVentes / 2; } },
+
+  { id:'mVente',niv:3, ico:'🎯', name:'Contrat du mois',   desc:'Les ventes attendues du mois atteintes.',
+    test:function(c){ return c.cibleVentes > 0 && c.sales >= c.cibleVentes; } },
+  { id:'mTrio', niv:3, ico:'👑', name:'Trio gagnant',      desc:'CPH, PPH et ventes du mois : les trois tenus.',
+    test:function(c){ return c.actif && c.cph >= c.cibleCph && c.pph >= c.ciblePph && c.cibleVentes > 0 && c.sales >= c.cibleVentes; } },
+  { id:'mStr10',niv:3, ico:'🔗', name:'Série de dix',      desc:'10 journées d’affilée à l’objectif dans le mois.',
+    test:function(c){ return c.serieMax >= 10; } },
+  { id:'mNet',  niv:3, ico:'💎', name:'Mois sans faute',   desc:'Toutes les journées du mois à l’objectif, sur 10 au moins.',
+    test:function(c){ return c.jours >= 10 && c.joursOk === c.jours; } },
+  { id:'mDbl',  niv:3, ico:'🌋', name:'Le double',         desc:'Deux fois les ventes attendues du mois.',
+    test:function(c){ return c.cibleVentes > 0 && c.sales >= c.cibleVentes * 2; } }
+];
+
+var PALIERS = [
+  { niv:1, nom:'Accessibles',  note:'à portée de toutes les journées' },
+  { niv:2, nom:'À mériter',    note:'la journée est bien tenue' },
+  { niv:3, nom:'Rares',        note:'il faut sortir le grand jeu' }
+];
+
+/* Le contexte d'une JOURNÉE — tout ce dont les règles ci-dessus ont
+   besoin, calculé une seule fois. `key` sert au record : une journée ne
+   peut battre que les journées AUTRES qu'elle-même. */
+function ctxJour(day, key){
+  var h = workedMs(day)/HOUR;
+  var cl = day.closures.length, pr = day.proposals.length, sa = salesOf(day);
+  var objClo = dayGoalClosures(day), objProp = dayGoalProps(day);
+  var objVente = DB.settings.salesPerDay;
+  var attendus = 0;
+  if (objClo  > 0 && cl >= objClo)  attendus++;
+  if (objProp > 0 && pr >= objProp) attendus++;
+  if (objVente > 0 && sa >= objVente) attendus++;
+  var avant930 = false;
+  for (var i=0;i<day.closures.length;i++){
+    var dt = new Date(day.closures[i]);
+    if (dt.getHours()*60 + dt.getMinutes() < 570){ avant930 = true; break; }
+  }
+  var premiereHeure = 0;
+  if (day.sessions.length){
+    var t0 = day.sessions[0].s;
+    for (var j=0;j<day.closures.length;j++) if (day.closures[j] - t0 <= HOUR) premiereHeure++;
+  }
+  /* Le « sprint final » ne peut se juger que sur la journée EN COURS :
+     closuresThisHour lit l'heure qu'il est. Sur une journée passée, on
+     prend la dernière heure réellement travaillée. */
+  var sprint = false;
+  if (h >= heuresPointees(day) - 1 && day.closures.length){
+    var derniere = new Date(day.closures[day.closures.length-1]).getHours(), n=0;
+    for (var m=0;m<day.closures.length;m++) if (new Date(day.closures[m]).getHours() === derniere) n++;
+    sprint = n >= 5;
+  }
+  return {
+    h:h, cl:cl, pr:pr, sa:sa,
+    cph: h>0.05 ? cl/h : 0,
+    cibleCph: DB.settings.perHour,
+    objClo:objClo, objProp:objProp, objVente:objVente,
+    seuilPlein: Math.round(objProp*1.5),
+    attendus:attendus, avant930:avant930, premiereHeure:premiereHeure,
+    meilleureHeure: bestHourOf(day), sprint:sprint,
+    recordBattu: cl > 0 && cl > meilleureJourneeHors(key) && meilleureJourneeHors(key) > 0
+  };
+}
+
+/* Le contexte d'un MOIS. serieMax = la plus longue suite de journées à
+   l'objectif À L'INTÉRIEUR du mois — pas la série courante, qui peut
+   traverser deux mois et rendrait le badge incompréhensible. */
+function ctxMois(mk){
+  var s = statsMois(mk);
+  var serieMax = 0, run = 0, joursOk = 0;
+  for (var i=0;i<s.cles.length;i++){
+    if (goalReached(DB.days[s.cles[i]])){ run++; joursOk++; if (run>serieMax) serieMax=run; }
+    else run = 0;
+  }
+  return {
+    actif:s.actif, jours:s.jours, joursOk:joursOk, serieMax:serieMax,
+    closures:s.closures, proposals:s.proposals, sales:s.sales,
+    cph:s.cph, pph:s.pph,
+    cibleCph:DB.settings.perHour, ciblePph:DB.settings.propPerHour,
+    cibleVentes:DB.settings.salesPerMonth
+  };
+}
+
+function badgesDuJour(day, key){
+  var c = ctxJour(day, key), out = [];
+  for (var i=0;i<BADGES_JOUR.length;i++) if (BADGES_JOUR[i].test(c)) out.push(BADGES_JOUR[i].id);
+  return out;
+}
+function badgesDuMois(mk){
+  var c = ctxMois(mk), out = [];
+  for (var i=0;i<BADGES_MOIS.length;i++) if (BADGES_MOIS[i].test(c)) out.push(BADGES_MOIS[i].id);
+  return out;
+}
+
+/* ---------- badges : l'ancien socle, conservé ---------- */
 function totalClosures(){ var t=0; for (var k in DB.days) if (DB.days.hasOwnProperty(k)) t+=DB.days[k].closures.length; return t; }
 function sortedKeys(){ var a=[]; for (var k in DB.days) if (DB.days.hasOwnProperty(k)) a.push(k); a.sort(); return a; }
 function countsForStreak(day, key){
@@ -1592,43 +1959,185 @@ function currentStreak(){
   }
   return n;
 }
-function bestDayExcludingToday(){
-  var best=0, keys=sortedKeys();
-  for (var i=0;i<keys.length;i++){ if (keys[i]===today) continue; if (DB.days[keys[i]].closures.length>best) best=DB.days[keys[i]].closures.length; }
-  return best;
+
+/* ============================================================
+   LES NIVEAUX — ADOSSÉS AUX BADGES, PAS À DES POINTS (2026-08-22)
+
+   Clément, après avoir essayé la 1.6.0 : « je t'avais proposé simplement
+   de faire des niveaux selon le nombre de badges qui étaient validés ».
+   C'est ce que fait ce bloc, et c'est mieux que les deux essais
+   précédents — voici pourquoi les deux ont échoué :
+
+   1. LES XP (jusqu'au 2026-08-22 au matin). Un total de points ne se
+      compare à rien : ni à un objectif, ni à hier, ni à un collègue. Il
+      monte, voilà tout. Clément : « des chiffres qui ne servent à rien ».
+   2. LA SÉRIE (quelques heures le 2026-08-22). Remplacer les XP par le
+      nombre de jours d'affilée à l'objectif paraissait plus honnête. Sa
+      question a montré que non : « si mon jour de repos est le mercredi,
+      je n'aurai plus de jour de série le jeudi ». ⚠ En fait la série ne
+      casse PAS un jour de repos — une journée sans clôture ni temps passe
+      son tour (voir currentStreak). Mais LE DÉFAUT EST AILLEURS ET IL EST
+      RÉEL : il a fallu lire le code pour le savoir. Un indicateur dont on
+      doit deviner la règle est un indicateur qu'on cesse de regarder.
+      Et il reste un cas où elle casse vraiment : démarrer le chronomètre
+      un jour de repos sans rien compter.
+
+   CE QUE LE NIVEAU PAR BADGES RÈGLE : il ne peut pas se casser. Un badge
+   décroché une fois reste dans la collection ; le niveau monte et ne
+   redescend jamais. Un jour de repos ne lui fait rien — il ne parle pas
+   du temps, il parle de ce qu'on a déjà réussi au moins une fois.
+
+   ⚠ COMPTE DE BADGES DISTINCTS, PAS CUMUL D'OBTENTIONS. Décrocher
+   « Coup d'envoi » trente fois ne vaut qu'un badge : sinon on aurait
+   réinventé les XP sous un autre nom, et la décision du projet
+   l'interdit explicitement.
+
+   La série, elle, n'est pas perdue : elle vit dans l'Historique (« série
+   en cours »), dans les Records (« meilleure série ») et dans le résumé
+   Teams — là où son contexte l'explique. */
+
+var NIVEAUX = [
+  { seuil:0,  nom:'Recrue'        },
+  { seuil:3,  nom:'Apprenti'      },
+  { seuil:6,  nom:'Équipier'      },
+  { seuil:10, nom:'Confirmé'      },
+  { seuil:14, nom:'Pilier'        },
+  { seuil:18, nom:'Expert'        },
+  { seuil:23, nom:'As du plateau' },
+  { seuil:28, nom:'Maître Proxi'  },
+  { seuil:34, nom:'Virtuose'      }   // 34 = TOUS les badges : 21 du jour + 13 du mois
+];
+
+/* ⚠ CACHE OBLIGATOIRE, et ce n'est pas une optimisation de confort.
+   renderHeader tourne CHAQUE SECONDE (tick), et parcourir toutes les
+   journées × tous les badges à chaque battement rendrait l'application
+   poussive à mesure que l'historique grossit — un défaut qui
+   n'apparaîtrait qu'après plusieurs mois d'usage, chez l'utilisateur.
+   Le cache se vide à chaque save(), donc à chaque fois que quelque chose
+   a pu changer. */
+var _cacheCollection = null, _cacheMeilleures = null;
+function viderCaches(){ _cacheCollection = null; _cacheMeilleures = null; }
+
+/* Les deux meilleures journées, calculées une fois. meilleureJourneeHors
+   les utilise : sans ça, chaque badge de chaque journée relançait un
+   parcours complet de l'historique — un coût au carré. */
+function deuxMeilleuresJournees(){
+  if (_cacheMeilleures) return _cacheMeilleures;
+  var m1={v:0,k:null}, m2={v:0,k:null}, keys=sortedKeys();
+  for (var i=0;i<keys.length;i++){
+    var n = DB.days[keys[i]].closures.length;
+    if (n > m1.v){ m2 = m1; m1 = {v:n, k:keys[i]}; }
+    else if (n > m2.v){ m2 = {v:n, k:keys[i]}; }
+  }
+  _cacheMeilleures = {m1:m1, m2:m2};
+  return _cacheMeilleures;
 }
+/* La meilleure journée de clôtures, AUTRE que celle qu'on examine — sans
+   quoi chaque journée battrait son propre record. */
+function meilleureJourneeHors(key){
+  var d = deuxMeilleuresJournees();
+  return (key === d.m1.k) ? d.m2.v : d.m1.v;
+}
+
+/* La COLLECTION : les badges décrochés au moins une fois, jamais deux
+   fois comptés. Recalculée depuis les journées, comme tout le reste. */
+function badgesCollectionnes(){
+  if (_cacheCollection) return _cacheCollection;
+  var vusJour = {}, vusMois = {}, keys = sortedKeys(), moisVus = {};
+  for (var i=0;i<keys.length;i++){
+    var ids = badgesDuJour(DB.days[keys[i]], keys[i]);
+    for (var j=0;j<ids.length;j++) vusJour[ids[j]] = (vusJour[ids[j]]||0) + 1;
+    moisVus[moisDeCle(keys[i])] = true;
+  }
+  for (var mk in moisVus){
+    if (!moisVus.hasOwnProperty(mk)) continue;
+    var idm = badgesDuMois(mk);
+    for (var m=0;m<idm.length;m++) vusMois[idm[m]] = true;
+  }
+  var nJour = 0; for (var a in vusJour) if (vusJour.hasOwnProperty(a)) nJour++;
+  var nMois = 0; for (var b in vusMois) if (vusMois.hasOwnProperty(b)) nMois++;
+  _cacheCollection = {
+    jour:vusJour, mois:vusMois,
+    nJour:nJour, nMois:nMois,
+    total:nJour + nMois,
+    surTotal: BADGES_JOUR.length + BADGES_MOIS.length
+  };
+  return _cacheCollection;
+}
+/* Combien de fois chaque badge journalier a été décroché — l'onglet
+   Badges l'affiche sous chacun. Vient du même parcours, donc gratuit. */
+function foisObtenu(){ return badgesCollectionnes().jour; }
+
+function niveauDe(n){
+  var i = 0;
+  while (i + 1 < NIVEAUX.length && n >= NIVEAUX[i+1].seuil) i++;
+  var suivant = NIVEAUX[i+1] || null;
+  return {
+    num: i + 1,
+    nom: NIVEAUX[i].nom,
+    seuil: NIVEAUX[i].seuil,
+    seuilSuivant: suivant ? suivant.seuil : null,
+    nomSuivant: suivant ? suivant.nom : null,
+    max: !suivant
+  };
+}
+
+/* ⚠ checkBadges NE DÉCERNE PLUS RIEN — 2026-08-22. Les badges sont
+   DÉRIVÉS : ils sont vrais ou faux selon les données, à tout instant.
+   Cette fonction ne fait donc qu'une chose : repérer ceux qui viennent
+   d'apparaître pour les ANNONCER une fois. `D.badges` et `DB.badgesMois`
+   ne sont plus des acquis, seulement la trace de ce qui a déjà été dit —
+   les vider ne retirerait aucun badge, ça les ferait seulement réannoncer. */
 function checkBadges(){
-  var earned=[];
-  var h=workedMs(D)/HOUR, cl=D.closures.length, pr=D.proposals.length, sa=salesOf(D), goal=dayGoalClosures();
-  var firstStart = D.sessions.length ? D.sessions[0].s : null;
-  function give(id){ if (DB.badges[id]) return; DB.badges[id]=today; if (!D.badges) D.badges=[]; if (D.badges.indexOf(id)<0) D.badges.push(id); earned.push(id); }
-  if (cl>=1) give('kickoff');
-  if (cl>=1){ for (var i=0;i<D.closures.length;i++){ var dt=new Date(D.closures[i]); if (dt.getHours()*60+dt.getMinutes()<570){ give('early'); break; } } }
-  if (firstStart){ var inFirst=0; for (var j=0;j<D.closures.length;j++) if (D.closures[j]-firstStart<=HOUR) inFirst++; if (inFirst>=4) give('fast4'); }
-  var bh=bestHourOf(D);
-  if (bh>=7) give('hour7');
-  if (bh>=10) give('hour10');
-  if (cl>=goal) give('goal');
-  if (cl>=goal*1.2) give('goal120');
-  if (h>=heuresPointees(D)-1 && closuresThisHour(D)>=5) give('sprint');
-  var pmin=dayGoalProps(), pbadge=seuilBadgeProps();
-  if (pmin>0 && pr>=pmin) give('propmin');
-  if (pbadge>0 && pr>=pbadge) give('propideal');
-  if (sa>=1) give('sale1');
-  if (sa>=3) give('sale3');
-  if (pr>=6 && sa/pr>=0.5) give('closer');
-  if (cl>=goal && pmin>0 && pr>=pmin) give('perfect');
-  var st=currentStreak();
-  if (st>=3) give('streak3');
-  if (st>=5) give('streak5');
-  var tot=totalClosures();
-  if (tot>=100) give('tot100');
-  if (tot>=500) give('tot500');
-  if (cl>0 && cl>bestDayExcludingToday() && bestDayExcludingToday()>0) give('record');
-  for (var b=0;b<earned.length;b++){ var def=badgeById(earned[b]); toast('blue', def.ico, 'Badge débloqué : '+def.name, def.desc+'  +100 XP'); burst(70); ding('badge'); }
-  return earned.length;
+  var neufs = 0;
+  if (!D.badges) D.badges = [];
+  var duJour = badgesDuJour(D, today);
+  for (var i=0;i<duJour.length;i++){
+    if (D.badges.indexOf(duJour[i]) >= 0) continue;
+    D.badges.push(duJour[i]); neufs++;
+    var def = badgeById(duJour[i]);
+    toast('blue', def.ico, 'Badge du jour : '+def.name, def.desc);
+    burst(70); ding('badge');
+  }
+  /* Un badge journalier peut se PERDRE en cours de route — on supprime la
+     clôture qui l'avait fait tomber. On retire alors la trace, sans quoi
+     il ne se réannoncerait jamais s'il revenait. */
+  for (var r=D.badges.length-1;r>=0;r--) if (duJour.indexOf(D.badges[r]) < 0) D.badges.splice(r,1);
+
+  var mk = moisKey(Date.now());
+  if (!DB.badgesMois) DB.badgesMois = {};
+  var vus = DB.badgesMois[mk] || (DB.badgesMois[mk] = []);
+  var duMois = badgesDuMois(mk);
+  for (var j=0;j<duMois.length;j++){
+    if (vus.indexOf(duMois[j]) >= 0) continue;
+    vus.push(duMois[j]); neufs++;
+    var dm = badgeById(duMois[j]);
+    toast('green', dm.ico, 'Badge du mois : '+dm.name, dm.desc);
+    burst(90); ding('badge');
+  }
+  for (var s=vus.length-1;s>=0;s--) if (duMois.indexOf(vus[s]) < 0) vus.splice(s,1);
+
+  /* LE PASSAGE DE NIVEAU. Il tombe forcément après un badge, donc c'est
+     ici qu'on le guette — et une seule fois, d'où DB.nivVu.
+     ⚠ On vide le cache AVANT de lire la collection : les badges viennent
+     de bouger, et checkBadges est appelé juste avant le save() qui, lui,
+     videra les caches. Sans ça on lirait le niveau d'avant. */
+  viderCaches();
+  var N = niveauDe(badgesCollectionnes().total);
+  if (typeof DB.nivVu !== 'number') DB.nivVu = N.num;   // 1re fois : on ne fête pas le passé
+  else if (N.num > DB.nivVu){
+    DB.nivVu = N.num;
+    toast('green','⭐','Niveau '+N.num+' — '+N.nom, 'Ton '+ (N.num===NIVEAUX.length ? 'dernier niveau : la collection est complète.' : 'niveau monte avec les badges que tu décroches.'));
+    burst(140); ding('badge');
+  } else if (N.num < DB.nivVu) DB.nivVu = N.num;        // des données effacées peuvent le faire redescendre
+
+  return neufs;
 }
-function badgeById(id){ for (var i=0;i<BADGES.length;i++) if (BADGES[i].id===id) return BADGES[i]; return {ico:'?',name:id,desc:''}; }
+function badgeById(id){
+  for (var i=0;i<BADGES_JOUR.length;i++) if (BADGES_JOUR[i].id===id) return BADGES_JOUR[i];
+  for (var j=0;j<BADGES_MOIS.length;j++) if (BADGES_MOIS[j].id===id) return BADGES_MOIS[j];
+  return {ico:'?',name:id,desc:'',niv:1};
+}
 
 /* ---------- son ---------- */
 var actx=null;
@@ -1686,10 +2195,13 @@ function step(){
   }
   if (parts.length) raf=requestAnimationFrame(step); else { raf=null; ctx.clearRect(0,0,cv.width,cv.height); }
 }
-function floatXp(txt, el){
+/* Le petit gain qui s'envole du bouton. Il annonçait « +10 XP » ; depuis
+   le 2026-08-22 il annonce ce qu'on vient réellement de compter. */
+function floatGain(txt, el, couleur){
   var r=el.getBoundingClientRect();
   var d=document.createElement('div');
-  d.className='floatxp'; d.textContent=txt;
+  d.className='floatgain'; d.textContent=txt;
+  d.style.color=couleur||'var(--blue)';
   d.style.left=(r.left+r.width/2)+'px'; d.style.top=(r.top+6)+'px';
   document.body.appendChild(d);
   setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); },1050);
@@ -1727,7 +2239,7 @@ function addClosure(){
   if (D.ended) { demanderReouverture('closure'); return; }
   if (!isRunning(D)) startDay();
   D.closures.push(Date.now());
-  pulse('btnClosure'); floatXp('+10 XP', $('btnClosure')); ding('closure');
+  pulse('btnClosure'); floatGain('+1 clôture', $('btnClosure'), 'var(--blue)'); ding('closure');
   var goal=dayGoalClosures(), justHit = D.closures.length===Math.ceil(goal);
   save(); checkBadges(); renderAll();
   if (justHit){ burst(120); toast('green','🎯','Objectif du jour atteint !', fmt(goal,1)+' clôtures. Tout ce qui suit, c’est du bonus.'); }
@@ -1737,7 +2249,7 @@ function addProposal(sold){
   if (D.ended) { demanderReouverture(sold?'sale':'prop'); return; }
   if (!isRunning(D)) startDay();
   D.proposals.push({ t:Date.now(), sold:!!sold });
-  pulse(sold?'btnSale':'btnProp'); floatXp(sold?'+52 XP':'+12 XP', $(sold?'btnSale':'btnProp')); ding(sold?'sale':'prop');
+  pulse(sold?'btnSale':'btnProp'); floatGain(sold?'+1 vente':'+1 proposition', $(sold?'btnSale':'btnProp'), sold?'var(--amber)':'var(--green-dark)'); ding(sold?'sale':'prop');
   if (sold) burst(90);
   var n=D.proposals.length, pmin=dayGoalProps(), pbadge=seuilBadgeProps();
   var hitMin=(n===pmin), hitBadge=(n===pbadge);
@@ -1772,7 +2284,35 @@ function undoLast(){
   else { var p=D.proposals.pop(); toast('blue','↩',(p.sold?'Vente':'Proposition')+' annulée','Il te reste '+D.proposals.length+' propositions aujourd’hui.'); }
   save(); renderAll();
 }
-function delEvent(type, idx){ if (type==='c') D.closures.splice(idx,1); else D.proposals.splice(idx,1); save(); renderAll(); }
+/* ⚠ delEvent agit sur LA JOURNÉE OUVERTE DANS LE JOURNAL, plus seulement
+   sur aujourd'hui (2026-08-22) : une clôture comptée à tort la veille
+   était sinon impossible à retirer.
+   Trois actions, et la troisième est nouvelle :
+     'c'        retire une clôture ;
+     'p'        retire l'événement de proposition ENTIER — donc aussi la
+                vente qu'il portait, s'il était signé ;
+     'devendre' retire la seule vente, et laisse la proposition. */
+function delEvent(action, idx){
+  var cible = journeeDuJournal(), day = cible.day;
+  if (action==='c'){
+    if (!day.closures[idx]) return;
+    day.closures.splice(idx,1);
+    toast('amber','↩','Clôture supprimée', longDate(cible.key)+' — il en reste '+day.closures.length+'.');
+  } else if (action==='devendre'){
+    var p = day.proposals[idx];
+    if (!p || !p.sold) return;
+    p.sold = false;
+    toast('amber','↩','Vente retirée','La proposition reste comptée, elle n’est plus signée.');
+  } else {
+    var q = day.proposals[idx];
+    if (!q) return;
+    day.proposals.splice(idx,1);
+    toast('amber','↩', q.sold ? 'Vente supprimée' : 'Proposition supprimée',
+      q.sold ? 'L’événement entier est parti — la proposition qu’il portait aussi.'
+             : longDate(cible.key)+' — il en reste '+day.proposals.length+'.');
+  }
+  save(); checkBadges(); renderAll();
+}
 
 /* ---- annuler DANS SA CATÉGORIE ----
    Un seul bouton commun obligeait à deviner ce qu'il allait retirer :
@@ -1888,11 +2428,22 @@ function renderHeader(){
     // voir closeOpenSession) : sans ce cas, l'en-tête annoncerait « non
     // démarrée » une journée qu'on vient de clore.
     : (fini ? 'Journée terminée à ' + hhmm(D.ended) : 'Journée non démarrée');
-  var xp = totalXp(), L = levelOf(xp), cur = xpForLevel(L), nxt = xpForLevel(L + 1);
-  $('levelNum').textContent = L;
-  $('levelName').textContent = levelName(L);
-  $('xpFill').style.width = Math.max(3, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
-  $('xpText').textContent = (xp - cur) + ' / ' + (nxt - cur) + ' XP vers niv. ' + (L + 1);
+  /* LE NIVEAU, adossé aux badges décrochés (2026-08-22). */
+  var col = badgesCollectionnes(), N = niveauDe(col.total);
+  $('nivNum').textContent = N.num;
+  $('nivNom').textContent = N.nom;
+  document.querySelector('.niv').classList.toggle('plein', N.max);
+  if (N.max){
+    $('nivFill').style.width = '100%';
+    $('nivTxt').textContent = col.total + ' badges — collection complète';
+  } else {
+    var dans = col.total - N.seuil, pour = N.seuilSuivant - N.seuil;
+    $('nivFill').style.width = Math.max(3, Math.min(100, dans / pour * 100)) + '%';
+    $('nivTxt').textContent = col.total + ' / ' + N.seuilSuivant + ' badges vers ' + N.nomSuivant;
+  }
+  $('nivPill').title = 'Niveau ' + N.num + ' — ' + N.nom + '\n' +
+    col.nJour + ' badge' + (col.nJour>1?'s':'') + ' du jour et ' + col.nMois + ' du mois déjà décrochés, sur ' + col.surTotal +
+    '\nUn badge décroché reste acquis : le niveau ne redescend jamais.';
   $('btnSound').textContent = DB.settings.sound ? '🔊' : '🔇';
   $('btnSound').classList.toggle('on', DB.settings.sound);
   $('btnSound').title = DB.settings.sound ? 'Sons activés' : 'Sons désactivés';
@@ -1955,7 +2506,11 @@ function renderPace(){
   $('stNeed').textContent = (goal - cl <= 0) ? '✓' : fmtFixed(need, 2);
   $('stNeed').style.color = (goal - cl <= 0) ? 'var(--green-dark)' : (need > DB.settings.perHour * 1.35 ? 'var(--red)' : 'var(--txt)');
   $('stLeft').textContent = fmtDur(leftH * HOUR);
-  $('xpToday').textContent = dayXp(D);
+  /* « XP du jour » vivait ici. Les badges décrochés aujourd'hui l'ont
+     remplacé : un compte qui se gagne, pas un solde qui s'accumule. */
+  var nb = badgesDuJour(D, today).length;
+  $('bdgToday').textContent = nb + ' / ' + BADGES_JOUR.length;
+  $('bdgToday').style.color = nb ? 'var(--blue)' : 'var(--txt-3)';
 
   var now = Date.now();
   if (isRunning(D) && delta <= -2.5 && h > 0.6 && now - (D.alert.pace || 0) > 20 * 60000){
@@ -2009,7 +2564,7 @@ function renderCounters(){
      Le VPH n'apparaît donc pas ici — il saute de 0 à 0,3 pour une seule
      vente et n'apprend rien sur une matinée. À sa place, la CONVERSION,
      qui a du sens à l'échelle du jour. Le mois est dans la note, et sur
-     la vue « Ce mois-ci ». */
+     la vue « Mois ». */
   var mk = moisKey(Date.now()), sm = statsMois(mk);
   var cibleV = vphVise(mk);
   var eV = sa - cibleV * h;
@@ -2131,30 +2686,55 @@ function joursOuvresRestants(mk){
   return Math.max(0, joursOuvres(mk) - joursOuvres(mk, auj.getDate()-1));
 }
 
+/* ============================================================
+   LES SEPT VUES — UNE SEULE RANGÉE, EN HAUT (2026-08-22)
+
+   Deux vues « pilotent » (Aujourd'hui, Mois) et cinq se
+   « consultent ». Les cinq partagent un même conteneur, #vuePage, et une
+   seule s'affiche à la fois — il n'y a donc toujours qu'UN exemplaire de
+   chaque page, ce qui était le motif de l'ancienne règle.
+
+   ⚠ LE MOIS AFFICHÉ NE SE RÉINITIALISE PLUS quand on change de vue. Il le
+   faisait ; ça n'a plus de sens maintenant que l'Historique remonte le
+   temps avec les mêmes flèches — on serait ramené au mois courant à
+   chaque aller-retour, et « revenir un, deux ou trois mois en arrière »
+   deviendrait impossible dès qu'on regarde autre chose. */
+var PAGES = {
+  hist:{ t:'Historique', s:'Chaque journée du mois, de la première à la dernière. Le cumul des ventes se lit en descendant.' },
+  bdg :{ t:'Badges',     s:'Ceux du jour se regagnent chaque matin. Ceux du mois se jouent sur trente jours.' },
+  rec :{ t:'Records',    s:'Tes meilleures performances depuis le premier jour.' },
+  jrn :{ t:'Journal',    s:'Chaque geste avec son heure — et de quoi en supprimer un qui n’aurait pas dû être compté.' },
+  exp :{ t:'Partage & sauvegarde', s:'Un résumé à coller dans Teams, et de quoi mettre tes données à l’abri.' }
+};
 function allerVue(v){
   vueActive=v;
   var b=$('vswitch').querySelectorAll('.vbtn');
   for (var i=0;i<b.length;i++) b[i].classList.toggle('active', b[i].getAttribute('data-vue')===v);
-  $('vueJour').hidden=(v!=='jour');
-  $('vueMois').hidden=(v!=='mois');
-  $('moisNav').hidden=(v!=='mois');
-  /* ⚠ L'onglet HISTORIQUE ne vit plus que du côté du mois (2026-08-21,
-     3e séance) : il parle du mois affiché, pas de la journée. Les quatre
-     autres — Badges, Records, Journal, Partage — restent communs aux deux
-     vues, comme ils l'ont toujours été.
-     Si on quitte le mois alors que l'Historique est ouvert, il faut
-     rebasculer sur un onglet qui existe encore, sans quoi le corps
-     resterait affiché sous un onglet devenu invisible. On va au Journal :
-     c'est celui qui parle de la journée en cours. */
-  var ongletHist=$('tabs').querySelector('.tab[data-tab="hist"]');
-  if (ongletHist) ongletHist.hidden=(v!=='mois');
-  if (v!=='mois' && activeTab==='hist') activeTab='jrn';
-  if (v!=='mois'){
-    var tous=$('tabs').querySelectorAll('.tab');
-    for (var j=0;j<tous.length;j++) tous[j].classList.toggle('active', tous[j].getAttribute('data-tab')===activeTab);
-    renderTabs();
+  $('vueJour').hidden = (v!=='jour');
+  $('vueMois').hidden = (v!=='mois');
+  $('vuePage').hidden = !PAGES[v];
+  /* ⚠ LES FLÈCHES ‹ › S'AFFICHENT POUR TOUTE VUE QUI PARLE DU MOIS
+     AFFICHÉ — et elles sont quatre, pas une : le mois, l'Historique, les
+     Badges (leur seconde moitié est mensuelle) et le Journal (il ne
+     propose que les journées du mois affiché).
+     Mesuré le 2026-08-22 : sans elles, on pouvait ouvrir les badges de
+     juillet sans aucun moyen d'en sortir, et le Journal ne donnait jamais
+     accès aux journées d'un autre mois. Une vue qui dépend d'une valeur
+     doit porter le moyen de la changer.
+     « Records » et « Partage » n'en ont pas : ils parlent de tout
+     l'historique, pas d'un mois.
+     ⚠ Le libellé se met à jour ICI et pas seulement dans renderMois :
+     ouvrir l'Historique sans passer par « Mois » laissait un tiret
+     à la place du mois — les flèches étaient là, ce qu'elles déplaçaient
+     ne l'était pas. */
+  $('moisNav').hidden = !(v==='mois' || v==='hist' || v==='bdg' || v==='jrn');
+  majMoisNav();
+  if (PAGES[v]){
+    $('pageT').textContent = PAGES[v].t;
+    $('pageS').textContent = PAGES[v].s;
+    renderPage();
   }
-  if (v==='mois'){ moisAffiche=moisKey(Date.now()); renderMois(); }
+  if (v==='mois') renderMois();
   renderResume();
 }
 /* Chaque vue rappelle l'autre en une ligne : on sait toujours où on en
@@ -2173,12 +2753,23 @@ function renderResume(){
   }
 }
 
+/* Le libellé du mois et l'état des flèches. Extrait de renderMois le
+   2026-08-22 : l'Historique se sert des mêmes flèches, et renderMois ne
+   tourne QUE sur la vue du mois. Ouvrir l'Historique directement laissait
+   donc un tiret à la place du mois — deux flèches sans dire ce qu'elles
+   déplacent. On ne peut pas peser deux fois la même information : elle
+   s'écrit ici, et nulle part ailleurs. */
+function majMoisNav(){
+  var mk = moisAffiche;
+  $('moisLabel').textContent = moisLong(mk);
+  $('moisNext').disabled = (mk === moisKey(Date.now()));  // pas de mois à venir
+  $('moisPrev').disabled = (mk <= premierMois());         // pas de mois avant le premier enregistré
+}
+
 function renderMois(){
   var mk = moisAffiche, s = statsMois(mk), h = s.h;
   var courant = (mk === moisKey(Date.now()));
-  $('moisLabel').textContent = moisLong(mk);
-  $('moisNext').disabled = courant;                 // pas de mois à venir
-  $('moisPrev').disabled = (mk <= premierMois());   // pas de mois avant le premier enregistré
+  majMoisNav();
 
   var hp = heuresPrevues(mk), jo = joursOuvres(mk);
   var jr = joursOuvresRestants(mk), hRest = jr * DB.settings.workHours;
@@ -2262,10 +2853,10 @@ function renderMois(){
   });
 
   renderMchart(mk, s);
-  /* L'onglet Historique suit le mois affiché : changer de mois avec les
-     flèches ‹ › doit le redessiner, sinon il resterait sur le précédent
-     sans que rien ne le signale. On ne le rejoue QUE s'il est ouvert. */
-  if (activeTab === 'hist') renderTabs();
+  /* (Un garde-fou rejouait ici l'onglet Historique quand il était ouvert.
+     Retiré le 2026-08-22 : les flèches ‹ › passent désormais par
+     decalerMois(), qui redessine la page courante elle-même — et la
+     variable activeTab qu'il lisait n'existe plus.) */
 }
 
 /* ---- le graphique du mois : UNE barre par jour, les clôtures ----
@@ -2392,52 +2983,86 @@ function renderMday(mk, s){
 }
 function cleJour(an,mo,j){ return an+'-'+String(mo+1).padStart(2,'0')+'-'+String(j).padStart(2,'0'); }
 
-/* ⚠ « jrn » et non « hist » : l'application démarre sur la vue du JOUR, et
-   l'onglet Historique n'y existe plus depuis le 2026-08-21 — il appartient
-   au mois. Démarrer sur lui afficherait un onglet actif invisible. */
-var activeTab='jrn';
-function renderTabs(){
-  var got=0; for (var k in DB.badges) if (DB.badges.hasOwnProperty(k)) got++;
-  $('bdgCount').textContent = got+'/'+BADGES.length;
+/* ⚠ renderTabs s'appelait ainsi jusqu'au 2026-08-22, et lisait `activeTab`.
+   Les deux ont disparu avec la rangée d'onglets du bas : c'est `vueActive`
+   qui décide, comme pour toutes les autres vues. Une seule variable de
+   navigation, pas deux. */
+function renderPage(){
+  /* Le compteur de l'onglet compte les badges DU JOUR : c'est le seul
+     chiffre actionnable — ceux du mois se jouent sur trente jours. */
+  $('bdgCount').textContent = badgesDuJour(D, today).length+'/'+BADGES_JOUR.length;
+  if (!PAGES[vueActive]) return;
   var body=$('tabBody');
-  if (activeTab==='hist') body.innerHTML=viewHistory();
-  else if (activeTab==='bdg') body.innerHTML=viewBadges();
-  else if (activeTab==='rec') body.innerHTML=viewRecords();
-  else if (activeTab==='jrn'){ body.innerHTML=viewJournal(); bindJournal(); }
-  else if (activeTab==='exp'){ body.innerHTML=viewExport(); bindExport(); }
+  if (vueActive==='hist') body.innerHTML=viewHistory();
+  else if (vueActive==='bdg') body.innerHTML=viewBadges();
+  else if (vueActive==='rec') body.innerHTML=viewRecords();
+  else if (vueActive==='jrn'){ body.innerHTML=viewJournal(); bindJournal(); }
+  else if (vueActive==='exp'){ body.innerHTML=viewExport(); bindExport(); }
 }
 
 /* ============================================================
-   L'HISTORIQUE — DU MOIS AFFICHÉ, et de lui seul (2026-08-21, 3e séance)
+   L'HISTORIQUE — LE MOIS, RACONTÉ LIGNE À LIGNE
 
-   ⚠ CE QUI A CHANGÉ, et pourquoi c'est une décision et non un réglage :
-   cet onglet montrait les 60 dernières journées, avec des moyennes
-   glissantes sur 5 et 20 jours. Il ne parlait donc ni du jour ni du
-   mois — et il s'affichait pourtant sous les deux vues. Clément l'a
-   voulu rangé du côté du mois : « ces informations représentent le mois
-   et non la journée ».
-   Il suit désormais `moisAffiche`, donc les flèches ‹ › de la vue
-   mensuelle le font remonter le temps avec le reste.
+   ⚠ REFAIT LE 2026-08-22, après le premier essai réel de Clément. Quatre
+   choses ont changé, et chacune répond à une phrase de sa part :
 
-   ⚠ CE QU'ON PERD, et c'est assumé : la vue longue. Les moyennes 5 et 20
-   jours ont disparu — sur un seul mois elles auraient recopié les jauges
-   du haut, qui donnent déjà CPH, PPH et VPH du mois avec leur cible.
-   ⚠ CE QU'ON GAGNE : le tableau « Détail du mois » a été SUPPRIMÉ de la
-   vue mensuelle et fusionné ici. Il n'y a plus deux tableaux qui
-   racontent la même chose à deux endroits. */
+   1. « Je veux l'inverse » — le tableau se lisait du plus RÉCENT au plus
+      ancien : aujourd'hui en haut, le 3 tout en bas. Il va désormais dans
+      le SENS DU MOIS, du 1er en haut au dernier en bas. Le gain n'est pas
+      qu'esthétique : le CUMUL des ventes ne pouvait pas se lire à
+      l'envers — il fallait le calculer dans un sens et l'afficher dans
+      l'autre. Il se suit maintenant en descendant, comme un relevé.
+   2. « Je n'ai pas l'impression qu'on voit aussi bien cette information »
+      (le cumul des ventes) — il est devenu une colonne AMBRE séparée par
+      un filet, et le chiffre du mois est écrit en grand dans la bannière
+      du haut. Il ne se cherche plus.
+   3. « Un tableau vraiment lisible » — en-tête qui reste visible au
+      défilement, une ligne sur deux teintée, total collé en bas, et la
+      journée du jour marquée d'un liseré bleu.
+   4. « Les XP doivent disparaître » — la colonne est partie. La colonne
+      « Jour » aussi, fondue dans la date (« lun. 3/08 ») : elle occupait
+      une largeur entière pour un seul mot. La place a servi au PPH, qui
+      manquait à côté du CPH.
+
+   ⚠ CE QUI N'A PAS CHANGÉ : cet onglet parle du MOIS AFFICHÉ, et les
+   flèches ‹ › l'emmènent avec elles — c'est ainsi qu'on « revient un,
+   deux ou trois mois en arrière ». Et il porte toujours le tableau de
+   l'ancien « Détail du mois », supprimé de la vue mensuelle : il n'y a
+   pas deux tableaux qui racontent la même chose. */
+function jourCourt(key){
+  var p=key.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]);
+  return d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'.';
+}
 function viewHistory(){
   var mk = (typeof moisAffiche !== 'undefined' && moisAffiche) ? moisAffiche : moisKey(Date.now());
   var s  = statsMois(mk);
-  /* Du plus RÉCENT au plus ancien, comme avant : on lit d'abord ce qui
-     vient de se passer. (statsMois range dans l'ordre du calendrier.) */
-  var keys = s.cles.slice().reverse();
-  if (!keys.length) return '<div class="empty">Aucune journée enregistrée sur '+esc(moisLong(mk))+'.<br>Chaque journée travaillée apparaîtra ici.</div>';
-  var okDays=keys.filter(function(k){ return goalReached(DB.days[k]); }).length;
-  /* Une pastille par journée, du plus ancien au plus récent. Elle porte
-     le QUANTIÈME : sans lui, on voyait une suite de couleurs sans savoir
-     de quels jours elle parlait, et il fallait aller compter dans le
-     tableau. L'infobulle donne le détail, la couleur donne la réponse. */
-  var ruban=keys.slice().reverse().map(function(k){
+  var keys = s.cles.slice();          // statsMois range déjà dans l'ordre du calendrier
+  if (!keys.length) return '<div class="empty">Aucune journée enregistrée sur '+esc(moisLong(mk))+'.<br>Utilise les flèches ‹ › pour aller voir un autre mois.</div>';
+  var okDays = keys.filter(function(k){ return goalReached(DB.days[k]); }).length;
+  var cibleV = DB.settings.salesPerMonth;
+
+  /* ---- LA BANNIÈRE : les quatre chiffres du mois, écrits en grand ----
+     C'est elle qui répond à « où j'en suis » sans lire une seule ligne du
+     tableau. Les ventes sont en tête parce que c'est le chiffre que
+     Clément cherchait et ne trouvait plus. */
+  var bar = '<div class="hbar">'+
+    '<div class="hbar-b"><span class="hl">Ventes du mois</span>'+
+      '<span class="hv" style="color:var(--amber)">'+s.sales+' <small>/ '+cibleV+'</small></span></div>'+
+    '<div class="hbar-sep"></div>'+
+    '<div class="hbar-b"><span class="hl">Clôtures</span><span class="hv" style="color:var(--blue)">'+s.closures+'</span></div>'+
+    '<div class="hbar-b"><span class="hl">Propositions</span><span class="hv" style="color:var(--green-dark)">'+s.proposals+'</span></div>'+
+    '<div class="hbar-b"><span class="hl">Journées à l’objectif</span><span class="hv">'+okDays+' <small>/ '+keys.length+'</small></span></div>'+
+    '<div class="hbar-sep"></div>'+
+    '<div class="hbar-b hbar-fill"><span class="hl">'+esc(moisLong(mk))+'</span>'+
+      '<span class="hbar-note">CPH '+fmtFixed(s.cph,2)+' · PPH '+fmtFixed(s.pph,2)+' · VPH '+fmtFixed(s.vph,3)+
+      ' sur '+fmtDurShort(s.ms)+' pointées'+
+      (mk===moisKey(Date.now()) ? ' · série en cours : <b>'+currentStreak()+'</b>' : '')+'</span></div>'+
+  '</div>';
+
+  /* ---- LE RUBAN : une pastille par journée, dans le sens du mois ----
+     Elle porte le QUANTIÈME : sans lui, on voyait une suite de couleurs
+     sans savoir de quels jours elle parlait. */
+  var ruban = keys.map(function(k){
     var d=DB.days[k], h=workedMs(d)/HOUR, ok=goalReached(d);
     var cph=h>0.05?d.closures.length/h:0;
     return '<i class="'+(ok?'ok':'no')+(k===today?' auj':'')+'" title="'+
@@ -2446,121 +3071,277 @@ function viewHistory(){
       ' · '+fmtDurShort(workedMs(d))+'\n'+(ok?'objectif tenu':'sous l’objectif')+
       '">'+(+k.slice(8,10))+'</i>';
   }).join('');
-  /* ⚠ Les quatre cartes « CPH 5 jours / CPH 20 jours / PPH / VPH » ont été
-     RETIRÉES : sur un seul mois, elles recopiaient mot pour mot les trois
-     jauges du haut de la vue mensuelle, qui donnent déjà chaque taux avec
-     sa cible ET son écart en unités. Ne pas les remettre. */
-  var top='<div class="reg">'+
-      '<div class="reg-head">'+
-        '<span class="reg-t">'+esc(moisLong(mk))+'</span>'+
-        '<span class="reg-s"><b>'+okDays+' / '+keys.length+'</b> journée'+(keys.length>1?'s':'')+' à l’objectif'+
-          (mk===moisKey(Date.now()) ? ' · série actuelle : <b>'+currentStreak()+'</b>' : '')+'</span>'+
-      '</div>'+
-      '<div class="ruban">'+ruban+'</div>'+
-    '</div>';
-  /* Le CUMUL des ventes en dernière colonne : c'est lui qui dit, d'un coup
-     d'œil, si les 10 du mois sont en vue. Il vient du tableau « Détail du
-     mois », supprimé de la vue mensuelle et fusionné ici — il n'y a plus
-     deux tableaux qui racontent la même chose. */
-  var cum=0;
-  var rows=keys.slice().reverse().map(function(k){
+  var top = bar + '<div class="reg"><div class="reg-head">'+
+      '<span class="reg-t">Régularité</span>'+
+      '<span class="reg-s">une pastille par journée · <b>verte</b> = objectif de clôtures tenu</span>'+
+    '</div><div class="ruban">'+ruban+'</div></div>';
+
+  /* ---- LE TABLEAU ----
+     ⚠ IL N'Y A PLUS DE COLONNE « CUMUL VENTES », retirée le 2026-08-22.
+     Clement : « c'est absolument horrible », et son argument est juste —
+     la ligne de TOTAL, en bas, porte déjà « 10 / 10 ». La colonne répétait
+     donc sur vingt lignes ce que le pied dit une fois, en ajoutant une
+     colonne à un tableau qu'il trouvait déjà chargé.
+     Ce qui répond vraiment à « je ne vois plus aussi bien les ventes »,
+     c'est la BANNIÈRE de tête, qui les écrit en grand. Elle reste.
+     Ne pas remettre cette colonne. ---- */
+  var corps = keys.map(function(k){
     var d=DB.days[k], h=workedMs(d)/HOUR, sa=salesOf(d);
-    var r=h>0.05?d.closures.length/h:0, ok=goalReached(d);
-    cum+=sa;
-    return {k:k, html:'<tr>'+
-      '<td>'+shortDate(k)+(k===today?' <span class="tag tag--today">aujourd’hui</span>':'')+'</td>'+
-      '<td style="color:var(--txt-3)">'+esc(longDate(k).split(' ')[0])+'</td>'+
+    var cph=h>0.05?d.closures.length/h:0, pph=h>0.05?d.proposals.length/h:0;
+    var ok=goalReached(d);
+    return '<tr'+(k===today?' class="est-auj"':'')+'>'+
+      '<td><b>'+jourCourt(k)+' '+shortDate(k)+'</b>'+(k===today?' <span class="tag tag--today">aujourd’hui</span>':'')+'</td>'+
       '<td class="ta-r num"><b>'+d.closures.length+'</b></td>'+
-      '<td class="ta-r num" style="color:'+(ok?'var(--green-dark)':'var(--amber)')+'">'+fmtFixed(r,2)+'</td>'+
-      '<td class="ta-r num">'+fmtDurShort(workedMs(d))+'</td>'+
+      '<td class="ta-r num" style="color:'+(ok?'var(--green-dark)':'var(--amber)')+'">'+fmtFixed(cph,2)+'</td>'+
+      '<td class="ta-r num" style="color:var(--txt-3)">'+fmtDurShort(workedMs(d))+'</td>'+
       '<td class="ta-r num">'+d.proposals.length+'</td>'+
-      '<td class="ta-r num">'+sa+'</td>'+
-      '<td class="ta-r num" style="color:var(--txt-3)">'+cum+' / '+DB.settings.salesPerMonth+'</td>'+
+      '<td class="ta-r num" style="color:var(--txt-3)">'+fmtFixed(pph,2)+'</td>'+
+      '<td class="ta-r num">'+(sa||'—')+'</td>'+
       '<td class="ta-c"><span class="tag '+(ok?'tag--ok':'tag--no')+'">'+(ok?'objectif ✓':'sous objectif')+'</span></td>'+
-      '<td class="ta-r num" style="color:var(--blue)">'+dayXp(d)+'</td>'+
-    '</tr>'};
-  });
-  /* Le cumul se calcule dans l'ordre du calendrier, mais le tableau se lit
-     du plus récent au plus ancien : on retourne APRÈS avoir cumulé. */
-  var corps=rows.reverse().map(function(x){ return x.html; }).join('');
-  /* Le TOTAL du mois en pied de tableau — récupéré du « Détail du mois »
-     supprimé. Les heures affichées sont les heures POINTÉES (plancher de
-     7 h par journée), comme partout ailleurs sur le mois. */
-  var tot='<tr style="background:var(--panel-2)">'+
-    '<td colspan="2"><b>Total du mois</b></td>'+
-    '<td class="ta-r num"><b>'+s.closures+'</b></td>'+
-    '<td class="ta-r num"><b>'+fmtFixed(s.cph,2)+'</b></td>'+
-    '<td class="ta-r num"><b>'+fmtDurShort(s.ms)+'</b></td>'+
-    '<td class="ta-r num"><b>'+s.proposals+'</b></td>'+
-    '<td class="ta-r num"><b>'+s.sales+'</b></td>'+
-    '<td class="ta-r num" style="color:var(--amber)"><b>'+s.sales+' / '+DB.settings.salesPerMonth+'</b></td>'+
-    '<td class="ta-c" style="color:var(--txt-3)">'+okDays+' / '+keys.length+'</td>'+
-    '<td class="ta-r num" style="color:var(--blue)"><b>'+keys.reduce(function(n,k){return n+dayXp(DB.days[k]);},0)+'</b></td>'+
+    '</tr>';
+  }).join('');
+  /* Le TOTAL, collé en bas du cadre : il reste sous les yeux quel que soit
+     le défilement. Les heures sont les heures POINTÉES (plancher de 7 h
+     par journée), comme partout ailleurs sur le mois. */
+  var tot = '<tr class="tr-tot">'+
+    '<td><b>Total — '+esc(moisLong(mk))+'</b></td>'+
+    '<td class="ta-r num">'+s.closures+'</td>'+
+    '<td class="ta-r num">'+fmtFixed(s.cph,2)+'</td>'+
+    '<td class="ta-r num">'+fmtDurShort(s.ms)+'</td>'+
+    '<td class="ta-r num">'+s.proposals+'</td>'+
+    '<td class="ta-r num">'+fmtFixed(s.pph,2)+'</td>'+
+    '<td class="ta-r num c-cum">'+s.sales+' / '+cibleV+'</td>'+
+    '<td class="ta-c">'+okDays+' / '+keys.length+'</td>'+
   '</tr>';
-  return top+'<div style="overflow-x:auto"><table><thead><tr>'+
-    '<th>Date</th><th>Jour</th><th class="ta-r">Clôtures</th><th class="ta-r">CPH</th><th class="ta-r">Travaillé</th>'+
-    '<th class="ta-r">Prop.</th><th class="ta-r">Ventes</th><th class="ta-r">Cumul</th><th class="ta-c">Résultat</th><th class="ta-r">XP</th>'+
+  return top+'<div class="tbl-scroll"><table><thead><tr>'+
+    '<th>Date</th><th class="ta-r">Clôtures</th><th class="ta-r">CPH</th><th class="ta-r">Travaillé</th>'+
+    '<th class="ta-r">Prop.</th><th class="ta-r">PPH</th><th class="ta-r">Ventes</th>'+
+    '<th class="ta-c">Résultat</th>'+
     '</tr></thead><tbody>'+corps+tot+'</tbody></table></div>';
 }
-function viewBadges(){
-  return '<div class="badge-grid">'+BADGES.map(function(b){
-    var d=DB.badges[b.id];
-    return '<div class="bdg'+(d?' got':'')+'"><div class="bico">'+b.ico+'</div><div><b>'+b.name+'</b><small>'+b.desc+'</small>'+
-      (d?'<div class="bdate">obtenu le '+shortDate(d)+'</div>':'')+'</div></div>';
-  }).join('')+'</div>';
+/* ============================================================
+   L'ONGLET BADGES — DU JOUR ET DU MOIS (2026-08-22)
+
+   Clément : « je veux avoir des badges journaliers et des badges
+   mensuels », avec « des niveaux simples, moyens et compliqués ».
+   D'où deux sections, chacune rangée en trois paliers.
+
+   ⚠ LE POINT QUI COMPTE : un badge journalier N'EST PAS ACQUIS À VIE. Il
+   dit ce qui est vrai AUJOURD'HUI, et il se rejoue demain — c'est ce qui
+   en fait un badge journalier plutôt qu'un trophée. Ce qui reste acquis,
+   c'est le nombre de fois où on l'a décroché, écrit sous chaque badge et
+   recalculé depuis tout l'historique.
+   Les badges du mois, eux, parlent du MOIS AFFICHÉ : les flèches ‹ ›
+   les emmènent aussi. */
+function grilleBadges(defs, obtenus, fois, quandTxt, notes){
+  return PALIERS.map(function(p){
+    var lot = defs.filter(function(b){ return b.niv === p.niv; });
+    if (!lot.length) return '';
+    var eus = lot.filter(function(b){ return obtenus.indexOf(b.id) >= 0; }).length;
+    /* La note du palier dépend de la SECTION : « à portée de toutes les
+       journées » ne veut rien dire d'un badge mensuel. */
+    var note = (notes && notes[p.niv-1]) || p.note;
+    return '<div class="bpal n'+p.niv+'">'+
+      '<div class="bpal-t"><span class="pip-n"></span>'+p.nom+' — '+note+
+        '<span style="margin-left:auto;font-weight:750">'+eus+' / '+lot.length+'</span></div>'+
+      '<div class="badge-grid">'+lot.map(function(b){
+        var eu = obtenus.indexOf(b.id) >= 0;
+        var n  = fois ? (fois[b.id] || 0) : 0;
+        return '<div class="bdg n'+p.niv+(eu?' got':'')+'">'+
+          '<div class="bico">'+b.ico+'</div>'+
+          '<div class="btx"><b>'+esc(b.name)+'</b><small>'+esc(b.desc)+'</small>'+
+          (eu ? '<div class="bdate">✓ '+quandTxt+'</div>' : '')+
+          (fois && n ? '<div class="bfois">décroché '+n+' fois'+(n>1?'':'')+' au total</div>' : '')+
+          '</div></div>';
+      }).join('')+'</div></div>';
+  }).join('');
 }
+function viewBadges(){
+  var mk    = (typeof moisAffiche !== 'undefined' && moisAffiche) ? moisAffiche : moisKey(Date.now());
+  var duJ   = badgesDuJour(D, today);
+  var duM   = badgesDuMois(mk);
+  var fois  = foisObtenu();
+  return '<div class="bsec">'+
+      '<div class="bsec-head"><span class="bsec-t">🌤️ Badges du jour</span>'+
+        '<span class="bsec-s"><b>'+duJ.length+' / '+BADGES_JOUR.length+'</b> aujourd’hui · ils se rejouent chaque matin</span></div>'+
+      grilleBadges(BADGES_JOUR, duJ, fois, 'décroché aujourd’hui',
+        ['à portée de toutes les journées','la journée est bien tenue','il faut sortir le grand jeu'])+
+    '</div>'+
+    '<div class="bsec">'+
+      '<div class="bsec-head"><span class="bsec-t">📅 Badges du mois</span>'+
+        '<span class="bsec-s"><b>'+duM.length+' / '+BADGES_MOIS.length+'</b> sur '+esc(moisLong(mk))+
+        ' · les flèches ‹ › changent de mois</span></div>'+
+      grilleBadges(BADGES_MOIS, duM, null, 'tenu sur '+esc(moisLong(mk)),
+        ['le mois est en route','le contrat du mois est tenu','un mois d’exception'])+
+    '</div>';
+}
+
+/* ============================================================
+   L'ONGLET RECORDS
+
+   Clément, le 2026-08-22 : « je ne sais pas trop quoi changer ». On a
+   donc changé le minimum : la carte « XP total » est partie avec les
+   points, et les cartes qui restaient — toutes journalières — ont été
+   rangées en trois familles, avec les records du MOIS qui manquaient.
+   Un record doit se battre : dire lequel, et quand, est tout ce qu'on
+   lui demande. */
 function viewRecords(){
   var keys=sortedKeys();
   var bestDay={v:0,k:null}, bestRate={v:0,k:null}, bestHour={v:0,k:null}, bestProp={v:0,k:null}, bestSale={v:0,k:null};
+  var totProps=0, totVentes=0, joursTrav=0;
   for (var i=0;i<keys.length;i++){
-    var k=keys[i], d=DB.days[k], h=workedMs(d)/HOUR;
+    var k=keys[i], d=DB.days[k], h=workedMs(d)/HOUR, sa=salesOf(d);
     if (d.closures.length>bestDay.v) bestDay={v:d.closures.length,k:k};
     if (h>=1 && d.closures.length/h>bestRate.v) bestRate={v:d.closures.length/h,k:k};
     var bh=bestHourOf(d); if (bh>bestHour.v) bestHour={v:bh,k:k};
     if (d.proposals.length>bestProp.v) bestProp={v:d.proposals.length,k:k};
-    var sa=salesOf(d); if (sa>bestSale.v) bestSale={v:sa,k:k};
+    if (sa>bestSale.v) bestSale={v:sa,k:k};
+    totProps+=d.proposals.length; totVentes+=sa;
+    if (d.closures.length>0 || workedMs(d)>60000) joursTrav++;
   }
   var bestStreak=0, run=0;
   for (var j=0;j<keys.length;j++){ var dd=DB.days[keys[j]]; if (dd.closures.length===0&&workedMs(dd)===0) continue; if (goalReached(dd)){ run++; if (run>bestStreak) bestStreak=run; } else run=0; }
-  function card(l,v,k,isNew){ return '<div class="rec'+(isNew?' new':'')+'"><div class="rl">'+l+'</div><div class="rv num">'+v+'</div><div class="rd">'+(k?(k===today?'aujourd’hui 🔥':'le '+shortDate(k)):'pas encore établi')+'</div></div>'; }
-  return '<div class="rec-grid">'+
-    card('Meilleure journée', bestDay.v||'—', bestDay.k, bestDay.k===today)+
-    card('Meilleur CPH', bestRate.v?fmtFixed(bestRate.v,2):'—', bestRate.k, bestRate.k===today)+
-    card('Meilleure heure', bestHour.v||'—', bestHour.k, bestHour.k===today)+
-    card('Plus de propositions', bestProp.v||'—', bestProp.k, bestProp.k===today)+
-    card('Plus de ventes', bestSale.v||'—', bestSale.k, bestSale.k===today)+
-    card('Meilleure série', bestStreak?bestStreak+' jours':'—', null, false)+
-    card('Clôtures cumulées', totalClosures(), null, false)+
-    card('XP total', totalXp(), null, false)+
-  '</div>';
+  /* Les records du MOIS : ils n'existaient pas, et ce sont pourtant eux
+     que l'entreprise regarde. Tous recalculés, rien n'est stocké. */
+  var mois={}, mCloM={v:0,k:null}, mVenteM={v:0,k:null};
+  for (var m=0;m<keys.length;m++){
+    var mk2=moisDeCle(keys[m]), dm=DB.days[keys[m]];
+    if (!mois[mk2]) mois[mk2]={c:0,v:0};
+    mois[mk2].c+=dm.closures.length; mois[mk2].v+=salesOf(dm);
+  }
+  for (var mk3 in mois){ if (!mois.hasOwnProperty(mk3)) continue;
+    if (mois[mk3].c>mCloM.v) mCloM={v:mois[mk3].c,k:mk3};
+    if (mois[mk3].v>mVenteM.v) mVenteM={v:mois[mk3].v,k:mk3};
+  }
+  function card(l,v,quand,isNew){
+    return '<div class="rec'+(isNew?' new':'')+'"><div class="rl">'+l+'</div><div class="rv num">'+v+'</div>'+
+      '<div class="rd">'+quand+'</div></div>';
+  }
+  function leJour(k){ return k ? (k===today?'aujourd’hui 🔥':'le '+shortDate(k)) : 'pas encore établi'; }
+  function leMois(k){ return k ? esc(moisLong(k)) : 'pas encore établi'; }
+  return '<div class="bsec">'+
+      '<div class="bsec-head"><span class="bsec-t">☀️ Sur une journée</span></div>'+
+      '<div class="rec-grid">'+
+        card('Meilleure journée', bestDay.v||'—', leJour(bestDay.k), bestDay.k===today)+
+        card('Meilleur CPH', bestRate.v?fmtFixed(bestRate.v,2):'—', leJour(bestRate.k), bestRate.k===today)+
+        card('Meilleure heure', bestHour.v||'—', leJour(bestHour.k), bestHour.k===today)+
+        card('Plus de propositions', bestProp.v||'—', leJour(bestProp.k), bestProp.k===today)+
+        card('Plus de ventes', bestSale.v||'—', leJour(bestSale.k), bestSale.k===today)+
+      '</div></div>'+
+    '<div class="bsec">'+
+      '<div class="bsec-head"><span class="bsec-t">📅 Sur un mois</span></div>'+
+      '<div class="rec-grid">'+
+        card('Meilleur mois — clôtures', mCloM.v||'—', leMois(mCloM.k), false)+
+        card('Meilleur mois — ventes', mVenteM.v||'—', leMois(mVenteM.k), false)+
+        card('Meilleure série', bestStreak?bestStreak+' jours':'—', bestStreak?'jours d’affilée à l’objectif':'pas encore établie', false)+
+      '</div></div>'+
+    '<div class="bsec">'+
+      '<div class="bsec-head"><span class="bsec-t">∑ Depuis le premier jour</span></div>'+
+      '<div class="rec-grid">'+
+        card('Clôtures cumulées', totalClosures(), joursTrav+' journée'+(joursTrav>1?'s':'')+' travaillée'+(joursTrav>1?'s':''), false)+
+        card('Propositions cumulées', totProps, totVentes?('dont '+totVentes+' signée'+(totVentes>1?'s':'')):'aucune vente pour l’instant', false)+
+        card('Ventes cumulées', totVentes, totProps?('conversion '+Math.round(totVentes/totProps*100)+' %'):'—', false)+
+      '</div></div>';
+}
+/* ============================================================
+   L'ONGLET JOURNAL — ET LA SUPPRESSION D'UN GESTE (2026-08-22)
+
+   Clément : « je veux qu'on puisse supprimer certaines choses, comme les
+   propositions, les ventes ou les clôtures, si jamais on veut en
+   supprimer une. »
+
+   ⚠ LA FONCTION EXISTAIT DÉJÀ. Ce qui manquait, c'est de la VOIR : le
+   bouton ✕ était en `opacity:0` et n'apparaissait qu'au survol de la
+   ligne. Une action invisible n'existe pas pour celui qui l'utilise —
+   c'est le même défaut que la barre du panneau coupée en bas, trouvé
+   parce que Clément regardait, pas parce qu'un contrôle mesurait.
+   Les boutons sont donc visibles en permanence, et bordés.
+
+   ⚠ UNE VENTE PORTE DEUX GESTES, et c'est une distinction de fond, pas un
+   confort : une vente est UN événement marqué « vendu », pas deux. On
+   peut donc vouloir en retirer la vente (le client s'est rétracté, la
+   proposition reste vraie) ou l'événement entier (elle n'aurait jamais
+   dû être comptée). Deux boutons, deux sens :
+     ↓ = redevient une proposition simple ;
+     ✕ = l'événement disparaît, proposition comprise.
+   C'est exactement la règle des « annuler » par catégorie de la fenêtre.
+
+   ⚠ IL NE PARLE PLUS QUE D'AUJOURD'HUI : un sélecteur permet de relire —
+   et de corriger — n'importe quelle journée du mois affiché. Sans lui, une
+   clôture comptée à tort la veille était impossible à retirer. */
+var jourJournal = null;   // null = aujourd'hui ; sinon une clé de journée
+
+function journeeDuJournal(){
+  if (jourJournal && DB.days[jourJournal]) return { key:jourJournal, day:DB.days[jourJournal] };
+  return { key:today, day:D };
 }
 function viewJournal(){
+  var mk = (typeof moisAffiche !== 'undefined' && moisAffiche) ? moisAffiche : moisKey(Date.now());
+  var cible = journeeDuJournal(), day = cible.day, key = cible.key;
+
+  /* La liste des journées proposées : celles du mois affiché, plus
+     aujourd'hui — qui peut appartenir à un autre mois si on est allé
+     regarder juin. La journée en cours reste toujours atteignable. */
+  var dispo = statsMois(mk).cles.slice();
+  if (dispo.indexOf(today) < 0) dispo.push(today);
+  dispo.sort(); dispo.reverse();          // la plus récente en tête du menu
+  if (dispo.indexOf(key) < 0) dispo.unshift(key);
+  var options = dispo.map(function(k){
+    return '<option value="'+k+'"'+(k===key?' selected':'')+'>'+
+      esc(longDate(k))+(k===today?' — aujourd’hui':'')+'</option>';
+  }).join('');
+
+  var sa = salesOf(day), pr = day.proposals.length;
+  var entete = '<div class="jsel">'+
+    '<select id="jourSel" title="Choisir la journée à relire">'+options+'</select>'+
+    '<span class="jinfo"><b>'+day.closures.length+'</b> clôture'+(day.closures.length>1?'s':'')+
+      ' · <b>'+pr+'</b> proposition'+(pr>1?'s':'')+
+      ' · <b>'+sa+'</b> vente'+(sa>1?'s':'')+
+      ' · '+fmtDurShort(workedMs(day))+' travaillées</span>'+
+  '</div>';
+
   var ev=[];
-  for (var i=0;i<D.closures.length;i++) ev.push({t:D.closures[i],k:'c',i:i});
-  for (var j=0;j<D.proposals.length;j++) ev.push({t:D.proposals[j].t,k:D.proposals[j].sold?'v':'p',i:j});
-  for (var s=0;s<D.sessions.length;s++){ ev.push({t:D.sessions[s].s,k:'s',txt:'Début de session'}); if (D.sessions[s].e) ev.push({t:D.sessions[s].e,k:'s',txt:'Pause'}); }
-  if (D.ended) ev.push({t:D.ended,k:'s',txt:'Fin de journée'});
+  for (var i=0;i<day.closures.length;i++) ev.push({t:day.closures[i],k:'c',i:i});
+  for (var j=0;j<day.proposals.length;j++) ev.push({t:day.proposals[j].t,k:day.proposals[j].sold?'v':'p',i:j});
+  for (var s=0;s<day.sessions.length;s++){ ev.push({t:day.sessions[s].s,k:'s',txt:'Début de session'}); if (day.sessions[s].e) ev.push({t:day.sessions[s].e,k:'s',txt:'Pause'}); }
+  if (day.ended) ev.push({t:day.ended,k:'s',txt:'Fin de journée'});
   ev.sort(function(a,b){ return b.t-a.t; });
-  if (!ev.length) return '<div class="empty">Rien enregistré aujourd’hui.<br>Chaque clic apparaîtra ici, avec son heure — et tu pourras le supprimer.</div>';
+  if (!ev.length) return entete+'<div class="empty">Rien enregistré le '+esc(longDate(key))+'.<br>Chaque clic apparaîtra ici, avec son heure — et tu pourras le supprimer.</div>';
+
   var META={ c:{ico:'✓',lbl:'Clôture',cls:'ji--c'}, p:{ico:'📱',lbl:'Proposition mobile',cls:'ji--p'}, v:{ico:'💰',lbl:'Vente mobile signée',cls:'ji--v'}, s:{ico:'⏱',lbl:'',cls:'ji--s'} };
-  return '<div class="jrn">'+ev.map(function(e){
-    var m=META[e.k];
+  return entete+'<div class="jrn">'+ev.map(function(e){
+    var m=META[e.k], actions;
+    if (e.k==='s') actions='<span style="width:24px"></span>';
+    else if (e.k==='v') actions='<span class="jacts">'+
+        '<button class="jdel jdel--dev" data-act="devendre" data-i="'+e.i+'" title="Retirer la vente et garder la proposition">↓</button>'+
+        '<button class="jdel" data-act="p" data-i="'+e.i+'" title="Supprimer l’événement entier — la vente ET la proposition qu’elle porte">✕</button>'+
+      '</span>';
+    else actions='<button class="jdel" data-act="'+e.k+'" data-i="'+e.i+'" title="Supprimer cette '+(e.k==='c'?'clôture':'proposition')+'">✕</button>';
     return '<div class="jrow"><span class="jt">'+hhmm(e.t)+'</span><span class="ji '+m.cls+'">'+m.ico+'</span>'+
       '<span class="jx">'+(e.k==='s'?'<span style="color:var(--txt-3)">'+e.txt+'</span>':m.lbl)+'</span>'+
-      (e.k==='s'?'<span style="width:22px"></span>':'<button class="jdel" data-k="'+(e.k==='c'?'c':'p')+'" data-i="'+e.i+'" title="Supprimer">✕</button>')+
+      actions+
     '</div>';
   }).join('')+'</div>';
 }
 function bindJournal(){
+  var sel=$('jourSel');
+  if (sel) sel.addEventListener('change', function(){
+    /* Choisir « aujourd'hui » remet le repère à null plutôt que d'y
+       inscrire la date du jour : sinon, passé minuit, le Journal
+       resterait figé sur la veille sans que rien ne le dise. */
+    jourJournal = (this.value===today) ? null : this.value;
+    renderPage();
+  });
   var b=$('tabBody').querySelectorAll('.jdel');
-  for (var i=0;i<b.length;i++) b[i].addEventListener('click', function(){ delEvent(this.getAttribute('data-k'), +this.getAttribute('data-i')); });
+  for (var i=0;i<b.length;i++) b[i].addEventListener('click', function(){
+    delEvent(this.getAttribute('data-act'), +this.getAttribute('data-i'));
+  });
 }
 function teamsSummary(){
   var cl=D.closures.length, pr=D.proposals.length, sa=salesOf(D), goal=dayGoalClosures();
   var r=cphJour(), pph=pphJour(), pmin=dayGoalProps();
   var mk=moisKey(Date.now()), sm=statsMois(mk);
   var name=DB.settings.name?(' — '+DB.settings.name):'';
-  var L=levelOf(totalXp());
   var lines=[];
   lines.push('📊 Journée du '+shortDate(today)+name+' · ComProxi');
   lines.push('⏱️ '+fmtDurShort(workedMs(D))+' travaillées');
@@ -2569,8 +3350,15 @@ function teamsSummary(){
   lines.push('💰 Ventes : '+sa+(pr?'  (conversion '+Math.round(sa/pr*100)+'%)':''));
   if (sm.actif) lines.push('📅 Le mois : CPH '+fmtFixed(sm.cph,2)+' · PPH '+fmtFixed(sm.pph,2)+' · VPH '+fmtFixed(sm.vph,3)+'  ('+sm.sales+'/'+DB.settings.salesPerMonth+' ventes)');
   var bh=bestHourOf(D); if (bh) lines.push('🔥 Meilleure heure : '+bh+' clôtures');
-  if (D.badges && D.badges.length) lines.push('🏅 Badges du jour : '+D.badges.map(function(id){ return badgeById(id).name; }).join(', '));
-  lines.push('🎮 Niveau '+L+' — '+levelName(L)+'  ·  '+dayXp(D)+' XP aujourd’hui');
+  /* La ligne « Niveau … XP » vivait ici. Retirée le 2026-08-22 avec les
+     points ; les badges du jour la remplacent — ils disent quelque chose
+     de vrai, là où un total d'XP ne se comparait à rien.
+     Ils se lisent des DONNÉES et non de D.badges, qui n'est qu'une trace
+     de ce qui a déjà été annoncé à l'écran. */
+  var bj = badgesDuJour(D, today);
+  if (bj.length) lines.push('🏅 Badges du jour : '+bj.map(function(id){ return badgeById(id).name; }).join(', '));
+  var st = currentStreak();
+  if (st > 1) lines.push('🔥 Série en cours : '+st+' jours à l’objectif');
   return lines.join('\n');
 }
 function weekTable(){
@@ -2625,14 +3413,21 @@ function bindExport(){
     var keys=sortedKeys();
     /* Virgule décimale : le fichier s'ouvre dans un Excel français. */
     var tx=function(n,h){ return (h>0.05?(n/h).toFixed(3):'0').replace('.',','); };
-    var rows=['Date;Mois;Clotures;CPH;Temps travaille (h);Propositions;PPH;Ventes;VPH;Conversion (%);Objectif atteint;XP'];
+    /* ⚠ La colonne XP a été retirée le 2026-08-22 avec les points. Elle est
+       remplacée par le CUMUL DES VENTES DU MOIS — la colonne que Clément
+       cherche dans le tableau, et qui manquait au fichier Excel. Elle se
+       remet à zéro à chaque changement de mois. */
+    var rows=['Date;Mois;Clotures;CPH;Temps travaille (h);Propositions;PPH;Ventes;Cumul ventes du mois;VPH;Conversion (%);Objectif atteint'];
+    var cum=0, moisCourant=null;
     for (var i=0;i<keys.length;i++){
-      var d=DB.days[keys[i]], h=workedMs(d)/HOUR, sa=salesOf(d);
-      rows.push([ keys[i], moisDeCle(keys[i]), d.closures.length, tx(d.closures.length,h),
+      var d=DB.days[keys[i]], h=workedMs(d)/HOUR, sa=salesOf(d), mkc=moisDeCle(keys[i]);
+      if (mkc!==moisCourant){ moisCourant=mkc; cum=0; }
+      cum+=sa;
+      rows.push([ keys[i], mkc, d.closures.length, tx(d.closures.length,h),
                   h.toFixed(2).replace('.',','), d.proposals.length, tx(d.proposals.length,h),
-                  sa, tx(sa,h),
+                  sa, cum, tx(sa,h),
                   d.proposals.length?Math.round(sa/d.proposals.length*100):0,
-                  goalReached(d)?'oui':'non', dayXp(d) ].join(';'));
+                  goalReached(d)?'oui':'non' ].join(';'));
     }
     download('historique-comproxi-'+today+'.csv', '﻿'+rows.join('\n'), 'text/csv');
     toast('green','📄','Historique exporté','Le fichier s’ouvre directement dans Excel.');
@@ -2646,7 +3441,7 @@ function bindExport(){
         var o=JSON.parse(fr.result);
         if (!o||!o.days) throw new Error('format');
         if (!confirm('Remplacer les données actuelles par cette sauvegarde ?\n\nJournées dans le fichier : '+Object.keys(o.days).length)) return;
-        DB.days=o.days; DB.badges=o.badges||{}; DB.settings=Object.assign({}, DEFAULT_SETTINGS, migrerReglages(o.settings||{}));
+        DB.days=o.days; DB.badges=o.badges||{}; DB.badgesMois=o.badgesMois||{}; DB.nivVu=(typeof o.nivVu==='number')?o.nivVu:null; DB.settings=Object.assign({}, DEFAULT_SETTINGS, migrerReglages(o.settings||{}));
         normalizeAll();
         today=dayKey(Date.now()); if (!DB.days[today]) DB.days[today]=blankDay(today); D=DB.days[today];
         save(); renderAll();
@@ -2660,7 +3455,7 @@ function bindExport(){
 
 /* ---------- rendu global ---------- */
 function renderAll(){
-  renderHeader(); renderPace(); renderCounters(); renderChart(); renderTabs();
+  renderHeader(); renderPace(); renderCounters(); renderChart(); renderPage();
   if (vueActive==='mois') renderMois();
   renderResume(); publierAuTray();
 }
@@ -2768,8 +3563,19 @@ $('vswitch').addEventListener('click', function(e){
 });
 /* On peut remonter le temps, jamais le descendre : un mois à venir
    n'a ni heures travaillées ni cible atteinte, il n'apprendrait rien. */
-$('moisPrev').addEventListener('click', function(){ moisAffiche=moisDecale(moisAffiche,-1); mjourSel=null; renderMois(); });
-$('moisNext').addEventListener('click', function(){ moisAffiche=moisDecale(moisAffiche, 1); mjourSel=null; renderMois(); });
+/* ⚠ Les flèches servent DEUX vues depuis le 2026-08-22 — le mois et
+   l'historique. Rafraîchir seulement renderMois() laisserait l'Historique
+   afficher le mois précédent, sans le moindre signal. */
+function decalerMois(n){
+  moisAffiche = moisDecale(moisAffiche, n);
+  mjourSel = null;
+  jourJournal = null;              // le Journal repart sur le mois qu'on vient d'ouvrir
+  renderMois();
+  if (PAGES[vueActive]) renderPage();
+  renderResume();
+}
+$('moisPrev').addEventListener('click', function(){ decalerMois(-1); });
+$('moisNext').addEventListener('click', function(){ decalerMois( 1); });
 
 /* ---- choisir un jour dans le graphique du mois (2026-08-21) ----
    UN seul écouteur, posé sur le graphique et non sur chaque colonne : les
@@ -2784,13 +3590,8 @@ $('mchart').addEventListener('click', function(e){
   renderMchart(moisAffiche, statsMois(moisAffiche));
 });
 
-$('tabs').addEventListener('click', function(e){
-  var t=e.target.closest('.tab'); if (!t) return;
-  activeTab=t.getAttribute('data-tab');
-  var all=$('tabs').querySelectorAll('.tab');
-  for (var i=0;i<all.length;i++) all[i].classList.toggle('active', all[i]===t);
-  renderTabs();
-});
+/* (L'écouteur de la rangée d'onglets du BAS vivait ici. Elle n'existe
+   plus depuis le 2026-08-22 : #vswitch, plus haut, les porte toutes.) */
 function openModal(id){ $(id).classList.add('open'); }
 
 // Une question BLOQUANTE doit toujours être vue. Depuis que l'application
@@ -2875,7 +3676,7 @@ $('btnResetDay').addEventListener('click', function(){
 $('btnResetAll').addEventListener('click', function(){
   if (!confirm('Effacer TOUT l’historique, les badges et les records ?\n\nCette action est définitive. Pense à exporter ta sauvegarde avant.')) return;
   if (!confirm('Dernière confirmation : tout supprimer ?')) return;
-  var s=DB.settings; DB={ v:1, settings:s, days:{}, badges:{} };
+  var s=DB.settings; DB={ v:1, settings:s, days:{}, badges:{}, badgesMois:{}, nivVu:null };
   DB.days[today]=blankDay(today); D=DB.days[today];
   save(); closeModal('ovlSettings'); renderAll();
   toast('red','🗑','Tout a été effacé','Nouvelle page blanche.');
