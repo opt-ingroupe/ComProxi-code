@@ -16,11 +16,24 @@ tard pour rattraper. Avec, on le sait à 11 h.
 > ### **[Télécharger la dernière version →](../../releases/latest)**
 
 **Ce dépôt-ci contient le code source. L'application à télécharger est dans
-les [Releases](../../releases/latest)** — prends le fichier `ComProxi.exe`.
+les [Releases](../../releases/latest)** — prends le fichier
+`ComProxi-Installeur.exe`.
 
-Il n'y a **rien à installer** : tu double-cliques, l'application s'ouvre dans
-sa propre fenêtre. Elle tient dans un seul fichier, que tu peux poser sur le
-Bureau, dans un dossier ou sur une clé USB.
+Double-clique : **l'installation se fait toute seule**, sans rien demander, et
+l'application s'ouvre à la fin. Un raccourci est posé sur le Bureau et dans le
+menu Démarrer.
+
+Elle s'installe **pour toi seul**, dans ton propre profil : **aucun droit
+administrateur n'est nécessaire**, même sur un poste verrouillé. Pour la
+retirer un jour : Paramètres Windows → Applications → ComProxi →
+Désinstaller. **Tes chiffres ne sont pas supprimés** — ils vivent ailleurs.
+
+*Jusqu'à la version 1.7.0, l'application était un simple fichier « portable »
+qu'on lançait sans installer. Elle ne l'est plus, et pour une bonne raison :
+ce fichier redéployait 268 Mo dans un dossier temporaire **à chaque
+lancement** — 12 secondes d'attente à chaque démarrage, et rien n'était jamais
+nettoyé derrière. L'installeur démarre en moins d'une seconde et ne laisse
+rien traîner.*
 
 Le fichier `LISEZ-MOI.txt`, joint à chaque release, explique tout le reste :
 l'avertissement Windows du premier lancement, la mise en veille dans la zone
@@ -34,11 +47,18 @@ de notification, les raccourcis clavier et la sauvegarde des données.
   indicateur de rythme, rafraîchis chaque seconde, sur un objectif de
   3,5 clôtures par heure. C'est le cœur de l'outil : pas le total brut, mais
   où on en est *maintenant* par rapport à la courbe attendue.
-- **Le temps piloté à la main** — deux boutons, Démarrer et Pause. Le rythme
-  se calcule sur le temps réellement travaillé, pas sur les heures de
-  présence : pauses, réunions et interruptions ne comptent pas contre toi.
+- **Le temps piloté à la main** — trois boutons selon l'état : Démarrer,
+  Pause, Reprendre. Les pauses ne sont **jamais** comptées : ni les
+  déjeuners, ni les réunions, ni les interruptions.
+  Et une journée terminée compte **7 heures au minimum**, même si le
+  pointage a démarré en retard — c'est ce qui rend le rythme comparable
+  d'un jour à l'autre. Une vraie demi-journée, elle, se déclare au moment
+  de terminer, et compte alors son temps réel.
 - **Deux compteurs pour le mobile** — propositions et ventes signées, avec le
-  taux de conversion. Une vente compte aussi comme une proposition.
+  taux de conversion. Une vente compte aussi comme une proposition — mais un
+  abonné qui souscrit **plusieurs forfaits d'un coup** ne compte qu'**une**
+  proposition, comme dans le logiciel officiel. Le taux de conversion compte
+  donc des abonnés, pas des forfaits : il ne dépasse jamais 100 %.
 - **Un graphique heure par heure**, clôtures et propositions superposées.
 - **De quoi tenir dans la durée** — des badges à décrocher chaque jour et
   chaque mois, en trois niveaux de difficulté, des records personnels et une
@@ -48,8 +68,8 @@ de notification, les raccourcis clavier et la sauvegarde des données.
   sauvegarde complète, export vers Excel, et un résumé prêt à coller dans
   Teams.
 - **Des raccourcis clavier** pour compter sans quitter ses dossiers des yeux :
-  `C` clôture · `P` proposition · `V` vente · `A` annuler ·
-  `Espace` démarrer/pause.
+  `C` clôture · `P` proposition · `V` vente · `F` un forfait de plus au
+  même abonné · `A` annuler · `Espace` démarrer / reprendre / pause.
 
 ## Tes données ne sortent jamais de ta machine
 
@@ -59,7 +79,8 @@ compteurs, écrits dans ton profil Windows (`%APPDATA%\ComProxi`).
 
 C'est un choix de conception, pas un oubli : l'outil est personnel, et ses
 chiffres n'ont à remonter à personne. C'est aussi ce qui le rend utilisable
-sur un poste d'entreprise verrouillé — rien à installer, rien à autoriser.
+sur un poste d'entreprise verrouillé : aucun droit administrateur pour
+l'installer, et rien à autoriser sur le réseau.
 
 Pense simplement à exporter une sauvegarde de temps en temps, depuis
 l'onglet « Partage & sauvegarde ».
@@ -82,13 +103,14 @@ minuscule, sans aucune dépendance à l'exécution :
 |---|---|
 | `Compteur-Proxi.html` | **toute l'application** — présentation, écrans et calculs dans un seul fichier |
 | `main.js` | l'enveloppe Windows : ouvre la fenêtre, gère la zone de notification |
-| `package.json` | l'empaquetage (electron-builder, cible « portable ») |
+| `panneau.html` | le petit panneau coloré de la zone de notification |
+| `package.json` | l'empaquetage (electron-builder, cible « nsis » : un installeur) |
 | `build/icon.ico` | l'icône |
 
 ```bash
 npm install     # une fois
 npm start       # lancer en développement
-npm run dist    # fabriquer dist/ComProxi.exe
+npm run dist    # fabriquer dist/ComProxi-Installeur.exe
 ```
 
 La fenêtre tourne en isolation complète (`contextIsolation`, sans
