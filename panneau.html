@@ -222,6 +222,11 @@
        s'ajuste toute seule par le canal de hauteur. -->
   <div class="menu" id="menu" hidden>
     <button class="mi" id="miToggle">▶ Démarrer</button>
+    <!-- Il vit dans le MENU et non dans la rangée du haut : c'est un geste
+         rare, et la rangée doit rester à trois boutons — le panneau est
+         déjà ce qu'on cherche à garder petit. Masqué tant qu'aucune vente
+         n'a été comptée : il n'aurait rien à compléter. -->
+    <button class="mi" id="miForfait" hidden>📶 Un forfait de plus</button>
     <button class="mi" id="miFin">■ Terminer la journée</button>
     <button class="mi" id="miOuvrir">Ouvrir le compteur →</button>
   </div>
@@ -317,19 +322,27 @@
     etat.running = !!c.running;
     etat.ended   = !!c.ended;
     etat.started = !!c.started;
+    etat.sales   = c.sales || 0;
     afficher();
     majPilotage();
   });
 
   // Le panneau ne DÉDUIT rien de l'état : il l'affiche. Si la page ne dit
   // rien (vieille version, aperçu navigateur), on reste sur « Démarrer ».
-  var etat = { running:false, ended:false, started:false };
+  var etat = { running:false, ended:false, started:false, sales:0 };
   function majPilotage(){
     var b = $('miToggle');
-    b.textContent = etat.ended ? '▶ Reprendre la journée' : (etat.running ? '⏸ Mettre en pause' : '▶ Démarrer la journée');
+    /* Mêmes trois états que la grande fenêtre — voir renderHeader. Une
+       journée en pause se « reprend », une journée close se « rouvre ». */
+    b.textContent = etat.ended ? '↻ Rouvrir la journée'
+      : (etat.running ? '⏸ Mettre en pause'
+      : (etat.started ? '▶ Reprendre la journée' : '▶ Démarrer la journée'));
     b.classList.toggle('marche', etat.running);
     // Terminer n'a de sens que sur une journée commencée et pas encore close.
     $('miFin').hidden = !(etat.started && !etat.ended);
+    /* Un forfait s'ajoute à une vente DÉJÀ comptée : sans vente, rien à
+       compléter. Voir « une proposition, plusieurs forfaits » dans la page. */
+    $('miForfait').hidden = !(etat.sales > 0 && !etat.ended);
     annoncerHauteur();
   }
 
@@ -366,6 +379,7 @@
     annoncerHauteur();
   });
   $('miToggle').addEventListener('click', function(){ pont.piloter('toggle'); fermerMenu(); });
+  $('miForfait').addEventListener('click', function(){ pont.compter('forfait'); fermerMenu(); });
   $('miFin').addEventListener('click',    function(){ pont.piloter('end');    fermerMenu(); });
   $('miOuvrir').addEventListener('click', function(){ fermerMenu(); pont.ouvrir(); });
 

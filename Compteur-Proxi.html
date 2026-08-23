@@ -849,19 +849,38 @@ tbody tr:hover{background:var(--panel-2)}
 .n3 .pip-n,.bdg.n3{--bcol:var(--amber)}
 .bpal-t .pip-n{background:var(--bcol)}
 .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:9px}
+/* ⚠ L'OPACITÉ DU BLOC A ÉTÉ RETIRÉE — 2026-08-23, sur un retour de Clément.
+   TROIS atténuations se cumulaient sur un badge non décroché : 62 %
+   d'opacité ici, un texte déjà dans le gris le plus clair de la palette
+   (--txt-3), et une icône à 45 %. Chacune est raisonnable seule ; les trois
+   ensemble donnaient un contraste mesuré de 1,5:1, quand 4,5:1 est le
+   minimum lisible. On ne voyait plus ce qu'il restait à gagner.
+   La distinction ne passe donc plus par l'effacement du TEXTE, mais par le
+   FOND, l'ICÔNE grise et la BORDURE gauche — elle reste immédiate.
+   Ne pas remettre d'opacity sur ce bloc. */
 .bdg{
   display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:var(--r);
-  background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--bcol);
-  opacity:.62;transition:.2s;
+  background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--line-2);
+  transition:.2s;
 }
-.bdg .bico{width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;font-size:17px;background:var(--panel-3);filter:grayscale(1) opacity(.45)}
+.bdg .bico{width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;font-size:17px;background:var(--panel-3);filter:grayscale(1);opacity:.62}
 .bdg .btx{min-width:0;flex:1 1 auto}
-.bdg b{display:block;font-size:12px;font-weight:700;color:var(--txt-3)}
-.bdg small{display:block;font-size:10px;color:var(--txt-3);line-height:1.32;margin-top:1px}
+.bdg b{display:block;font-size:12px;font-weight:700;color:var(--txt-2)}
+.bdg small{display:block;font-size:10px;color:var(--txt-2);line-height:1.32;margin-top:1px}
 .bdg.got{background:#fff;border-color:var(--line-2);border-left-color:var(--bcol);opacity:1;box-shadow:var(--sh-sm)}
-.bdg.got .bico{filter:none;background:var(--panel-2);box-shadow:var(--sh-sm)}
+/* ⚠ opacity:1 OBLIGATOIRE ici depuis le 2026-08-23. L'opacité du non-décroché
+   vivait AVANT dans le filtre (`grayscale(1) opacity(.45)`), que ce `filter:none`
+   annulait d'un coup. Elle en a été sortie pour pouvoir la régler seule — il faut
+   donc désormais la remettre à 1 explicitement, sinon l'icône du badge DÉCROCHÉ
+   reste à 62 % et il paraît terne. Mesuré, pas vu à l'œil. */
+.bdg.got .bico{filter:none;opacity:1;background:var(--panel-2);box-shadow:var(--sh-sm)}
 .bdg.got b{color:var(--txt)}
 .bdg.got small{color:var(--txt-2)}
+/* « +1 forfait » vit à côté d'« annuler » mais ne fait pas la même chose :
+   l'un ajoute, l'autre retire. Il prend donc la couleur des ventes. */
+.cat-plus{color:var(--amber);border-color:var(--amber)}
+.cat-plus:hover{background:var(--amber);color:#fff}
+.cat-plus .bkbd{margin-left:4px}
 .bdate{font-size:9.5px;margin-top:3px;font-weight:700;color:var(--bcol)}
 /* Combien de fois ce badge a déjà été décroché dans le passé. Il se
    RECALCULE depuis les journées : rien n'est stocké, donc rien ne peut
@@ -1112,7 +1131,6 @@ textarea.prev{
              libellé du mois affiché, juste en dessous, dit lequel. -->
         <button class="vbtn" data-vue="mois">Mois</button>
         <span class="vsep"></span>
-        <button class="vbtn" data-vue="hist">Historique</button>
         <button class="vbtn" data-vue="bdg">Badges <span class="vn" id="bdgCount">0</span></button>
         <button class="vbtn" data-vue="rec">Records</button>
         <button class="vbtn" data-vue="jrn">Journal</button>
@@ -1231,6 +1249,10 @@ textarea.prev{
           </button>
           <div class="cat-pied">
             <span class="cat-note" id="jSaleNote">—</span>
+            <!-- ⚠ Il n'apparaît QU'APRÈS une vente (renderCounters le masque
+                 sinon) : hors de ce cas il n'a rien à quoi s'ajouter, et un
+                 bouton qui ne peut rien faire est un bouton qui trompe. -->
+            <button class="cat-undo cat-plus" id="btnForfait" hidden>+1 forfait <span class="kbd bkbd">F</span></button>
             <button class="cat-undo" id="btnUndoSale" title="Retirer la dernière vente, et la proposition qu'elle portait">↩ annuler</button>
           </div>
         </section>
@@ -1343,13 +1365,23 @@ textarea.prev{
         <div class="mday" id="mday"></div>
       </section>
 
-      <!-- ⚠ LE TABLEAU « DÉTAIL DU MOIS » A ÉTÉ RETIRÉ D'ICI le 2026-08-21
-           (3e séance) et fusionné dans l'onglet Historique, juste en
-           dessous. Motif : les deux racontaient la même chose — une ligne
-           par journée du mois — à deux endroits de la même page, et il
-           fallait les tenir à jour tous les deux.
-           L'onglet Historique porte désormais le ruban de régularité ET ce
-           tableau, cumul des ventes compris. Ne pas le recréer ici. -->
+      <!-- ======================= CHAQUE JOURNÉE DU MOIS =======================
+           ⚠ ALLER-RETOUR ASSUMÉ — à lire avant de re-séparer quoi que ce soit.
+           Ce tableau vivait ici, en est parti le 2026-08-21 pour un onglet
+           « Historique » (motif : il se trouvait à deux endroits à la fois),
+           et il REVIENT le 2026-08-23 sur demande de Clément — « leurs
+           informations sont complémentaires ».
+           Ce n'est pas un retour en arrière : cette fois l'onglet Historique
+           DISPARAÎT au lieu de coexister. C'est la même règle qu'en août,
+           appliquée jusqu'au bout — une journée du mois ne se raconte qu'à
+           UN endroit — et c'est ici, sous le mois qu'elle compose.
+           Rempli par renderMois(), à la toute fin. -->
+      <section class="card card--full">
+        <div class="card-head">
+          <div class="card-title"><i class="pip"></i>Chaque journée du mois</div>
+        </div>
+        <div id="moisDetail"></div>
+      </section>
 
     </div><!-- /vueMois -->
 
@@ -1377,7 +1409,7 @@ textarea.prev{
 <!-- ======================= MODALE RÉGLAGES ======================= -->
 <div class="ovl" id="ovlSettings">
   <div class="modal">
-    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.6.0</span></h3>
+    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.7.0</span></h3>
     <p class="msub">Tout est enregistré sur ce poste uniquement. Rien ne part sur Internet.</p>
     <div class="frow"><label>Prénom<small>Apparaît dans le résumé partagé</small></label><input type="text" id="setName" placeholder="Clément"></div>
     <!-- Les objectifs se règlent en TAUX HORAIRES. Chaque ligne montre
@@ -1414,9 +1446,10 @@ textarea.prev{
     <div class="sc-list">
       <div class="sc"><span class="kbd">C</span> Ajouter une clôture</div>
       <div class="sc"><span class="kbd">P</span> Ajouter une proposition</div>
+      <div class="sc"><span class="kbd">F</span> Un forfait de plus au même abonné</div>
       <div class="sc"><span class="kbd">V</span> Ajouter une vente</div>
       <div class="sc"><span class="kbd">A</span> Annuler la dernière action</div>
-      <div class="sc"><span class="kbd">Espace</span> Démarrer / mettre en pause</div>
+      <div class="sc"><span class="kbd">Espace</span> Démarrer, reprendre ou mettre en pause</div>
       <div class="sc"><span class="kbd">Échap</span> Fermer une fenêtre</div>
     </div>
     <div class="modal-actions"><button class="btn btn--primary" data-close>Compris</button></div>
@@ -1432,6 +1465,21 @@ textarea.prev{
     <div class="modal-actions">
       <button class="btn btn--ghost" id="btnReopenNo">Non, laisser close</button>
       <button class="btn btn--primary" id="btnReopenYes">Oui, rouvrir et compter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= MODALE FIN DE JOURNÉE =======================
+     Ne s'ouvre QUE si le temps pointé est inférieur à la journée réglée :
+     au-delà, il n'y a rien à demander. C'est la soupape du plancher de
+     7 h — voir msComptes. -->
+<div class="ovl" id="ovlFin">
+  <div class="modal">
+    <h3>Terminer la journée</h3>
+    <p class="msub" id="finTxt">—</p>
+    <div class="modal-actions">
+      <button class="btn btn--ghost" id="btnFinReel">C’était une journée écourtée</button>
+      <button class="btn btn--primary" id="btnFinPlein">Journée normale</button>
     </div>
   </div>
 </div>
@@ -1582,10 +1630,22 @@ function normalizeDay(d, key){
   if (!Array.isArray(d.sessions))  d.sessions  = [];
   if (!Array.isArray(d.closures))  d.closures  = [];
   if (!Array.isArray(d.proposals)) d.proposals = [];
+  /* ⚠ MIGRATION, à laisser en place : les sauvegardes d'avant le 2026-08-23
+     portent un booléen `sold`. Une proposition signée valait alors un seul
+     forfait. On convertit ICI, au seul endroit par où passe toute journée —
+     chargement comme import — pour que le reste du code ne connaisse qu'une
+     seule forme. Sans elle, toutes les ventes déjà enregistrées vaudraient
+     zéro et l'historique se viderait en silence. */
+  for (var ip=0; ip<d.proposals.length; ip++){
+    var pp = d.proposals[ip];
+    if (typeof pp.ventes !== 'number'){ pp.ventes = pp.sold ? 1 : 0; }
+    delete pp.sold;
+  }
   if (!Array.isArray(d.badges))    d.badges    = [];
   if (!d.alert || typeof d.alert!=='object') d.alert = {pace:0,prop:false};
   if (!d.lastSeen) d.lastSeen = Date.now();
   if (d.ended === undefined) d.ended = null;
+  if (d.ecourtee !== true) delete d.ecourtee;   // jamais autre chose que vrai ou absent
   return d;
 }
 function normalizeAll(){ for (var k in DB.days) if (DB.days.hasOwnProperty(k)) DB.days[k]=normalizeDay(DB.days[k],k); }
@@ -1615,7 +1675,25 @@ function workedMs(day, now){
   for (var i=0;i<day.sessions.length;i++){ var s=day.sessions[i]; t += (s.e?s.e:now)-s.s; }
   return Math.max(0,t);
 }
-function salesOf(day){ var n=0; for (var i=0;i<day.proposals.length;i++) if (day.proposals[i].sold) n++; return n; }
+/* ============================================================
+   UNE PROPOSITION, PLUSIEURS FORFAITS — 2026-08-23
+
+   Jusqu'ici une proposition portait un booléen `sold` : elle était signée
+   ou non, donc une vente valait exactement une proposition. Clément, après
+   un cas réel : « j'ai fait une proposition à un abonné qui a souscrit à
+   trois forfaits mobiles, ce qui a généré trois propositions ». Le quota
+   quotidien de propositions se trouvait crédité de trois, quand le logiciel
+   officiel n'en compte qu'UNE.
+   Le champ porte donc désormais le NOMBRE de forfaits signés (0 = pas
+   signée). Deux grandeurs différentes en sortent, et il ne faut pas les
+   confondre :
+     salesOf ....... les FORFAITS vendus — c'est le quota mensuel de ventes ;
+     propsSignees .. les ABONNÉS qui ont dit oui — c'est le numérateur du
+                     taux de conversion, qui ne peut donc pas dépasser 100 %.
+   ⚠ Rien n'est stocké deux fois : « signée » se DÉDUIT de ventes > 0.
+   La conversion des anciennes sauvegardes se fait dans normalizeDay. */
+function salesOf(day){ var n=0; for (var i=0;i<day.proposals.length;i++) n += (day.proposals[i].ventes||0); return n; }
+function propsSignees(day){ var n=0; for (var i=0;i<day.proposals.length;i++) if (day.proposals[i].ventes>0) n++; return n; }
 /* Les objectifs du JOUR se déduisent tous des taux horaires × les
    heures pointées. Rien n'est écrit en dur : changer le CPH ou les
    heures travaillées met tout d'aplomb d'un coup. */
@@ -1631,8 +1709,48 @@ function salesOf(day){ var n=0; for (var i=0;i<day.proposals.length;i++) if (day
    l'écart de la journée en cours, qui restent sur le temps réellement
    travaillé. Sans quoi, à 9 h du matin, l'attendu serait celui d'une
    journée entière et tout le monde serait « en retard ». */
+/* ============================================================
+   LE TEMPS QUI COMPTE POUR UNE JOURNÉE — refait le 2026-08-23
+
+   Un plancher de 7 h existait déjà, mais il n'était appliqué qu'à DEUX
+   endroits : l'objectif du jour et le total du mois. Partout ailleurs on
+   lisait le temps réel. La même journée de 6 h 45 avec 24 clôtures était
+   donc BONNE sur un écran (24 ÷ 6,75 = 3,56 → objectif tenu) et MAUVAISE
+   sur l'autre (24 ÷ 7 = 3,43 → sous l'objectif). C'est très probablement
+   ce qui affichait un ✓ vert et « en retard » côte à côte.
+   Clément : « si on termine un peu trop tôt ou si on a oublié de pointer
+   dès le début, la journée peut être comptabilisée à 6h45 au lieu des 7 h
+   réglementaires ». La règle est désormais UNIQUE et vaut partout :
+
+     journée EN COURS ....... le temps réel. Sans quoi, à 9 h du matin,
+                              l'attendu serait celui d'une journée entière
+                              et tout le monde serait « en retard » —
+                              décision verrouillée du projet.
+     journée TERMINÉE ....... au moins 7 h. Les pauses n'ont donc plus
+                              d'importance : on ne les compte pas, on
+                              garantit un minimum. Et terminer plus tôt
+                              n'améliore plus artificiellement le CPH.
+     journée ÉCOURTÉE ....... le temps réel, sur déclaration explicite au
+                              moment de Terminer. C'est la soupape sans
+                              laquelle une vraie demi-journée serait
+                              comptée 7 h, donc forcément ratée.
+
+   ⚠ Une journée est close si elle porte « ended » OU si ce n'est plus
+   aujourd'hui : sans le second cas, une journée qu'on a oublié de
+   terminer resterait éternellement au temps réel. */
+function estClose(day){ return !!day.ended || (!!day.date && day.date !== today); }
+function msComptes(day){
+  var d = day || D, w = workedMs(d);
+  if (d.ecourtee || !estClose(d)) return w;
+  return Math.max(w, DB.settings.workHours * HOUR);
+}
+/* Les HEURES POINTÉES fixent l'OBJECTIF du jour. Elles suivent la même
+   règle à une nuance près : tant que la journée est en cours, l'objectif
+   reste celui d'une journée entière — c'est lui qui donne « il te reste
+   tant à faire ». Seule une journée déclarée écourtée le fait baisser. */
 function heuresPointees(day){
-  return Math.max(DB.settings.workHours, workedMs(day || D) / HOUR);
+  var d = day || D, w = workedMs(d) / HOUR;
+  return d.ecourtee ? w : Math.max(DB.settings.workHours, w);
 }
 function dayGoalClosures(day){ return DB.settings.perHour * heuresPointees(day); }
 function dayGoalProps(day){ return Math.round(DB.settings.propPerHour * heuresPointees(day)); }
@@ -1645,7 +1763,7 @@ function dayGoalSales(){ return DB.settings.salesPerDay; }
 /* ---------- taux du jour ----------
    Un taux ne s'affiche qu'au-delà de ~29 s de travail (0,008 h) :
    en deçà, la première clôture donnerait plusieurs centaines par heure. */
-function tauxJour(n){ var h=workedMs(D)/HOUR; return h>0.008 ? n/h : 0; }
+function tauxJour(n){ var h=msComptes(D)/HOUR; return h>0.008 ? n/h : 0; }
 function cphJour(){ return tauxJour(D.closures.length); }
 function pphJour(){ return tauxJour(D.proposals.length); }
 function vphJour(){ return tauxJour(salesOf(D)); }
@@ -1684,7 +1802,7 @@ function cibleMoisClotures(mk){ return DB.settings.perHour*heuresPrevues(mk); }
 function cibleMoisProps(mk){ return DB.settings.propPerHour*heuresPrevues(mk); }
 
 function statsMois(mk){
-  var s={ closures:0, proposals:0, sales:0, ms:0, msReel:0, jours:0, cles:[] };
+  var s={ closures:0, proposals:0, sales:0, signees:0, ms:0, msReel:0, jours:0, cles:[] };
   for (var k in DB.days){
     if (!DB.days.hasOwnProperty(k) || moisDeCle(k)!==mk) continue;
     var d=DB.days[k], w=workedMs(d);
@@ -1692,11 +1810,14 @@ function statsMois(mk){
        travaillé à zéro » : c'est une journée qui n'a pas eu lieu. */
     if (d.closures.length===0 && d.proposals.length===0 && w<60000) continue;
     s.closures+=d.closures.length; s.proposals+=d.proposals.length;
-    s.sales+=salesOf(d);
+    s.sales+=salesOf(d); s.signees+=propsSignees(d);
     /* Heures POINTÉES, pas heures brutes : une journée écourtée compte
        quand même 7 h, exactement comme pour l'objectif du jour. Sur une
        journée de 7 h ou plus, les deux sont identiques. */
-    s.ms += Math.max(w, DB.settings.workHours*HOUR);
+    /* ⚠ Ce n'est plus Math.max(w, 7 h) : le plancher ne s'applique qu'aux
+       journées CLOSES (voir msComptes). Le matin, la journée en cours
+       comptait sinon 7 h pour deux clôtures et écrasait le CPH du mois. */
+    s.ms += msComptes(d);
     s.msReel += w;
     s.jours++; s.cles.push(k);
   }
@@ -1711,7 +1832,7 @@ function statsMois(mk){
   s.vph = s.actif ? s.sales/s.h : 0;
   return s;
 }
-function goalReached(day){ var h=workedMs(day)/HOUR; if (h<1) return false; return (day.closures.length/h) >= DB.settings.perHour-0.001; }
+function goalReached(day){ var h=msComptes(day)/HOUR; if (h<1) return false; return (day.closures.length/h) >= DB.settings.perHour-0.001; }
 function bestHourOf(day){
   var b={}, best=0;
   for (var i=0;i<day.closures.length;i++){ var h=new Date(day.closures[i]).getHours(); b[h]=(b[h]||0)+1; if (b[h]>best) best=b[h]; }
@@ -1773,8 +1894,8 @@ var BADGES_JOUR = [
   /* --- clôtures --- */
   { id:'clo1',  niv:1, ico:'🚀', name:'Coup d’envoi',  desc:'Ta première clôture de la journée.',
     test:function(c){ return c.cl >= 1; } },
-  { id:'early', niv:1, ico:'🌅', name:'Lève-tôt',      desc:'Une clôture avant 9 h 30.',
-    test:function(c){ return c.avant930; } },
+  { id:'rush',  niv:1, ico:'🏃', name:'Sans échauffement', desc:'Une clôture dans la demi-heure qui suit ton démarrage.',
+    test:function(c){ return c.sansEchauffement; } },
   { id:'cloG',  niv:2, ico:'✅', name:'Contrat rempli', desc:'L’objectif de clôtures du jour atteint.',
     test:function(c){ return c.cl >= c.objClo && c.objClo > 0; } },
   { id:'fast4', niv:2, ico:'⚡', name:'Démarrage canon', desc:'4 clôtures dans ta première heure travaillée.',
@@ -1814,7 +1935,7 @@ var BADGES_JOUR = [
   { id:'sale3', niv:2, ico:'🎰', name:'Triplé',          desc:'3 ventes mobiles dans la journée.',
     test:function(c){ return c.sa >= 3; } },
   { id:'closer',niv:2, ico:'🤝', name:'Closeur',         desc:'50 % de conversion sur 6 propositions ou plus.',
-    test:function(c){ return c.pr >= 6 && c.sa / c.pr >= 0.5; } },
+    test:function(c){ return c.pr >= 6 && c.ps / c.pr >= 0.5; } },
   /* « Commercial » et « Marchand de biens » : les deux titres viennent de
      Clément. Le premier se gagne au VOLUME (ses 10 ventes), le second à
      la QUALITÉ — beaucoup de ventes ET une conversion très haute. Deux
@@ -1822,7 +1943,7 @@ var BADGES_JOUR = [
   { id:'sale10',niv:3, ico:'🏅', name:'Commercial',      desc:'10 ventes mobiles signées dans la journée.',
     test:function(c){ return c.sa >= 10; } },
   { id:'mbien', niv:3, ico:'🏛️', name:'Marchand de biens', desc:'5 ventes et plus d’une proposition sur deux signée.',
-    test:function(c){ return c.sa >= 5 && c.pr >= 8 && c.sa / c.pr >= 0.5; } },
+    test:function(c){ return c.sa >= 5 && c.pr >= 8 && c.ps / c.pr >= 0.5; } },
 
   /* --- le record, qui a besoin d'un passé pour tomber --- */
   { id:'record',niv:3, ico:'🏆', name:'Nouveau record',  desc:'Ta meilleure journée de clôtures battue.',
@@ -1845,7 +1966,7 @@ var BADGES_MOIS = [
   { id:'mStr5', niv:2, ico:'⏱️', name:'Semaine parfaite',  desc:'5 journées d’affilée à l’objectif dans le mois.',
     test:function(c){ return c.serieMax >= 5; } },
   { id:'mConv', niv:2, ico:'🤝', name:'Convertisseur',     desc:'25 % de conversion sur le mois, en 20 propositions ou plus.',
-    test:function(c){ return c.proposals >= 20 && c.sales / c.proposals >= 0.25; } },
+    test:function(c){ return c.proposals >= 20 && c.signees / c.proposals >= 0.25; } },
   { id:'mMoit', niv:2, ico:'🌗', name:'À mi-chemin',       desc:'La moitié des ventes attendues du mois.',
     test:function(c){ return c.cibleVentes > 0 && c.sales >= c.cibleVentes / 2; } },
 
@@ -1871,18 +1992,32 @@ var PALIERS = [
    besoin, calculé une seule fois. `key` sert au record : une journée ne
    peut battre que les journées AUTRES qu'elle-même. */
 function ctxJour(day, key){
-  var h = workedMs(day)/HOUR;
-  var cl = day.closures.length, pr = day.proposals.length, sa = salesOf(day);
+  var h = msComptes(day)/HOUR;
+  var cl = day.closures.length, pr = day.proposals.length, sa = salesOf(day), ps = propsSignees(day);
   var objClo = dayGoalClosures(day), objProp = dayGoalProps(day);
   var objVente = DB.settings.salesPerDay;
   var attendus = 0;
   if (objClo  > 0 && cl >= objClo)  attendus++;
   if (objProp > 0 && pr >= objProp) attendus++;
   if (objVente > 0 && sa >= objVente) attendus++;
-  var avant930 = false;
-  for (var i=0;i<day.closures.length;i++){
-    var dt = new Date(day.closures[i]);
-    if (dt.getHours()*60 + dt.getMinutes() < 570){ avant930 = true; break; }
+  /* ⚠ « Lève-tôt » (une clôture avant 9 h 30) a été RETIRÉ le 2026-08-23,
+     sur un constat de Clément : avec les horaires 8 h-15 h 30, 11 h-18 h 30
+     et 13 h 30-21 h, il était INATTEIGNABLE pour qui commence l'après-midi.
+     Un badge qu'on ne peut pas gagner n'encourage personne — il punit.
+     Il est remplacé par la même idée, mesurée sur SA journée à soi : entrer
+     dans le travail sans temps mort. Seuil posé à 30 min : mesuré sur le jeu
+     de données fictif, il tombe 69 % des journées — l'ancien tombait 88 %, et
+     les autres badges du palier « Accessibles » vont de 46 % à 100 %. À revoir
+     après un vrai mois d'usage : ce seuil vient de données inventées.
+     C'était le SEUL badge à regarder l'heure qu'il est ; tous les autres se
+     comptent depuis le démarrage ou dans une heure quelconque. Ne jamais en
+     réintroduire un qui dépende de l'heure d'horloge. */
+  var sansEchauffement = false;
+  if (day.sessions.length){
+    var debut = day.sessions[0].s;
+    for (var i=0;i<day.closures.length;i++){
+      if (day.closures[i] - debut <= 30*60000){ sansEchauffement = true; break; }
+    }
   }
   var premiereHeure = 0;
   if (day.sessions.length){
@@ -1899,12 +2034,12 @@ function ctxJour(day, key){
     sprint = n >= 5;
   }
   return {
-    h:h, cl:cl, pr:pr, sa:sa,
+    h:h, cl:cl, pr:pr, sa:sa, ps:ps,
     cph: h>0.05 ? cl/h : 0,
     cibleCph: DB.settings.perHour,
     objClo:objClo, objProp:objProp, objVente:objVente,
     seuilPlein: Math.round(objProp*1.5),
-    attendus:attendus, avant930:avant930, premiereHeure:premiereHeure,
+    attendus:attendus, sansEchauffement:sansEchauffement, premiereHeure:premiereHeure,
     meilleureHeure: bestHourOf(day), sprint:sprint,
     recordBattu: cl > 0 && cl > meilleureJourneeHors(key) && meilleureJourneeHors(key) > 0
   };
@@ -1922,7 +2057,7 @@ function ctxMois(mk){
   }
   return {
     actif:s.actif, jours:s.jours, joursOk:joursOk, serieMax:serieMax,
-    closures:s.closures, proposals:s.proposals, sales:s.sales,
+    closures:s.closures, proposals:s.proposals, sales:s.sales, signees:s.signees,
     cph:s.cph, pph:s.pph,
     cibleCph:DB.settings.perHour, ciblePph:DB.settings.propPerHour,
     cibleVentes:DB.settings.salesPerMonth
@@ -2211,7 +2346,10 @@ function floatGain(txt, el, couleur){
 function startDay(){
   ensureDay();
   if (isRunning(D)) return;
-  D.ended = null;                 // reprendre une journée close la rouvre
+  /* ⚠ On efface aussi `ecourtee` : la journée redevient ouverte, donc la
+     question se reposera à la prochaine clôture. La garder ferait qu'une
+     journée rouverte puis prolongée resterait marquée « écourtée ». */
+  D.ended = null; delete D.ecourtee;   // reprendre une journée close la rouvre
   D.sessions.push({ s:Date.now(), e:null }); D.lastSeen=Date.now();
   save(); renderAll();
   toast('green','▶','Journée démarrée','Objectif : '+fmt(dayGoalClosures(),1)+' clôtures sur '+fmt(DB.settings.workHours,2)+' h. Au-delà, il montera avec ta journée.');
@@ -2228,9 +2366,32 @@ function endDay(){
   ensureDay();
   if (!D.sessions.length || D.ended) return;
   if (isRunning(D)) closeOpenSession(D, Date.now());
+  /* La question ne se pose que sous la journée réglée. Au-dessus, le
+     plancher ne joue pas et il n'y a rien à arbitrer. */
+  var w = workedMs(D), plein = DB.settings.workHours * HOUR;
+  if (w < plein - 60000){
+    $('finTxt').innerHTML = 'Tu as pointé <b>'+fmtDurShort(w)+'</b>, soit moins que tes '+
+      fmt(DB.settings.workHours,2)+' h habituelles.<br>'+
+      'Une journée normale est comptée <b>'+fmt(DB.settings.workHours,2)+' h</b> même si le pointage a démarré en retard — '+
+      'c\'est ce qui rend le CPH comparable d\'un jour à l\'autre.';
+    openModal('ovlFin');
+    return;              // c'est la modale qui clôturera
+  }
+  cloreJournee(false);
+}
+/* La clôture proprement dite. `ecourtee` décide si le plancher de 7 h
+   s'applique à cette journée — c'est la seule chose que le choix change,
+   et elle est STOCKÉE parce qu'elle ne se déduit d'aucune donnée. */
+function cloreJournee(ecourtee){
   D.ended = Date.now();
-  save(); renderAll();
-  toast('blue','■','Journée terminée','Temps travaillé : '+fmtDurShort(workedMs(D))+'. Tu peux la rouvrir avec Reprendre.');
+  if (ecourtee) D.ecourtee = true; else delete D.ecourtee;
+  save(); checkBadges(); renderAll();
+  var reel = workedMs(D), compte = msComptes(D);
+  toast('blue','■','Journée terminée', ecourtee
+    ? 'Journée écourtée : '+fmtDurShort(reel)+' comptées telles quelles. Tu peux la rouvrir avec ↻ Rouvrir.'
+    : 'Comptée '+fmtDurShort(compte)+
+      (compte - reel > 60000 ? ' (tu en avais pointé '+fmtDurShort(reel)+').' : '.')+
+      ' Tu peux la rouvrir avec ↻ Rouvrir.');
 }
 function toggleDay(){ isRunning(D)?pauseDay():startDay(); }
 
@@ -2248,7 +2409,7 @@ function addProposal(sold){
   ensureDay();
   if (D.ended) { demanderReouverture(sold?'sale':'prop'); return; }
   if (!isRunning(D)) startDay();
-  D.proposals.push({ t:Date.now(), sold:!!sold });
+  D.proposals.push({ t:Date.now(), ventes: sold ? 1 : 0 });
   pulse(sold?'btnSale':'btnProp'); floatGain(sold?'+1 vente':'+1 proposition', $(sold?'btnSale':'btnProp'), sold?'var(--amber)':'var(--green-dark)'); ding(sold?'sale':'prop');
   if (sold) burst(90);
   var n=D.proposals.length, pmin=dayGoalProps(), pbadge=seuilBadgeProps();
@@ -2267,21 +2428,46 @@ function addProposal(sold){
 var actionEnAttente = null;
 function demanderReouverture(quoi){
   actionEnAttente = quoi;
-  var nom = quoi==='closure' ? 'cette clôture' : (quoi==='sale' ? 'cette vente' : 'cette proposition');
+  var nom = quoi==='closure' ? 'cette clôture'
+    : (quoi==='sale' ? 'cette vente'
+    : (quoi==='forfait' ? 'ce forfait de plus' : 'cette proposition'));
   $('reopenTxt').innerHTML = 'Ta journée a été terminée à <b>'+hhmm(D.ended)+'</b>. Faut-il la rouvrir pour compter '+nom+' ?';
   // Depuis le tray, la fenêtre est masquée : sans ça, la question
   // s'ouvrirait là où personne ne peut la voir, et le clic paraîtrait mort.
   if (window.comproxi && window.comproxi.montrerFenetre) window.comproxi.montrerFenetre();
   openModal('ovlReopen');
 }
-function convTxt(){ var p=D.proposals.length; return p ? Math.round(salesOf(D)/p*100)+' %' : '—'; }
+/* Le dernier abonné qui a signé aujourd'hui. -1 s'il n'y en a pas. */
+function derniereSignee(){ for (var i=D.proposals.length-1;i>=0;i--) if (D.proposals[i].ventes>0) return i; return -1; }
+/* UN FORFAIT DE PLUS AU MÊME ABONNÉ. C'est le geste qui manquait : il
+   ajoute une vente SANS créer de proposition, donc sans gonfler le quota
+   du jour. Voir le bloc de salesOf pour le pourquoi. */
+function ajouterForfait(){
+  ensureDay();
+  if (D.ended) { demanderReouverture('forfait'); return; }
+  if (!isRunning(D)) startDay();
+  var i = derniereSignee();
+  if (i < 0){ toast('amber','⚠','Aucune vente à compléter','Compte d’abord la vente avec V — ce bouton ajoute un forfait à un abonné qui a déjà signé.'); return; }
+  D.proposals[i].ventes++;
+  var nb = D.proposals[i].ventes;
+  pulse('btnForfait'); floatGain('+1 forfait', $('btnForfait'), 'var(--amber)'); ding('sale'); burst(70);
+  save(); checkBadges(); renderAll();
+  var mk=moisKey(Date.now()), sm=statsMois(mk);
+  toast('amber','📶','Forfait ajouté', 'Cet abonné en a pris '+nb+'. '+sm.sales+' vente'+(sm.sales>1?'s':'')+' sur '+DB.settings.salesPerMonth+' ce mois-ci, et la proposition reste unique.');
+}
+/* ⚠ LA CONVERSION SE CALCULE SUR LES ABONNÉS, PAS SUR LES FORFAITS —
+   2026-08-23. Trois forfaits vendus à un seul abonné, c'est 100 % de
+   réussite sur cette proposition, pas 300 % : un taux qui dépasse son
+   maximum ne veut plus rien dire. Les forfaits, eux, restent comptés en
+   entier par salesOf, et c'est bien eux que le quota mensuel réclame. */
+function convTxt(){ var p=D.proposals.length; return p ? Math.round(propsSignees(D)/p*100)+' %' : '—'; }
 function pulse(id){ var el=$(id); el.classList.remove('pressed'); void el.offsetWidth; el.classList.add('pressed'); }
 function undoLast(){
   var lastC = D.closures.length ? D.closures[D.closures.length-1] : 0;
   var lastP = D.proposals.length ? D.proposals[D.proposals.length-1].t : 0;
   if (!lastC && !lastP){ toast('amber','↩','Rien à annuler','Aucune action enregistrée aujourd’hui.'); return; }
   if (lastC>=lastP){ D.closures.pop(); toast('blue','↩','Clôture annulée','Il te reste '+D.closures.length+' clôtures aujourd’hui.'); }
-  else { var p=D.proposals.pop(); toast('blue','↩',(p.sold?'Vente':'Proposition')+' annulée','Il te reste '+D.proposals.length+' propositions aujourd’hui.'); }
+  else { var p=D.proposals.pop(); toast('blue','↩',(p.ventes>0?'Vente':'Proposition')+' annulée','Il te reste '+D.proposals.length+' propositions aujourd’hui.'); }
   save(); renderAll();
 }
 /* ⚠ delEvent agit sur LA JOURNÉE OUVERTE DANS LE JOURNAL, plus seulement
@@ -2300,15 +2486,19 @@ function delEvent(action, idx){
     toast('amber','↩','Clôture supprimée', longDate(cible.key)+' — il en reste '+day.closures.length+'.');
   } else if (action==='devendre'){
     var p = day.proposals[idx];
-    if (!p || !p.sold) return;
-    p.sold = false;
-    toast('amber','↩','Vente retirée','La proposition reste comptée, elle n’est plus signée.');
+    if (!p || !(p.ventes>0)) return;
+    /* Un forfait à la fois : un abonné peut en avoir pris trois, et se
+       tromper sur le troisième n'annule pas les deux premiers. */
+    p.ventes--;
+    toast('amber','↩','Forfait retiré', p.ventes>0
+      ? 'Il en reste '+p.ventes+' pour cet abonné.'
+      : 'La proposition reste comptée, elle n’est plus signée.');
   } else {
     var q = day.proposals[idx];
     if (!q) return;
     day.proposals.splice(idx,1);
-    toast('amber','↩', q.sold ? 'Vente supprimée' : 'Proposition supprimée',
-      q.sold ? 'L’événement entier est parti — la proposition qu’il portait aussi.'
+    toast('amber','↩', q.ventes>0 ? 'Vente supprimée' : 'Proposition supprimée',
+      q.ventes>0 ? 'L’événement entier est parti — ses '+q.ventes+' forfait'+(q.ventes>1?'s':'')+' et la proposition qu’il portait.'
              : longDate(cible.key)+' — il en reste '+day.proposals.length+'.');
   }
   save(); checkBadges(); renderAll();
@@ -2331,13 +2521,13 @@ function undoCategorie(quoi){
     toast('blue','↩','Clôture retirée','Il t’en reste '+D.closures.length+' aujourd’hui.');
   } else if (quoi === 'prop'){
     var i = -1;
-    for (var k=D.proposals.length-1; k>=0; k--) if (!D.proposals[k].sold){ i=k; break; }
+    for (var k=D.proposals.length-1; k>=0; k--) if (!D.proposals[k].ventes){ i=k; break; }
     if (i < 0){ toast('amber','↩','Rien à retirer','Aucune proposition non signée aujourd’hui.'); return; }
     D.proposals.splice(i,1);
     toast('blue','↩','Proposition retirée','Il t’en reste '+D.proposals.length+' aujourd’hui, ventes comprises.');
   } else {
     var j = -1;
-    for (var m=D.proposals.length-1; m>=0; m--) if (D.proposals[m].sold){ j=m; break; }
+    for (var m=D.proposals.length-1; m>=0; m--) if (D.proposals[m].ventes>0){ j=m; break; }
     if (j < 0){ toast('amber','↩','Rien à retirer','Aucune vente signée aujourd’hui.'); return; }
     D.proposals.splice(j,1);
     toast('blue','↩','Vente retirée','La proposition qu’elle portait est retirée aussi.');
@@ -2418,7 +2608,13 @@ function renderHeader(){
   $('timerBox').classList.toggle('running', run);
   $('liveDot').classList.toggle('live', run);
   var fini = !!D.ended;
-  $('btnToggleDay').innerHTML = fini ? '▶ Reprendre' : (run ? '⏸ Pause' : '▶ Démarrer');
+  /* Trois états, trois mots — corrigé le 2026-08-23 sur un retour de Clément :
+     « Démarrer » sur une journée déjà commencée puis mise en pause était faux,
+     et « Reprendre » sur une journée close ne disait pas qu'on la ROUVRE.
+     ⚠ Ne pas se contenter d'échanger les deux mots : il faut le TROISIÈME cas,
+     sinon une journée terminée proposerait de « Démarrer » ce qui est déjà fait. */
+  $('btnToggleDay').innerHTML = fini ? '↻ Rouvrir'
+    : (run ? '⏸ Pause' : (D.sessions.length ? '▶ Reprendre' : '▶ Démarrer'));
   $('btnToggleDay').className = 'btn ' + (run ? 'btn--ghost' : 'btn--go');
   // « Terminer » n'a de sens que sur une journée commencée et pas encore close.
   $('btnEndDay').style.display = (D.sessions.length && !fini) ? '' : 'none';
@@ -2453,11 +2649,11 @@ function renderHeader(){
    doit savoir où il en est sans rien décoder — d'où une phrase en
    français, et le chiffre à côté pour qui veut la précision. */
 function renderPace(){
-  var h = workedMs(D) / HOUR, cl = D.closures.length, goal = dayGoalClosures();
+  var h = msComptes(D) / HOUR, cl = D.closures.length, goal = dayGoalClosures();
   var attendu = DB.settings.perHour * h, delta = cl - attendu;
   var demarree = D.sessions.length > 0;
   var et = etatDe(delta, DB.settings.perHour, demarree);
-  $('workedTime').textContent = fmtDur(workedMs(D));
+  $('workedTime').textContent = fmtDur(msComptes(D));
 
   var C = 2 * Math.PI * 78;
   var prog = goal > 0 ? Math.min(1, cl / goal) : 0;
@@ -2497,7 +2693,7 @@ function renderPace(){
     else
       $('heroPhrase').innerHTML = 'Tu as <b style="color:' + et.col + '">' + n + ' ' + mot + ' de retard</b>.';
     $('heroSub').textContent = D.ended
-      ? 'Journée terminée. ' + cl + ' clôtures en ' + fmtDurShort(workedMs(D)) + '.'
+      ? 'Journée terminée. ' + cl + ' clôtures en ' + fmtDurShort(msComptes(D)) + '.'
       : (goal - cl <= 0
           ? 'Objectif du jour atteint : tout ce qui suit, c’est du bonus.'
           : 'Il te reste ' + fmt(goal - cl, 1) + ' clôtures à faire, en ' + fmtDur(leftH * HOUR) + '.');
@@ -2527,7 +2723,7 @@ function renderPace(){
 /* Les trois blocs de la journée. Chacun porte son compte, son objectif,
    son taux, son écart, son bouton et son annuler. */
 function renderCounters(){
-  var h = workedMs(D) / HOUR, demarree = D.sessions.length > 0;
+  var h = msComptes(D) / HOUR, demarree = D.sessions.length > 0;
   var cl = D.closures.length, pr = D.proposals.length, sa = salesOf(D);
   var goal = dayGoalClosures(), pmin = dayGoalProps(), sg = dayGoalSales();
 
@@ -2579,7 +2775,14 @@ function renderCounters(){
   });
 
   $('btnUndoClo').disabled  = (cl === 0);
-  $('btnUndoProp').disabled = !D.proposals.some(function(p){ return !p.sold; });
+  $('btnUndoProp').disabled = !D.proposals.some(function(p){ return !p.ventes; });
+  /* Le bouton « +1 forfait » n'a de sens qu'après une vente. Il porte
+     l'heure du dernier abonné servi : sans elle, on ne saurait pas à qui
+     on ajoute quelque chose. */
+  var iF = derniereSignee();
+  $('btnForfait').hidden = (iF < 0);
+  if (iF >= 0) $('btnForfait').title = 'Ajouter un forfait à l’abonné de '+hhmm(D.proposals[iF].t)+
+    ' (il en a déjà '+D.proposals[iF].ventes+') — sans compter une proposition de plus';
   $('btnUndoSale').disabled = (sa === 0);
   document.title = (cl || 0) + ' clôtures · ComProxi';
 }
@@ -2615,7 +2818,7 @@ function renderChart(){
   // Total des propositions de l'heure = prop[h] + sale[h].
   for (var j=0;j<D.proposals.length;j++){
     var hp=new Date(D.proposals[j].t).getHours();
-    if (D.proposals[j].sold) sale[hp]=(sale[hp]||0)+1; else prop[hp]=(prop[hp]||0)+1;
+    if (D.proposals[j].ventes>0) sale[hp]=(sale[hp]||0)+D.proposals[j].ventes; else prop[hp]=(prop[hp]||0)+1;
   }
 
   var max=Math.max(DB.settings.perHour+1.5, 4);
@@ -2700,7 +2903,6 @@ function joursOuvresRestants(mk){
    chaque aller-retour, et « revenir un, deux ou trois mois en arrière »
    deviendrait impossible dès qu'on regarde autre chose. */
 var PAGES = {
-  hist:{ t:'Historique', s:'Chaque journée du mois, de la première à la dernière. Le cumul des ventes se lit en descendant.' },
   bdg :{ t:'Badges',     s:'Ceux du jour se regagnent chaque matin. Ceux du mois se jouent sur trente jours.' },
   rec :{ t:'Records',    s:'Tes meilleures performances depuis le premier jour.' },
   jrn :{ t:'Journal',    s:'Chaque geste avec son heure — et de quoi en supprimer un qui n’aurait pas dû être compté.' },
@@ -2727,7 +2929,7 @@ function allerVue(v){
      ouvrir l'Historique sans passer par « Mois » laissait un tiret
      à la place du mois — les flèches étaient là, ce qu'elles déplaçaient
      ne l'était pas. */
-  $('moisNav').hidden = !(v==='mois' || v==='hist' || v==='bdg' || v==='jrn');
+  $('moisNav').hidden = !(v==='mois' || v==='bdg' || v==='jrn');
   majMoisNav();
   if (PAGES[v]){
     $('pageT').textContent = PAGES[v].t;
@@ -2746,7 +2948,7 @@ function renderResume(){
       ? 'Ce mois-ci : <b>CPH '+fmtFixed(sm.cph,2)+'</b> · <b>PPH '+fmtFixed(sm.pph,2)+'</b> · <b>'+sm.sales+'/'+DB.settings.salesPerMonth+'</b> ventes, sur '+sm.jours+' jour'+(sm.jours>1?'s':'')+'.'
       : 'Ce mois-ci : aucune journée enregistrée pour l’instant.';
   } else {
-    var sa=salesOf(D), w=workedMs(D);
+    var sa=salesOf(D), w=msComptes(D);
     $('vueResume').innerHTML = (w/HOUR>0.05)
       ? 'Aujourd’hui : <b>'+D.closures.length+'</b> clôtures · <b>'+D.proposals.length+'</b> propositions · <b>'+sa+'</b> vente'+(sa>1?'s':'')+' en '+fmtDurShort(w)+'.'
       : 'Aujourd’hui : journée pas encore démarrée.';
@@ -2853,10 +3055,11 @@ function renderMois(){
   });
 
   renderMchart(mk, s);
-  /* (Un garde-fou rejouait ici l'onglet Historique quand il était ouvert.
-     Retiré le 2026-08-22 : les flèches ‹ › passent désormais par
-     decalerMois(), qui redessine la page courante elle-même — et la
-     variable activeTab qu'il lisait n'existe plus.) */
+  /* Le détail journée par journée, fusionné ici le 2026-08-23. Il se
+     redessine avec le reste du mois : les flèches ‹ › passent par
+     decalerMois(), qui rappelle renderMois(), donc le tableau suit le mois
+     affiché sans qu'on ait à le rafraîchir à part. */
+  $('moisDetail').innerHTML = blocJournees();
 }
 
 /* ---- le graphique du mois : UNE barre par jour, les clôtures ----
@@ -2920,8 +3123,8 @@ function renderMchart(mk, s){
   var ajd=dayKey(Date.now());
   for (var j2=1;j2<=dans;j2++){
     var k=cleJour(an,mo,j2), d=DB.days[k];
-    var cl=d?d.closures.length:0, hh=d?workedMs(d)/HOUR:0;
-    var sa=d?salesOf(d):0, pr=d?d.proposals.length-sa:0;
+    var cl=d?d.closures.length:0, hh=d?msComptes(d)/HOUR:0;
+    var sa=d?salesOf(d):0, pr=d?d.proposals.length-propsSignees(d):0;
     var cph=hh>0.05?cl/hh:0, tenu=(hh>0.05 && cph>=DB.settings.perHour-0.001);
     var travaille=(cl>0 || (d&&d.proposals.length>0) || hh>0.05);
     var col=document.createElement('div');
@@ -2946,7 +3149,7 @@ function renderMchart(mk, s){
       '<div class="mlb"><span class="mnum'+jalon+'">'+j2+'</span></div>';
     col.title = d
       ? shortDate(k)+' — '+cl+' clôture'+(cl>1?'s':'')+' · CPH '+fmtFixed(cph,2)+' · '+
-        d.proposals.length+' proposition'+(d.proposals.length>1?'s':'')+' · '+sa+' vente'+(sa>1?'s':'')+' · '+fmtDurShort(workedMs(d))
+        d.proposals.length+' proposition'+(d.proposals.length>1?'s':'')+' · '+sa+' vente'+(sa>1?'s':'')+' · '+fmtDurShort(msComptes(d))
       : shortDate(k)+' — rien d’enregistré';
     box.appendChild(col);
   }
@@ -2973,13 +3176,13 @@ function renderMday(mk, s){
       '<span class="mdx">clique ailleurs pour revenir au mois</span>';
     return;
   }
-  var hh=workedMs(d)/HOUR, sa=salesOf(d), pr=d.proposals.length-sa;
+  var hh=msComptes(d)/HOUR, sa=salesOf(d), pr=d.proposals.length-propsSignees(d);
   var cph=hh>0.05?d.closures.length/hh:0, pph=hh>0.05?d.proposals.length/hh:0;
   z.innerHTML='<b>'+longDate(mjourSel)+'</b>'+
     '<span class="mdv"><span class="sw" style="background:var(--blue)"></span>'+d.closures.length+' clôture'+(d.closures.length>1?'s':'')+' · CPH '+fmtFixed(cph,2)+'</span>'+
     '<span class="mdv"><span class="sw" style="background:var(--green)"></span>'+pr+' proposition'+(pr>1?'s':'')+' · PPH '+fmtFixed(pph,2)+'</span>'+
     '<span class="mdv"><span class="sw" style="background:var(--amber)"></span>'+sa+' vente'+(sa>1?'s':'')+' signée'+(sa>1?'s':'')+'</span>'+
-    '<span class="mdx">'+fmtDurShort(workedMs(d))+' travaillées</span>';
+    '<span class="mdx">'+fmtDurShort(msComptes(d))+(d.ecourtee?' (journée écourtée)':'')+'</span>';
 }
 function cleJour(an,mo,j){ return an+'-'+String(mo+1).padStart(2,'0')+'-'+String(j).padStart(2,'0'); }
 
@@ -2993,8 +3196,7 @@ function renderPage(){
   $('bdgCount').textContent = badgesDuJour(D, today).length+'/'+BADGES_JOUR.length;
   if (!PAGES[vueActive]) return;
   var body=$('tabBody');
-  if (vueActive==='hist') body.innerHTML=viewHistory();
-  else if (vueActive==='bdg') body.innerHTML=viewBadges();
+  if (vueActive==='bdg') body.innerHTML=viewBadges();
   else if (vueActive==='rec') body.innerHTML=viewRecords();
   else if (vueActive==='jrn'){ body.innerHTML=viewJournal(); bindJournal(); }
   else if (vueActive==='exp'){ body.innerHTML=viewExport(); bindExport(); }
@@ -3033,7 +3235,7 @@ function jourCourt(key){
   var p=key.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]);
   return d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'.';
 }
-function viewHistory(){
+function blocJournees(){
   var mk = (typeof moisAffiche !== 'undefined' && moisAffiche) ? moisAffiche : moisKey(Date.now());
   var s  = statsMois(mk);
   var keys = s.cles.slice();          // statsMois range déjà dans l'ordre du calendrier
@@ -3041,39 +3243,33 @@ function viewHistory(){
   var okDays = keys.filter(function(k){ return goalReached(DB.days[k]); }).length;
   var cibleV = DB.settings.salesPerMonth;
 
-  /* ---- LA BANNIÈRE : les quatre chiffres du mois, écrits en grand ----
-     C'est elle qui répond à « où j'en suis » sans lire une seule ligne du
-     tableau. Les ventes sont en tête parce que c'est le chiffre que
-     Clément cherchait et ne trouvait plus. */
-  var bar = '<div class="hbar">'+
-    '<div class="hbar-b"><span class="hl">Ventes du mois</span>'+
-      '<span class="hv" style="color:var(--amber)">'+s.sales+' <small>/ '+cibleV+'</small></span></div>'+
-    '<div class="hbar-sep"></div>'+
-    '<div class="hbar-b"><span class="hl">Clôtures</span><span class="hv" style="color:var(--blue)">'+s.closures+'</span></div>'+
-    '<div class="hbar-b"><span class="hl">Propositions</span><span class="hv" style="color:var(--green-dark)">'+s.proposals+'</span></div>'+
-    '<div class="hbar-b"><span class="hl">Journées à l’objectif</span><span class="hv">'+okDays+' <small>/ '+keys.length+'</small></span></div>'+
-    '<div class="hbar-sep"></div>'+
-    '<div class="hbar-b hbar-fill"><span class="hl">'+esc(moisLong(mk))+'</span>'+
-      '<span class="hbar-note">CPH '+fmtFixed(s.cph,2)+' · PPH '+fmtFixed(s.pph,2)+' · VPH '+fmtFixed(s.vph,3)+
-      ' sur '+fmtDurShort(s.ms)+' pointées'+
-      (mk===moisKey(Date.now()) ? ' · série en cours : <b>'+currentStreak()+'</b>' : '')+'</span></div>'+
-  '</div>';
+  /* ⚠ LA BANNIÈRE A ÉTÉ SUPPRIMÉE ICI — 2026-08-23, à la fusion des deux vues.
+     Elle écrivait en grand les ventes, les clôtures, les propositions, le
+     CPH, le PPH, le VPH et le temps du mois. Comparés un à un à ce que la
+     vue Mois affiche au-dessus : TOUS y étaient déjà, aux mêmes valeurs.
+     Deux chiffres seulement lui étaient propres — « journées à l'objectif »
+     et « série en cours ». Ils n'ont pas été perdus : ils sont passés dans
+     l'en-tête du ruban ci-dessous, c'est-à-dire juste à côté de ce qu'ils
+     décrivent. Ne pas recréer de bannière : ce bloc vit désormais SOUS le
+     mois, pas à la place. */
 
   /* ---- LE RUBAN : une pastille par journée, dans le sens du mois ----
      Elle porte le QUANTIÈME : sans lui, on voyait une suite de couleurs
      sans savoir de quels jours elle parlait. */
   var ruban = keys.map(function(k){
-    var d=DB.days[k], h=workedMs(d)/HOUR, ok=goalReached(d);
+    var d=DB.days[k], h=msComptes(d)/HOUR, ok=goalReached(d);
     var cph=h>0.05?d.closures.length/h:0;
     return '<i class="'+(ok?'ok':'no')+(k===today?' auj':'')+'" title="'+
       esc(longDate(k))+(k===today?' (aujourd’hui)':'')+'\n'+
       d.closures.length+' clôture'+(d.closures.length>1?'s':'')+' · CPH '+fmtFixed(cph,2)+
-      ' · '+fmtDurShort(workedMs(d))+'\n'+(ok?'objectif tenu':'sous l’objectif')+
+      ' · '+fmtDurShort(msComptes(d))+'\n'+(ok?'objectif tenu':'sous l’objectif')+
       '">'+(+k.slice(8,10))+'</i>';
   }).join('');
-  var top = bar + '<div class="reg"><div class="reg-head">'+
+  var top = '<div class="reg"><div class="reg-head">'+
       '<span class="reg-t">Régularité</span>'+
-      '<span class="reg-s">une pastille par journée · <b>verte</b> = objectif de clôtures tenu</span>'+
+      '<span class="reg-s"><b>'+okDays+' / '+keys.length+'</b> journée'+(keys.length>1?'s':'')+' à l’objectif'+
+        (mk===moisKey(Date.now()) ? ' · série en cours : <b>'+currentStreak()+'</b>' : '')+
+        ' · une pastille par journée, <b>verte</b> = objectif de clôtures tenu</span>'+
     '</div><div class="ruban">'+ruban+'</div></div>';
 
   /* ---- LE TABLEAU ----
@@ -3086,14 +3282,14 @@ function viewHistory(){
      c'est la BANNIÈRE de tête, qui les écrit en grand. Elle reste.
      Ne pas remettre cette colonne. ---- */
   var corps = keys.map(function(k){
-    var d=DB.days[k], h=workedMs(d)/HOUR, sa=salesOf(d);
+    var d=DB.days[k], h=msComptes(d)/HOUR, sa=salesOf(d);
     var cph=h>0.05?d.closures.length/h:0, pph=h>0.05?d.proposals.length/h:0;
     var ok=goalReached(d);
     return '<tr'+(k===today?' class="est-auj"':'')+'>'+
       '<td><b>'+jourCourt(k)+' '+shortDate(k)+'</b>'+(k===today?' <span class="tag tag--today">aujourd’hui</span>':'')+'</td>'+
       '<td class="ta-r num"><b>'+d.closures.length+'</b></td>'+
       '<td class="ta-r num" style="color:'+(ok?'var(--green-dark)':'var(--amber)')+'">'+fmtFixed(cph,2)+'</td>'+
-      '<td class="ta-r num" style="color:var(--txt-3)">'+fmtDurShort(workedMs(d))+'</td>'+
+      '<td class="ta-r num" style="color:var(--txt-3)" title="'+(d.ecourtee?'journée écourtée : temps réel':'7 h au minimum, comme toute journée terminée')+'">'+fmtDurShort(msComptes(d))+(d.ecourtee?'*':'')+'</td>'+
       '<td class="ta-r num">'+d.proposals.length+'</td>'+
       '<td class="ta-r num" style="color:var(--txt-3)">'+fmtFixed(pph,2)+'</td>'+
       '<td class="ta-r num">'+(sa||'—')+'</td>'+
@@ -3188,15 +3384,15 @@ function viewBadges(){
 function viewRecords(){
   var keys=sortedKeys();
   var bestDay={v:0,k:null}, bestRate={v:0,k:null}, bestHour={v:0,k:null}, bestProp={v:0,k:null}, bestSale={v:0,k:null};
-  var totProps=0, totVentes=0, joursTrav=0;
+  var totProps=0, totVentes=0, totSignees=0, joursTrav=0;
   for (var i=0;i<keys.length;i++){
-    var k=keys[i], d=DB.days[k], h=workedMs(d)/HOUR, sa=salesOf(d);
+    var k=keys[i], d=DB.days[k], h=msComptes(d)/HOUR, sa=salesOf(d);
     if (d.closures.length>bestDay.v) bestDay={v:d.closures.length,k:k};
     if (h>=1 && d.closures.length/h>bestRate.v) bestRate={v:d.closures.length/h,k:k};
     var bh=bestHourOf(d); if (bh>bestHour.v) bestHour={v:bh,k:k};
     if (d.proposals.length>bestProp.v) bestProp={v:d.proposals.length,k:k};
     if (sa>bestSale.v) bestSale={v:sa,k:k};
-    totProps+=d.proposals.length; totVentes+=sa;
+    totProps+=d.proposals.length; totVentes+=sa; totSignees+=propsSignees(d);
     if (d.closures.length>0 || workedMs(d)>60000) joursTrav++;
   }
   var bestStreak=0, run=0;
@@ -3239,8 +3435,8 @@ function viewRecords(){
       '<div class="bsec-head"><span class="bsec-t">∑ Depuis le premier jour</span></div>'+
       '<div class="rec-grid">'+
         card('Clôtures cumulées', totalClosures(), joursTrav+' journée'+(joursTrav>1?'s':'')+' travaillée'+(joursTrav>1?'s':''), false)+
-        card('Propositions cumulées', totProps, totVentes?('dont '+totVentes+' signée'+(totVentes>1?'s':'')):'aucune vente pour l’instant', false)+
-        card('Ventes cumulées', totVentes, totProps?('conversion '+Math.round(totVentes/totProps*100)+' %'):'—', false)+
+        card('Propositions cumulées', totProps, totSignees?('dont '+totSignees+' signée'+(totSignees>1?'s':'')):'aucune vente pour l’instant', false)+
+        card('Ventes cumulées', totVentes, totProps?('conversion '+Math.round(totSignees/totProps*100)+' %'):'—', false)+
       '</div></div>';
 }
 /* ============================================================
@@ -3297,12 +3493,12 @@ function viewJournal(){
     '<span class="jinfo"><b>'+day.closures.length+'</b> clôture'+(day.closures.length>1?'s':'')+
       ' · <b>'+pr+'</b> proposition'+(pr>1?'s':'')+
       ' · <b>'+sa+'</b> vente'+(sa>1?'s':'')+
-      ' · '+fmtDurShort(workedMs(day))+' travaillées</span>'+
+      ' · '+fmtDurShort(msComptes(day))+' travaillées</span>'+
   '</div>';
 
   var ev=[];
   for (var i=0;i<day.closures.length;i++) ev.push({t:day.closures[i],k:'c',i:i});
-  for (var j=0;j<day.proposals.length;j++) ev.push({t:day.proposals[j].t,k:day.proposals[j].sold?'v':'p',i:j});
+  for (var j=0;j<day.proposals.length;j++) ev.push({t:day.proposals[j].t,k:day.proposals[j].ventes>0?'v':'p',i:j,nb:day.proposals[j].ventes});
   for (var s=0;s<day.sessions.length;s++){ ev.push({t:day.sessions[s].s,k:'s',txt:'Début de session'}); if (day.sessions[s].e) ev.push({t:day.sessions[s].e,k:'s',txt:'Pause'}); }
   if (day.ended) ev.push({t:day.ended,k:'s',txt:'Fin de journée'});
   ev.sort(function(a,b){ return b.t-a.t; });
@@ -3313,12 +3509,18 @@ function viewJournal(){
     var m=META[e.k], actions;
     if (e.k==='s') actions='<span style="width:24px"></span>';
     else if (e.k==='v') actions='<span class="jacts">'+
-        '<button class="jdel jdel--dev" data-act="devendre" data-i="'+e.i+'" title="Retirer la vente et garder la proposition">↓</button>'+
+        '<button class="jdel jdel--dev" data-act="devendre" data-i="'+e.i+'" title="'+
+          (e.nb>1 ? 'Retirer UN forfait — il en resterait '+(e.nb-1) : 'Retirer la vente et garder la proposition')+'">↓</button>'+
         '<button class="jdel" data-act="p" data-i="'+e.i+'" title="Supprimer l’événement entier — la vente ET la proposition qu’elle porte">✕</button>'+
       '</span>';
     else actions='<button class="jdel" data-act="'+e.k+'" data-i="'+e.i+'" title="Supprimer cette '+(e.k==='c'?'clôture':'proposition')+'">✕</button>';
     return '<div class="jrow"><span class="jt">'+hhmm(e.t)+'</span><span class="ji '+m.cls+'">'+m.ico+'</span>'+
-      '<span class="jx">'+(e.k==='s'?'<span style="color:var(--txt-3)">'+e.txt+'</span>':m.lbl)+'</span>'+
+      '<span class="jx">'+(e.k==='s'
+        ? '<span style="color:var(--txt-3)">'+e.txt+'</span>'
+        /* Un même abonné peut avoir pris plusieurs forfaits : sans ce
+           nombre, le Journal montrerait une ligne unique là où trois
+           ventes ont été comptées, et le total paraîtrait faux. */
+        : m.lbl + (e.k==='v' && e.nb>1 ? ' <b style="color:var(--amber)">×'+e.nb+' forfaits</b>' : ''))+'</span>'+
       actions+
     '</div>';
   }).join('')+'</div>';
@@ -3344,10 +3546,10 @@ function teamsSummary(){
   var name=DB.settings.name?(' — '+DB.settings.name):'';
   var lines=[];
   lines.push('📊 Journée du '+shortDate(today)+name+' · ComProxi');
-  lines.push('⏱️ '+fmtDurShort(workedMs(D))+' travaillées');
+  lines.push('⏱️ '+fmtDurShort(msComptes(D))+' travaillées');
   lines.push('✅ Clôtures : '+cl+' / '+fmt(goal,1)+'  (CPH '+fmtFixed(r,2)+' '+(r>=DB.settings.perHour?'✔️':'⚠️')+')');
   lines.push('📱 Propositions : '+pr+' / '+pmin+'  (PPH '+fmtFixed(pph,2)+' '+(pph>=DB.settings.propPerHour?'✔️':'⚠️')+')');
-  lines.push('💰 Ventes : '+sa+(pr?'  (conversion '+Math.round(sa/pr*100)+'%)':''));
+  lines.push('💰 Ventes : '+sa+(pr?'  (conversion '+Math.round(propsSignees(D)/pr*100)+'%)':''));
   if (sm.actif) lines.push('📅 Le mois : CPH '+fmtFixed(sm.cph,2)+' · PPH '+fmtFixed(sm.pph,2)+' · VPH '+fmtFixed(sm.vph,3)+'  ('+sm.sales+'/'+DB.settings.salesPerMonth+' ventes)');
   var bh=bestHourOf(D); if (bh) lines.push('🔥 Meilleure heure : '+bh+' clôtures');
   /* La ligne « Niveau … XP » vivait ici. Retirée le 2026-08-22 avec les
@@ -3366,9 +3568,9 @@ function weekTable(){
   if (!keys.length) return 'Aucune journée à partager pour le moment.';
   var out=['Date | Clôtures | CPH | Travaillé | Prop. | PPH | Ventes | Objectif','---|---|---|---|---|---|---|---'];
   for (var i=0;i<keys.length;i++){
-    var d=DB.days[keys[i]], h=workedMs(d)/HOUR;
+    var d=DB.days[keys[i]], h=msComptes(d)/HOUR;
     out.push([ shortDate(keys[i]), d.closures.length,
-               h>0.05?fmtFixed(d.closures.length/h,2):'—', fmtDurShort(workedMs(d)),
+               h>0.05?fmtFixed(d.closures.length/h,2):'—', fmtDurShort(msComptes(d)),
                d.proposals.length, h>0.05?fmtFixed(d.proposals.length/h,2):'—',
                salesOf(d), goalReached(d)?'atteint':'sous objectif' ].join(' | '));
   }
@@ -3420,13 +3622,13 @@ function bindExport(){
     var rows=['Date;Mois;Clotures;CPH;Temps travaille (h);Propositions;PPH;Ventes;Cumul ventes du mois;VPH;Conversion (%);Objectif atteint'];
     var cum=0, moisCourant=null;
     for (var i=0;i<keys.length;i++){
-      var d=DB.days[keys[i]], h=workedMs(d)/HOUR, sa=salesOf(d), mkc=moisDeCle(keys[i]);
+      var d=DB.days[keys[i]], h=msComptes(d)/HOUR, sa=salesOf(d), mkc=moisDeCle(keys[i]);
       if (mkc!==moisCourant){ moisCourant=mkc; cum=0; }
       cum+=sa;
       rows.push([ keys[i], mkc, d.closures.length, tx(d.closures.length,h),
                   h.toFixed(2).replace('.',','), d.proposals.length, tx(d.proposals.length,h),
                   sa, cum, tx(sa,h),
-                  d.proposals.length?Math.round(sa/d.proposals.length*100):0,
+                  d.proposals.length?Math.round(propsSignees(d)/d.proposals.length*100):0,
                   goalReached(d)?'oui':'non' ].join(';'));
     }
     download('historique-comproxi-'+today+'.csv', '﻿'+rows.join('\n'), 'text/csv');
@@ -3520,7 +3722,10 @@ if (window.comproxi){
        contentait de refuser. Sans conséquence tant que la fenêtre était
        toujours ouverte ; depuis le démarrage automatique en mode discret,
        ce refus rendait le tray inerte sans que rien ne l'explique. */
-    if (document.querySelector('#ovlWelcome.open, #ovlGap.open')){
+    /* ⚠ #ovlFin fait partie de la liste depuis le 2026-08-23 : elle décide
+       si la journée compte 7 h ou son temps réel. Compter pendant qu'elle
+       est ouverte fausserait le calcul sans que personne ne le voie. */
+    if (document.querySelector('#ovlWelcome.open, #ovlGap.open, #ovlFin.open')){
       if (window.comproxi.montrerFenetre) window.comproxi.montrerFenetre();
       return;
     }
@@ -3528,6 +3733,7 @@ if (window.comproxi){
     if (quoi === 'closure') addClosure();
     else if (quoi === 'prop') addProposal(false);
     else if (quoi === 'sale') addProposal(true);
+    else if (quoi === 'forfait') ajouterForfait();
     else if (quoi === 'toggle') toggleDay();
     else if (quoi === 'end') endDay();
     /* Annuler depuis le panneau passe par la MÊME fonction que les boutons
@@ -3541,16 +3747,21 @@ if (window.comproxi){
 /* ============================================================ ÉVÉNEMENTS ============================================================ */
 $('btnToggleDay').addEventListener('click', toggleDay);
 $('btnEndDay').addEventListener('click', endDay);
+$('btnFinPlein').addEventListener('click', function(){ closeModal('ovlFin'); cloreJournee(false); });
+$('btnFinReel').addEventListener('click',  function(){ closeModal('ovlFin'); cloreJournee(true); });
 $('btnReopenNo').addEventListener('click', function(){ closeModal('ovlReopen'); actionEnAttente=null; });
 $('btnReopenYes').addEventListener('click', function(){
   closeModal('ovlReopen');
   var quoi=actionEnAttente; actionEnAttente=null;
   D.ended=null; startDay();
-  if (quoi==='closure') addClosure(); else if (quoi) addProposal(quoi==='sale');
+  if (quoi==='closure') addClosure();
+  else if (quoi==='forfait') ajouterForfait();
+  else if (quoi) addProposal(quoi==='sale');
 });
 $('btnClosure').addEventListener('click', addClosure);
 $('btnProp').addEventListener('click', function(){ addProposal(false); });
 $('btnSale').addEventListener('click', function(){ addProposal(true); });
+$('btnForfait').addEventListener('click', ajouterForfait);
 $('btnUndoClo').addEventListener('click',  function(){ undoCategorie('closure'); });
 $('btnUndoProp').addEventListener('click', function(){ undoCategorie('prop'); });
 $('btnUndoSale').addEventListener('click', function(){ undoCategorie('sale'); });
@@ -3695,6 +3906,7 @@ document.addEventListener('keydown', function(e){
   if (k==='c'){ e.preventDefault(); addClosure(); }
   else if (k==='p'){ e.preventDefault(); addProposal(false); }
   else if (k==='v'){ e.preventDefault(); addProposal(true); }
+  else if (k==='f'){ e.preventDefault(); ajouterForfait(); }
   else if (k==='a'){ e.preventDefault(); undoLast(); }
   else if (k===' '){ e.preventDefault(); toggleDay(); }
 });
@@ -3719,7 +3931,7 @@ D = DB.days[today];
   $('gapTxt').innerHTML='L’application a été fermée pendant <b>'+fmtDurShort(gap)+'</b> alors que le compteur tournait. Ce temps doit-il compter comme du temps travaillé ?';
   openModalVisible('ovlGap');
   $('btnGapKeep').onclick=function(){ closeModal('ovlGap'); D.sessions.push({s:gapEnd,e:null}); D.lastSeen=Date.now(); save(); renderAll(); toast('green','▶','Temps conservé','Le compteur continue. Bon retour.'); };
-  $('btnGapDrop').onclick=function(){ closeModal('ovlGap'); D.lastSeen=Date.now(); save(); renderAll(); toast('amber','⏸','Temps retiré','Le compteur est en pause. Clique sur Démarrer quand tu reprends.'); };
+  $('btnGapDrop').onclick=function(){ closeModal('ovlGap'); D.lastSeen=Date.now(); save(); renderAll(); toast('amber','⏸','Temps retiré','Le compteur est en pause. Clique sur Reprendre quand tu t’y remets.'); };
 })();
 
 renderAll();

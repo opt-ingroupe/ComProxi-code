@@ -29,7 +29,8 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
   (à côté de l'horloge), et le compteur continue de tourner.
 
 • Sur son icône (le petit logo bleu à barres), trois gestes :
-      CLIC          → un petit panneau s'ouvre, en trois colonnes :
+      CLIC          → ouvre le panneau ; un second clic le referme.
+                      Il tient en trois colonnes :
                       clôtures, propositions, ventes. Chacune porte
                       son compte du jour, son taux (CPH, PPH, VPH),
                       son bouton +1 et son propre « annuler ». Tu
@@ -57,13 +58,23 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
 • Pour compter, sans lâcher tes dossiers des yeux :
       C = une clôture
       P = une proposition mobile
-      V = une vente signée (compte aussi comme 1 proposition)
+      V = une vente signée (compte 1 proposition et 1 vente)
+      F = un forfait de PLUS au même abonné — sans compter
+          une proposition de plus. C'est le cas de l'abonné
+          qui repart avec deux ou trois forfaits : ça reste
+          UNE proposition, comme dans le logiciel officiel.
+          Le bouton n'apparaît qu'après une vente.
       A = annuler la dernière action, quelle qu'elle soit
       Espace = démarrer / mettre en pause
 
 • Chaque catégorie a AUSSI son propre « ↩ annuler », sous son
   bouton : il ne retire que de cette catégorie-là. Annuler une
   proposition ne touche jamais une vente.
+
+• LE TAUX DE CONVERSION COMPTE DES ABONNÉS, PAS DES FORFAITS :
+  un abonné qui prend trois forfaits, c'est UNE proposition
+  réussie sur une, donc 100 % — et trois ventes au compteur
+  du mois. Un taux ne dépasse jamais 100 %.
 • L'anneau central montre ton AVANCE ou ton RETARD en direct
   sur ton CPH attendu (3,5 clôtures par heure).
 
@@ -102,6 +113,16 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
   moins de 7 h, l'application en compte quand même 7. Si tu
   dépasses, c'est ton temps réel qui compte, et ton objectif
   du jour monte avec lui.
+  Tu n'as donc pas à te soucier de tes pauses : elles ne sont
+  jamais comptées, et démarrer le pointage avec dix minutes
+  de retard ne change rien à ta journée.
+
+• LA VRAIE DEMI-JOURNÉE, ELLE, SE DÉCLARE : quand tu cliques
+  « ■ Terminer » avec moins de 7 h au compteur, l'application
+  demande si c'était une journée normale ou une journée
+  écourtée. « Écourtée » compte ton temps réel et abaisse
+  l'objectif du jour d'autant — c'est ce qu'il faut choisir
+  pour un après-midi de congé, pas pour un oubli de pointage.
 
 • Chaque réglage affiche en dessous ce que ça donne PAR JOUR,
   pour que tu vérifies d'un coup d'œil que tu as tapé le

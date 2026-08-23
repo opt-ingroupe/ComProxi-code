@@ -147,6 +147,7 @@ if (!gotLock) {
   let panneauH = 202;
   let montreA = 0;            // instant du dernier affichage, pour filtrer le blur
   let panneauOuvert = false;  // état voulu — la fenêtre, elle, reste toujours affichée
+  let fermeA = 0;             // quand le panneau s'est refermé tout seul (voir tray.on('click'))
 
 
   function creerPanneau() {
@@ -229,6 +230,7 @@ if (!gotLock) {
     placerPanneau();
     if (chiffres) panneau.webContents.send('panneau:chiffres', chiffres);
     montreA = Date.now();
+    fermeA = 0;               // rouvert : la garde du clic n'a plus lieu d'être
     panneauOuvert = true;
     panneau.setIgnoreMouseEvents(false);
     panneau.setOpacity(1);
@@ -240,6 +242,7 @@ if (!gotLock) {
   // On ne masque PAS : c'est ce qui provoquait le clignotement.
   function cacherPanneau() {
     if (!panneau || panneau.isDestroyed()) return;
+    fermeA = Date.now();      // lu par le clic sur l'icône, qui arrive juste après
     panneauOuvert = false;
     panneau.setOpacity(0);
     panneau.setIgnoreMouseEvents(true);
@@ -343,8 +346,18 @@ if (!gotLock) {
         // On se fie à panneauOuvert, pas à isVisible() : la fenêtre est
         // désormais TOUJOURS visible au sens de Windows, même invisible
         // à l'œil (voir la correction du clignotement).
-        if (panneauOuvert) cacherPanneau();
-        else montrerPanneau();
+        if (panneauOuvert) { cacherPanneau(); return; }
+        /* ⚠ LA COURSE, trouvée le 2026-08-23 — sans cette garde, le test
+           ci-dessus NE PEUT PAS fonctionner, quoi qu'on écrive.
+           Cliquer sur l'icône fait perdre le focus au panneau : son 'blur'
+           le referme AUSSITÔT, donc AVANT que ce clic-ci ne s'exécute — il
+           est retardé de 300 ms pour laisser venir un éventuel double-clic.
+           À cet instant panneauOuvert vaut déjà faux, et on le ROUVRAIT :
+           d'où « un second clic le réouvre au lieu de le fermer ».
+           On ignore donc un clic qui suit de trop près une fermeture
+           automatique : c'est le même geste, pas un nouveau. */
+        if (Date.now() - fermeA < 500) return;
+        montrerPanneau();
       }, 300);
     });
 
