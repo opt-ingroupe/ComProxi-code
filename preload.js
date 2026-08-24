@@ -57,6 +57,22 @@ contextBridge.exposeInMainWorld('comproxi', {
 
   publierChiffres: function (c) {
     ipcRenderer.send('comproxi:chiffres', c);
+  },
+
+  // ⚠ LA MISE À JOUR — le premier canal de ce pont qui touche au RÉSEAU,
+  // ouvert le 2026-08-24 sur décision explicite de Clément.
+  // Trois fonctions nommées, et pas une de plus : demander s'il existe
+  // une version plus récente, la télécharger, l'installer. Chacune est
+  // déclenchée par un CLIC — rien ne part tout seul, jamais.
+  // Ce n'est toujours PAS un accès réseau générique : la page ne peut
+  // pas choisir une adresse, ni envoyer quoi que ce soit. L'interdit du
+  // registre des verrous tient — on n'ouvre pas d'accès générique au
+  // système ni au réseau « puisque le canal existe déjà ».
+  maj: {
+    verifier:    function () { return ipcRenderer.invoke('comproxi:maj-verifier'); },
+    telecharger: function () { return ipcRenderer.invoke('comproxi:maj-telecharger'); },
+    installer:   function () { return ipcRenderer.invoke('comproxi:maj-installer'); },
+    surProgres:  function (fn) { ipcRenderer.on('comproxi:maj-progres', function (_e, p) { fn(p); }); }
   }
 
 });

@@ -285,6 +285,85 @@ if (!gotLock) {
       return { ok: false, erreur: String(e && e.message || e) };
     }
   });
+  // ==========================================================
+  // LA MISE À JOUR — et elle ne part JAMAIS toute seule.
+  //
+  // ⚠ CECI EST LE PREMIER APPEL RÉSEAU DE COMPROXI, posé le 2026-08-24
+  // sur décision explicite de Clément. Jusqu'ici l'application ne parlait
+  // à personne : zéro fetch, zéro requête, mesuré. Ce n'est plus vrai,
+  // et il faut pouvoir le dire honnêtement si l'informatique le demande.
+  //
+  // CE QUI ENCADRE CET APPEL, et qui ne doit pas être « simplifié » :
+  //   1. AUCUNE vérification automatique. Pas au démarrage, pas sur
+  //      minuteur. L'appel n'a lieu que si l'utilisateur clique dans les
+  //      Réglages. C'est ce qui permet d'écrire « elle ne se connecte que
+  //      si vous le demandez » — une phrase qui doit rester vraie.
+  //   2. autoDownload = false : savoir qu'une version existe ne la
+  //      télécharge pas. Le téléchargement est un second clic.
+  //   3. AUCUNE donnée ne sort. On demande « quelle est la dernière
+  //      version ? », rien d'autre. Le verrou du projet — les chiffres
+  //      ne quittent pas la machine — reste entier.
+  //
+  // ⚠ En développement (npm start), electron-updater n'a pas de quoi
+  // travailler et lèverait une erreur. On répond alors sans appeler.
+  let updater = null;
+  function chargerUpdater() {
+    if (updater) return updater;
+    const { autoUpdater } = require('electron-updater');
+    autoUpdater.autoDownload = false;            // savoir n'est pas installer
+    autoUpdater.autoInstallOnAppQuit = false;    // rien ne s'installe dans le dos
+    autoUpdater.on('download-progress', (p) => {
+      if (win && !win.isDestroyed()) win.webContents.send('comproxi:maj-progres', Math.round(p.percent));
+    });
+    updater = autoUpdater;
+    return updater;
+  }
+
+  ipcMain.handle('comproxi:maj-verifier', async () => {
+    if (!app.isPackaged) {
+      return { ok: false, raison: 'dev', message: "La vérification ne fonctionne que dans l'application installée." };
+    }
+    try {
+      const r = await chargerUpdater().checkForUpdates();
+      const dispo = r && r.updateInfo && r.updateInfo.version;
+      if (!dispo) return { ok: true, aJour: true, version: app.getVersion() };
+      // On compare franchement plutôt que de croire l'outil sur parole :
+      // une release rejouée peut annoncer la version déjà installée.
+      const aJour = dispo === app.getVersion();
+      return { ok: true, aJour: aJour, version: app.getVersion(), disponible: dispo };
+    } catch (e) {
+      // ⚠ On CLASSE l'échec au lieu de tout appeler « réseau ».
+      // Mesuré le 2026-08-24 : quand la release existe mais ne porte pas
+      // latest.yml, GitHub répond — un 404 en 1,6 s, en-têtes à l'appui.
+      // Dire « le réseau bloque » serait alors FAUX, et enverrait
+      // l'utilisateur se plaindre à son informatique pour rien.
+      const txt = String((e && e.message) || e);
+      const raison = /latest\.yml/i.test(txt) ? 'release' : 'reseau';
+      return { ok: false, raison: raison, message: txt.split('\n')[0] };
+    }
+  });
+
+  ipcMain.handle('comproxi:maj-telecharger', async () => {
+    if (!app.isPackaged) return { ok: false, raison: 'dev' };
+    try {
+      await chargerUpdater().downloadUpdate();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, raison: 'reseau', message: String((e && e.message) || e) };
+    }
+  });
+
+  // Installer QUITTE l'application et relance l'installeur. On force
+  // isQuitting : sans lui, le tray reprendrait la fenêtre au vol et
+  // l'installeur trouverait l'exécutable verrouillé — le piège déjà
+  // payé le 2026-08-21 sur la fabrication.
+  ipcMain.handle('comproxi:maj-installer', () => {
+    if (!app.isPackaged) return { ok: false, raison: 'dev' };
+    isQuitting = true;
+    setImmediate(() => chargerUpdater().quitAndInstall(false, true));
+    return { ok: true };
+  });
+
   ipcMain.on('panneau:ouvrir', () => { cacherPanneau(); showWindow(); });
   ipcMain.on('panneau:fermer', cacherPanneau);
 

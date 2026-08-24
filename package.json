@@ -1,7 +1,7 @@
 {
   "name": "comproxi",
   "productName": "ComProxi",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "ComProxi — compteur de journée pour une assistance de proximité : clôtures, rythme horaire et propositions mobiles.",
   "author": "Clément",
   "license": "UNLICENSED",
@@ -9,7 +9,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win --dir && powershell -NoProfile -ExecutionPolicy Bypass -File ./poser-icone-exe.ps1 -Exe dist/win-unpacked/ComProxi.exe -Ico build/icon.ico && electron-builder --win --prepackaged dist/win-unpacked"
+    "dist": "electron-builder --win --dir && powershell -NoProfile -ExecutionPolicy Bypass -File ./poser-icone-exe.ps1 -Exe dist/win-unpacked/ComProxi.exe -Ico build/icon.ico && node ecrire-app-update.js && electron-builder --win --prepackaged dist/win-unpacked --publish never"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -18,7 +18,9 @@
   "build": {
     "appId": "fr.comproxi.app",
     "productName": "ComProxi",
-    "directories": { "output": "dist" },
+    "directories": {
+      "output": "dist"
+    },
     "files": [
       "main.js",
       "preload.js",
@@ -26,7 +28,8 @@
       "Compteur-Proxi.html",
       "panneau.html",
       "package.json",
-      "build/icon.ico"
+      "build/icon.ico",
+      "node_modules/**/*"
     ],
     "win": {
       "target": "nsis",
@@ -44,6 +47,14 @@
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false
     },
-    "compression": "maximum"
+    "compression": "maximum",
+    "publish": {
+      "provider": "github",
+      "owner": "opt-ingroupe",
+      "repo": "ComProxi-code"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9"
   }
 }

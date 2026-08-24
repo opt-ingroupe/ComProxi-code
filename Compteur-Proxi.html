@@ -1428,7 +1428,7 @@ textarea.prev{
 <!-- ======================= MODALE RÉGLAGES ======================= -->
 <div class="ovl" id="ovlSettings">
   <div class="modal">
-    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.10.0</span></h3>
+    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.11.0</span></h3>
     <p class="msub">Tout est enregistré sur ce poste uniquement. Rien ne part sur Internet.</p>
     <div class="frow"><label>Prénom<small>Apparaît dans le résumé partagé</small></label><input type="text" id="setName" placeholder="Clément"></div>
     <!-- Les objectifs se règlent en TAUX HORAIRES. Chaque ligne montre
@@ -1446,6 +1446,15 @@ textarea.prev{
     <div class="frow hors-appli" id="rowStartup">
       <label>Lancer au démarrage de Windows<small id="startupNote">ComProxi apparaît dans la zone de notification, sans ouvrir sa fenêtre</small></label>
       <input type="checkbox" id="setStartup">
+    </div>
+    <!-- ⚠ LE SEUL ENDROIT DE COMPROXI QUI TOUCHE AU RÉSEAU — 2026-08-24.
+         Rien ne part tout seul : l'application ne se connecte QUE si on
+         clique sur ce bouton. Pas de vérification au démarrage, pas de
+         minuteur. C'est ce qui permet de dire, sans mentir, qu'elle ne
+         sort de la machine que sur demande de l'utilisateur. -->
+    <div class="frow hors-appli" id="rowMaj">
+      <label>Mises à jour<small id="majNote">ComProxi ne se connecte à rien tant que tu ne cliques pas ici</small></label>
+      <button class="btn btn--ghost btn--sm" id="btnMaj">Vérifier</button>
     </div>
     <div class="modal-actions">
       <button class="btn btn--ghost" data-close>Annuler</button>
@@ -3993,9 +4002,83 @@ $('btnSettings').addEventListener('click', function(){
       $('setStartup').disabled = !(r && r.ok);
       if (r && !r.ok) $('startupNote').textContent = 'Windows a refusé la lecture : '+(r.erreur||'raison inconnue');
     });
+    /* La ligne des mises à jour n'apparaît que dans l'application
+       installée : dans un navigateur, le pont n'existe pas. On remet son
+       texte d'origine à chaque ouverture, sinon un message d'échec
+       resterait affiché à la visite suivante. */
+    if (window.comproxi.maj){
+      $('rowMaj').classList.remove('hors-appli');
+      $('btnMaj').disabled = false;
+      $('btnMaj').textContent = 'Vérifier';
+      $('majNote').textContent = 'ComProxi ne se connecte à rien tant que tu ne cliques pas ici';
+    }
   }
   openModal('ovlSettings');
 });
+
+/* ---- Mises à jour : trois états, un clic chacun ----
+   ⚠ Aucun appel n'est fait au chargement ni sur minuteur. Le premier
+   contact avec le réseau de toute l'application se produit ICI, quand
+   l'utilisateur clique — et nulle part ailleurs. Ne pas « rendre ça
+   pratique » en vérifiant au démarrage : c'est la décision du projet. */
+$('btnMaj').addEventListener('click', function(){
+  var b = $('btnMaj'), note = $('majNote');
+  b.disabled = true;
+
+  if (b.dataset.etape === 'installer'){
+    note.textContent = 'ComProxi va se fermer pour installer la mise à jour…';
+    window.comproxi.maj.installer();
+    return;
+  }
+
+  if (b.dataset.etape === 'telecharger'){
+    b.textContent = 'Téléchargement…';
+    note.textContent = 'Téléchargement en cours, ne ferme pas la fenêtre.';
+    window.comproxi.maj.surProgres(function(p){ note.textContent = 'Téléchargement : ' + p + ' %'; });
+    window.comproxi.maj.telecharger().then(function(r){
+      b.disabled = false;
+      if (r && r.ok){
+        b.dataset.etape = 'installer'; b.textContent = 'Installer maintenant';
+        note.textContent = 'Version téléchargée. ComProxi se fermera et se rouvrira tout seul.';
+      } else {
+        b.dataset.etape = ''; b.textContent = 'Réessayer';
+        note.textContent = 'Le téléchargement a échoué. ' + messageReseau(r);
+      }
+    });
+    return;
+  }
+
+  b.textContent = 'Vérification…';
+  note.textContent = 'Demande en cours à GitHub…';
+  window.comproxi.maj.verifier().then(function(r){
+    b.disabled = false;
+    if (!r || !r.ok){
+      b.textContent = 'Réessayer';
+      if (r && r.raison === 'dev')          note.textContent = r.message;
+      /* GitHub a bien répondu, mais la dernière version publiée ne porte
+         pas son fichier de mise à jour. Ce n'est pas le réseau, et le
+         dire éviterait à un collègue d'aller déranger l'informatique. */
+      else if (r && r.raison === 'release') note.textContent = 'GitHub répond, mais la dernière version publiée ne permet pas la mise à jour automatique. Il faut la télécharger à la main, cette fois-ci.';
+      else                                  note.textContent = 'Impossible de joindre GitHub. ' + messageReseau(r);
+      return;
+    }
+    if (r.aJour){
+      b.textContent = 'Vérifier';
+      note.textContent = 'Tu es à jour — version ' + r.version + '.';
+    } else {
+      b.dataset.etape = 'telecharger'; b.textContent = 'Télécharger la ' + r.disponible;
+      note.textContent = 'Version ' + r.disponible + ' disponible (tu as la ' + r.version + ').';
+    }
+  });
+});
+/* Le cas le plus probable sur un poste d'entreprise n'est pas une panne :
+   c'est un réseau qui filtre github.com. On le dit, plutôt que d'afficher
+   un message technique que personne ne peut interpréter. */
+function messageReseau(r){
+  return 'C’est souvent le réseau de l’entreprise qui bloque l’accès à GitHub — '
+       + 'dans ce cas, la mise à jour se fait à la main, comme d’habitude.'
+       + (r && r.message ? ' (' + String(r.message).slice(0, 120) + ')' : '');
+}
 /* Chaque réglage est un TAUX : seul son équivalent par jour permet de
    vérifier qu'on a tapé le bon chiffre. On le recalcule à la frappe. */
 function majIndicesReglages(){

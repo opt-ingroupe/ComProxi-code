@@ -65,6 +65,9 @@ de notification, les raccourcis clavier et la sauvegarde des données.
   savoir ni les congés, ni les rotations, ni un jour non travaillé : elle
   ne suppose donc plus rien, elle constate. Les objectifs se règlent en
   taux horaires — CPH, PPH et **VPH**.
+- **Des mises à jour à la demande** — un bouton dans les Réglages dit s'il
+  existe une version plus récente, la télécharge et l'installe. Rien ne part
+  tout seul : l'application ne se connecte que si vous le lui demandez.
 - **Un graphique heure par heure**, clôtures et propositions superposées.
 - **De quoi tenir dans la durée** — des badges à décrocher chaque jour et
   chaque mois, en trois niveaux de difficulté, des records personnels et une
@@ -79,14 +82,23 @@ de notification, les raccourcis clavier et la sauvegarde des données.
 
 ## Tes données ne sortent jamais de ta machine
 
-**Aucun appel réseau n'existe dans le code.** Pas de compte, pas de serveur,
-pas de base partagée, aucune donnée client enregistrée — uniquement tes
-compteurs, écrits dans ton profil Windows (`%APPDATA%\ComProxi`).
+**Aucune de tes données ne quitte ta machine.** Pas de compte, pas de
+serveur, pas de base partagée, aucune donnée client enregistrée — uniquement
+tes compteurs, écrits dans ton profil Windows (`%APPDATA%\ComProxi`).
+
+*Une seule chose sort, et seulement si tu la demandes :* depuis la 1.11.0, le
+bouton « Vérifier » des Réglages demande à GitHub quelle est la dernière
+version publiée. Il n'envoie **rien** — ni tes chiffres, ni ton nom, ni quoi
+que ce soit d'autre —, et il ne part **jamais tout seul** : ni au démarrage,
+ni sur minuteur. Tant que personne ne clique, l'application ne se connecte à
+rien.
 
 C'est un choix de conception, pas un oubli : l'outil est personnel, et ses
 chiffres n'ont à remonter à personne. C'est aussi ce qui le rend utilisable
 sur un poste d'entreprise verrouillé : aucun droit administrateur pour
-l'installer, et rien à autoriser sur le réseau.
+l'installer. Si ton réseau bloque l'accès à GitHub, seul le bouton de mise à
+jour cessera de répondre — **tout le reste continue de fonctionner
+normalement**, hors ligne.
 
 Pense simplement à exporter une sauvegarde de temps en temps, depuis
 l'onglet « Partage & sauvegarde ».
@@ -103,7 +115,8 @@ suivre est expliquée dans le `LISEZ-MOI.txt`.
 ## Pour les curieux : comment c'est bâti
 
 Une application [Electron](https://www.electronjs.org/) volontairement
-minuscule, sans aucune dépendance à l'exécution :
+minuscule, avec **une seule** dépendance à l'exécution — `electron-updater`,
+posée en 1.11.0 pour le bouton de mise à jour :
 
 | Fichier | Rôle |
 |---|---|
@@ -115,6 +128,7 @@ minuscule, sans aucune dépendance à l'exécution :
 | `build/icon.ico` | l'icône de l'application |
 | `build/installerIcon.ico` | celle de l'installeur, volontairement différente |
 | `poser-icone-exe.ps1` | pose l'icône sur l'exécutable — voir plus bas |
+| `ecrire-app-update.js` | pose le fichier que lit le bouton de mise à jour — voir plus bas |
 
 ```bash
 npm install     # une fois
@@ -125,18 +139,33 @@ npm run dist    # fabriquer dist/ComProxi-Installeur.exe
 La fenêtre tourne en isolation complète : `contextIsolation` activé,
 `nodeIntegration` désactivé. La page et le panneau ne parlent à l'enveloppe
 que par **deux ponts séparés**, qui n'exposent chacun qu'une liste de
-fonctions nommées — aucun accès au système de fichiers, au réseau ni aux
-commandes. La seule chose que le programme touche hors de sa propre fenêtre
-est le réglage « lancer au démarrage de Windows », qui se lit et s'écrit par
-un oui/non.
+fonctions nommées — aucun accès au système de fichiers ni aux commandes.
+Le programme touche exactement **deux** choses hors de sa propre fenêtre :
+le réglage « lancer au démarrage de Windows », qui se lit et s'écrit par un
+oui/non ; et, depuis la 1.11.0, la **vérification des mises à jour**.
 
-**Pourquoi la fabrication se fait en trois temps.** `signAndEditExecutable`
+**Sur les mises à jour, et c'est le seul appel réseau de l'application.**
+ComProxi ne se connecte à rien tant que personne ne clique. Il n'y a aucune
+vérification au démarrage, aucun minuteur, aucun envoi : le bouton
+« Vérifier » des Réglages demande à GitHub quelle est la dernière version,
+et rien d'autre ne sort de la machine. Vos chiffres, eux, ne bougent
+jamais — ils restent sur le poste, comme depuis le premier jour.
+
+**Pourquoi la fabrication se fait en quatre temps.** `signAndEditExecutable`
 est à `false` : ce réglage contourne un plantage de fabrication, mais il
 coupe aussi l'écriture de l'icône dans `ComProxi.exe`, qui gardait donc
 l'icône par défaut d'Electron. `npm run dist` fabrique donc l'application,
 pose l'icône avec `poser-icone-exe.ps1` — qui appelle les API de ressources
-de Windows, sans outil externe ni droit administrateur —, puis emballe
-l'installeur à partir du résultat.
+de Windows, sans outil externe ni droit administrateur —, **pose
+`app-update.yml` avec `ecrire-app-update.js`**, puis emballe l'installeur à
+partir du résultat.
+
+*Ce quatrième temps mérite son explication :* electron-builder dépose
+normalement `app-update.yml` tout seul, mais l'option `--prepackaged` du
+dernier temps veut dire « ce dossier est prêt, n'y touche plus » — il ne
+redescend donc jamais l'écrire. Sans ce fichier, l'installeur se fabrique
+parfaitement et **rien ne signale quoi que ce soit** : c'est seulement au
+clic sur « Vérifier » que l'utilisateur voit un échec.
 
 > **Note** — ce dépôt est une **copie publiée**, recopiée automatiquement
 > depuis un dépôt de travail à chaque nouvelle version. Toute modification
