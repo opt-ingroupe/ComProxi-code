@@ -985,6 +985,25 @@ textarea.prev{
 .frow input[type=checkbox]:checked::after{transform:translateX(20px)}
 .frow.hors-appli{display:none}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+/* Les trois issues de la fin de journée, à parts égales et sur une seule
+   rangée : le bleu au MILIEU, à la demande de Clément. Chacune porte son
+   chiffre, pour qu'un clic machinal se voie avant d'être fait.
+   En fenêtre étroite elles se rangent l'une sous l'autre — l'ordre reste
+   le même, donc le geste appris ne se perd pas. */
+.modal-actions--trois{justify-content:stretch;gap:10px}
+/* ⚠ `white-space:normal` n'est PAS cosmétique : `.btn` impose nowrap, et
+   mesuré, « Compter mes 8h30 pointées » réclamait 154 px pour 143 — le
+   texte était COUPÉ, sans que rien ne le signale. Un bouton dont le
+   libellé disparaît passe tous les contrôles de structure. */
+.modal-actions--trois>*{flex:1 1 0;min-width:0;justify-content:center;text-align:center;
+  padding-top:9px;padding-bottom:9px;line-height:1.28;white-space:normal;font-size:12px}
+.modal-actions--trois .bsub{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:1px}
+.modal-actions--trois b{font-weight:800}
+/* Le sélecteur est le troisième BOUTON, pas un champ posé à côté : il en
+   reprend le gabarit exact pour que la rangée se lise d'un bloc. */
+.btn--select{appearance:none;-webkit-appearance:none;cursor:pointer;font-family:inherit;
+  text-align:center;text-align-last:center}
+@media (max-width:560px){ .modal-actions--trois{flex-direction:column} }
 .danger-zone{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .danger-zone .dz-t{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
 .sc-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -1409,7 +1428,7 @@ textarea.prev{
 <!-- ======================= MODALE RÉGLAGES ======================= -->
 <div class="ovl" id="ovlSettings">
   <div class="modal">
-    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.9.0</span></h3>
+    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.10.0</span></h3>
     <p class="msub">Tout est enregistré sur ce poste uniquement. Rien ne part sur Internet.</p>
     <div class="frow"><label>Prénom<small>Apparaît dans le résumé partagé</small></label><input type="text" id="setName" placeholder="Clément"></div>
     <!-- Les objectifs se règlent en TAUX HORAIRES. Chaque ligne montre
@@ -1418,7 +1437,11 @@ textarea.prev{
     <div class="frow"><label>CPH attendu<small id="hintCph">Clôtures par heure</small></label><input type="number" id="setPerHour" step="0.1" min="0.5" max="20"></div>
     <div class="frow"><label>Heures d’une journée<small id="hintWh">Comptées au minimum, même si tu pointes moins</small></label><input type="number" id="setWorkHours" step="0.25" min="1" max="14"></div>
     <div class="frow"><label>PPH attendu<small id="hintPph">Propositions par heure</small></label><input type="number" id="setPropPerHour" step="0.05" min="0" max="20"></div>
-    <div class="frow"><label>Ventes attendues par mois<small id="hintVph">Le VPH attendu s’en déduit</small></label><input type="number" id="setSalesMonth" step="1" min="0" max="500"></div>
+    <!-- ⚠ C'est le VPH qu'on règle depuis le 2026-08-24, plus les ventes du
+         mois : 0,07/h est la consigne de l'entreprise, et « 10 par mois »
+         n'en est que la traduction pour cinq jours par semaine. L'indice
+         en dessous affiche cette traduction, calculée — jamais saisie. -->
+    <div class="frow"><label>VPH attendu<small id="hintVph">Ventes par heure</small></label><input type="number" id="setVph" step="0.005" min="0" max="5"></div>
     <div class="frow"><label>Ventes idéales par jour<small>Un repère. L’attendu réel est celui du mois.</small></label><input type="number" id="setSalesDay" step="1" min="0" max="50"></div>
     <div class="frow hors-appli" id="rowStartup">
       <label>Lancer au démarrage de Windows<small id="startupNote">ComProxi apparaît dans la zone de notification, sans ouvrir sa fenêtre</small></label>
@@ -1470,16 +1493,20 @@ textarea.prev{
 </div>
 
 <!-- ======================= MODALE FIN DE JOURNÉE =======================
-     Ne s'ouvre QUE si le temps pointé est inférieur à la journée réglée :
-     au-delà, il n'y a rien à demander. C'est la soupape du plancher de
-     7 h — voir msComptes. -->
+     ⚠ Elle s'ouvre À CHAQUE FOIS depuis le 2026-08-24, et non plus
+     seulement sous la journée réglée : au-dessus aussi il y a quelque
+     chose à arbitrer — la pause qu'on a oublié de pointer.
+     Les trois boutons portent CHACUN LEUR CHIFFRE, exprès : c'est ce qui
+     empêche un clic machinal sur le bleu d'effacer une heure et demie de
+     travail réel. Voir msComptes. -->
 <div class="ovl" id="ovlFin">
   <div class="modal">
     <h3>Terminer la journée</h3>
     <p class="msub" id="finTxt">—</p>
-    <div class="modal-actions">
-      <button class="btn btn--ghost" id="btnFinReel">C’était une journée écourtée</button>
-      <button class="btn btn--primary" id="btnFinPlein">Journée normale</button>
+    <div class="modal-actions modal-actions--trois">
+      <button class="btn btn--ghost" id="btnFinReel">Compter mes <b id="finPointe">—</b> pointées</button>
+      <button class="btn btn--primary" id="btnFinPlein">Journée normale<span class="bsub" id="finNormale">—</span></button>
+      <select class="btn btn--ghost btn--select" id="finSelect" aria-label="Choisir le nombre d’heures travaillées"></select>
     </div>
   </div>
 </div>
@@ -1558,15 +1585,22 @@ catch (e) { storageOK = false; }
                           retiré le 2026-08-21 : deux seuils pour la
                           même chose, dont un à 1,43, compliquaient un
                           réglage qui doit se remplir sans réfléchir.
-     salesPerMonth ...... ventes attendues sur le mois. Le VPH attendu s'en
-                          DÉDUIT (voir vphVise) : on ne le règle pas à la
-                          main, sinon les deux valeurs divergeraient.
+     vphCible ........... VPH attendu — ventes par heure. C'est LA consigne
+                          de l'entreprise (0,07), donc c'est elle qu'on
+                          règle. Le nombre de ventes du mois s'en DÉDUIT,
+                          jamais l'inverse.
+                          ⚠ RENVERSÉ LE 2026-08-24, sur décision de Clément.
+                          Jusque-là on réglait `salesPerMonth:10` et le VPH
+                          s'en déduisait — l'application raisonnait donc à
+                          l'envers de ce qui lui est demandé. Le motif du
+                          verrou d'origine (« deux valeurs qui divergent »)
+                          est respecté : il n'y a toujours qu'UN réglage.
      salesPerDay ........ ventes idéales dans la journée. Repère, pas un
                           contrat : l'attendu réel est mensuel. */
 var DEFAULT_SETTINGS = {
   name:'', perHour:3.5, workHours:7,
   propPerHour:1,
-  salesPerMonth:10, salesPerDay:1,
+  vphCible:0.07, salesPerDay:1,
   sound:false, seen:false
 };
 
@@ -1584,6 +1618,20 @@ function migrerReglages(s){
   // Le PPH idéal n'existe plus : on efface ce qu'en gardaient les
   // sauvegardes, sinon il traînerait sans que rien ne le lise.
   delete s.propMin; delete s.propIdeal; delete s.propPerHourIdeal;
+  /* Les sauvegardes d'avant le 2026-08-24 portent `salesPerMonth` — un
+     nombre de ventes PAR MOIS. La consigne réelle est un taux horaire,
+     donc on convertit dans ce sens-là et on efface l'ancien.
+     ⚠ Le cas 10 est traité à part, et ce n'est pas un raccourci : 10 est
+     la valeur par défaut de toutes les sauvegardes existantes, et Clément
+     a donné la consigne exacte qu'elle représente — 0,07. La convertir
+     par la moyenne annuelle donnerait 0,066, un chiffre juste en
+     arithmétique et faux par rapport à ce qui lui est demandé. */
+  if (s.vphCible === undefined && s.salesPerMonth !== undefined){
+    s.vphCible = (s.salesPerMonth === 10)
+      ? DEFAULT_SETTINGS.vphCible
+      : Math.round((s.salesPerMonth / (21.7 * wh)) * 1000) / 1000;
+  }
+  delete s.salesPerMonth;
   return s;
 }
 
@@ -1645,7 +1693,16 @@ function normalizeDay(d, key){
   if (!d.alert || typeof d.alert!=='object') d.alert = {pace:0,prop:false};
   if (!d.lastSeen) d.lastSeen = Date.now();
   if (d.ended === undefined) d.ended = null;
-  if (d.ecourtee !== true) delete d.ecourtee;   // jamais autre chose que vrai ou absent
+  /* ⚠ MIGRATION, à laisser en place : les sauvegardes d'avant le 2026-08-24
+     portent `ecourtee:true`, qui voulait dire « compte le temps pointé et
+     non les 7 h ». On le traduit en heures déclarées — la valeur qu'il
+     désignait sans savoir la nommer. Sans elle, toutes les demi-journées
+     déjà enregistrées repasseraient à 7 h, et leur CPH deviendrait faux. */
+  if (d.ecourtee === true && typeof d.hDecl !== 'number') d.hDecl = workedMs(d) / HOUR;
+  delete d.ecourtee;
+  if (typeof d.hDecl === 'number'){
+    if (!(d.hDecl >= 0) || d.hDecl > 24) delete d.hDecl;   // une valeur folle vaut mieux absente
+  } else if (d.hDecl !== undefined) delete d.hDecl;
   return d;
 }
 function normalizeAll(){ for (var k in DB.days) if (DB.days.hasOwnProperty(k)) DB.days[k]=normalizeDay(DB.days[k],k); }
@@ -1730,27 +1787,43 @@ function propsSignees(day){ var n=0; for (var i=0;i<day.proposals.length;i++) if
                               d'importance : on ne les compte pas, on
                               garantit un minimum. Et terminer plus tôt
                               n'améliore plus artificiellement le CPH.
-     journée ÉCOURTÉE ....... le temps réel, sur déclaration explicite au
-                              moment de Terminer. C'est la soupape sans
-                              laquelle une vraie demi-journée serait
-                              comptée 7 h, donc forcément ratée.
+     journée DÉCLARÉE ....... exactement ce que tu as déclaré au moment de
+                              Terminer, en plus comme en moins. C'est la
+                              soupape sans laquelle une vraie demi-journée
+                              serait comptée 7 h, donc forcément ratée —
+                              et sans laquelle une pause oubliée gonflerait
+                              l'objectif d'une journée entière.
+
+   ⚠ `hDecl` REMPLACE `ecourtee` DEPUIS LE 2026-08-24. C'était un oui/non
+   qui ne savait dire qu'une chose : « ne compte pas 7 h, compte le
+   pointage ». Il ne savait pas dire « j'ai fait 7 h 30 » — or c'est le
+   cas le plus fréquent : une pause non pointée, une demi-heure de plus
+   restée en dehors. C'est donc un NOMBRE D'HEURES, et il est stocké
+   parce qu'il ne se déduit d'aucune donnée : toi seul le sais.
+   La décision « ne pas mémoriser d'heures par journée » (2026-08-21) est
+   levée ici en connaissance de cause, pour le même motif qui avait fait
+   accepter `ecourtee` : ce n'est pas un doublon d'un calcul existant.
 
    ⚠ Une journée est close si elle porte « ended » OU si ce n'est plus
    aujourd'hui : sans le second cas, une journée qu'on a oublié de
    terminer resterait éternellement au temps réel. */
 function estClose(day){ return !!day.ended || (!!day.date && day.date !== today); }
 function msComptes(day){
-  var d = day || D, w = workedMs(d);
-  if (d.ecourtee || !estClose(d)) return w;
+  var d = day || D;
+  if (typeof d.hDecl === 'number') return d.hDecl * HOUR;
+  var w = workedMs(d);
+  if (!estClose(d)) return w;
   return Math.max(w, DB.settings.workHours * HOUR);
 }
-/* Les HEURES POINTÉES fixent l'OBJECTIF du jour. Elles suivent la même
-   règle à une nuance près : tant que la journée est en cours, l'objectif
-   reste celui d'une journée entière — c'est lui qui donne « il te reste
-   tant à faire ». Seule une journée déclarée écourtée le fait baisser. */
+/* Les HEURES POINTÉES fixent l'OBJECTIF du jour, et la CIBLE du mois.
+   Elles suivent la même règle à une nuance près : tant que la journée
+   est en cours, l'objectif reste celui d'une journée entière — c'est lui
+   qui dit ce qui t'attend aujourd'hui. Une journée déclarée, elle, vaut
+   exactement ce qui a été déclaré. */
 function heuresPointees(day){
-  var d = day || D, w = workedMs(d) / HOUR;
-  return d.ecourtee ? w : Math.max(DB.settings.workHours, w);
+  var d = day || D;
+  if (typeof d.hDecl === 'number') return d.hDecl;
+  return Math.max(DB.settings.workHours, workedMs(d) / HOUR);
 }
 function dayGoalClosures(day){ return DB.settings.perHour * heuresPointees(day); }
 function dayGoalProps(day){ return Math.round(DB.settings.propPerHour * heuresPointees(day)); }
@@ -1797,12 +1870,25 @@ function heuresPrevues(mk){ return joursOuvres(mk)*DB.settings.workHours; }
    sur le mois et des heures prévues. Un mois de 20 jours ouvrés demande
    donc un VPH un peu plus élevé qu'un mois de 22 — c'est arithmétique,
    pas un choix. Le régler à la main créerait deux vérités. */
-function vphVise(mk){ var hp=heuresPrevues(mk); return hp>0 ? DB.settings.salesPerMonth/hp : 0; }
-function cibleMoisClotures(mk){ return DB.settings.perHour*heuresPrevues(mk); }
-function cibleMoisProps(mk){ return DB.settings.propPerHour*heuresPrevues(mk); }
+/* ⚠ LE VPH VISÉ EST DÉSORMAIS LE RÉGLAGE LUI-MÊME — 2026-08-24.
+   Il se DÉDUISAIT des ventes attendues sur le mois, divisées par les
+   heures du calendrier. C'était l'inverse de la réalité : l'entreprise
+   demande un taux (0,07/h), et les « 10 ventes par mois » en sont la
+   conséquence pour qui travaille cinq jours par semaine. */
+function vphVise(){ return DB.settings.vphCible; }
+
+/* Le repère du MOIS COMPLET — « environ 10 ventes » —, calculé sur le
+   calendrier. Il ne juge rien et n'apparaît sur aucune jauge : il sert
+   à donner son sens au réglage, et de seuil aux badges mensuels, qui
+   parlent d'un mois entier et non de l'instant présent.
+   ⚠ Ne jamais s'en servir pour colorer quoi que ce soit : c'est
+   exactement l'opposition entre un chiffre de calendrier et un chiffre
+   réel qui faisait dire à la vue Mois « objectif tenu » et « en retard »
+   en même temps. */
+function ventesMoisComplet(mk){ return DB.settings.vphCible * heuresPrevues(mk); }
 
 function statsMois(mk){
-  var s={ closures:0, proposals:0, sales:0, signees:0, ms:0, msReel:0, jours:0, cles:[] };
+  var s={ closures:0, proposals:0, sales:0, signees:0, ms:0, msReel:0, href:0, jours:0, cles:[] };
   for (var k in DB.days){
     if (!DB.days.hasOwnProperty(k) || moisDeCle(k)!==mk) continue;
     var d=DB.days[k], w=workedMs(d);
@@ -1819,6 +1905,13 @@ function statsMois(mk){
        comptait sinon 7 h pour deux clôtures et écrasait le CPH du mois. */
     s.ms += msComptes(d);
     s.msReel += w;
+    /* Les heures de RÉFÉRENCE — celles qui fixent la cible du mois.
+       Elles ne diffèrent des heures comptées que pour la journée EN
+       COURS, qui pèse ici 7 h dès le matin (son prévisionnel) alors
+       qu'elle ne compte que son temps réel dans le CPH. C'est voulu :
+       la cible doit dire ce qui t'attend aujourd'hui, l'écart doit
+       juger sur ce que tu as réellement travaillé. */
+    s.href += heuresPointees(d);
     s.jours++; s.cles.push(k);
   }
   s.cles.sort();
@@ -1830,6 +1923,20 @@ function statsMois(mk){
   s.cph = s.actif ? s.closures/s.h : 0;
   s.pph = s.actif ? s.proposals/s.h : 0;
   s.vph = s.actif ? s.sales/s.h : 0;
+  /* ⚠ LES CIBLES DU MOIS GRANDISSENT AVEC LES JOURS TRAVAILLÉS — 2026-08-24.
+     Elles étaient posées d'emblée sur le calendrier (jours ouvrés × 7 h),
+     soit ~515 clôtures dès le 1er du mois. L'application ne peut pas
+     savoir que tu es en congés, que tu ne travailles pas le mardi, ni
+     que tu prends un samedi en rotation — elle SUPPOSAIT donc, et son
+     verdict « objectif tenu » (calendrier) pouvait contredire son verdict
+     « en retard » (heures réelles) dans le même bloc.
+     Désormais les deux se lisent sur la même grandeur : ils ne peuvent
+     plus se contredire, c'est arithmétique et non plus une précaution
+     d'affichage. Et l'employeur juge au nombre de jours travaillés, pas
+     au mois de calendrier — c'est donc aussi plus fidèle. */
+  s.cibleC = DB.settings.perHour * s.href;
+  s.cibleP = DB.settings.propPerHour * s.href;
+  s.cibleV = DB.settings.vphCible * s.href;
   return s;
 }
 function goalReached(day){ var h=msComptes(day)/HOUR; if (h<1) return false; return (day.closures.length/h) >= DB.settings.perHour-0.001; }
@@ -2060,7 +2167,7 @@ function ctxMois(mk){
     closures:s.closures, proposals:s.proposals, sales:s.sales, signees:s.signees,
     cph:s.cph, pph:s.pph,
     cibleCph:DB.settings.perHour, ciblePph:DB.settings.propPerHour,
-    cibleVentes:DB.settings.salesPerMonth
+    cibleVentes:ventesMoisComplet(mk)
   };
 }
 
@@ -2346,10 +2453,10 @@ function floatGain(txt, el, couleur){
 function startDay(){
   ensureDay();
   if (isRunning(D)) return;
-  /* ⚠ On efface aussi `ecourtee` : la journée redevient ouverte, donc la
-     question se reposera à la prochaine clôture. La garder ferait qu'une
-     journée rouverte puis prolongée resterait marquée « écourtée ». */
-  D.ended = null; delete D.ecourtee;   // reprendre une journée close la rouvre
+  /* ⚠ On efface aussi les heures déclarées : la journée redevient ouverte,
+     donc la question se reposera en la terminant. Les garder ferait qu'une
+     journée rouverte puis prolongée resterait figée sur l'ancien chiffre. */
+  D.ended = null; delete D.hDecl;   // reprendre une journée close la rouvre
   D.sessions.push({ s:Date.now(), e:null }); D.lastSeen=Date.now();
   save(); renderAll();
   toast('green','▶','Journée démarrée','Objectif : '+fmt(dayGoalClosures(),1)+' clôtures sur '+fmt(DB.settings.workHours,2)+' h. Au-delà, il montera avec ta journée.');
@@ -2366,32 +2473,58 @@ function endDay(){
   ensureDay();
   if (!D.sessions.length || D.ended) return;
   if (isRunning(D)) closeOpenSession(D, Date.now());
-  /* La question ne se pose que sous la journée réglée. Au-dessus, le
-     plancher ne joue pas et il n'y a rien à arbitrer. */
-  var w = workedMs(D), plein = DB.settings.workHours * HOUR;
-  if (w < plein - 60000){
-    $('finTxt').innerHTML = 'Tu as pointé <b>'+fmtDurShort(w)+'</b>, soit moins que tes '+
-      fmt(DB.settings.workHours,2)+' h habituelles.<br>'+
-      'Une journée normale est comptée <b>'+fmt(DB.settings.workHours,2)+' h</b> même si le pointage a démarré en retard — '+
-      'c\'est ce qui rend le CPH comparable d\'un jour à l\'autre.';
-    openModal('ovlFin');
-    return;              // c'est la modale qui clôturera
-  }
-  cloreJournee(false);
+  /* ⚠ LA QUESTION SE POSE DÉSORMAIS À CHAQUE FOIS — 2026-08-24.
+     Elle ne se posait qu'EN DESSOUS de la journée réglée, au motif
+     qu'au-dessus « il n'y a rien à arbitrer ». C'était faux : au-dessus,
+     il y a précisément la pause qu'on a oublié de pointer. La laisser
+     passer gonfle le temps compté, donc l'objectif du jour ET la cible
+     du mois — depuis que celle-ci suit les heures travaillées, une pause
+     oubliée coûte deux fois. */
+  var w = workedMs(D);
+  $('finPointe').textContent = fmtDurShort(w);
+  $('finNormale').textContent = fmt(DB.settings.workHours, 2) + ' h';
+  $('finTxt').innerHTML = 'Tu as pointé <b>' + fmtDurShort(w) + '</b>. Qu\'est-ce qu\'on compte pour cette journée ?<br>' +
+    'C\'est ce chiffre qui fixe ton CPH et la cible du mois — une pause oubliée ou des heures ' +
+    'restées en dehors se corrigent ici, et nulle part ailleurs.';
+  remplirSelecteurHeures();
+  openModal('ovlFin');
 }
-/* La clôture proprement dite. `ecourtee` décide si le plancher de 7 h
-   s'applique à cette journée — c'est la seule chose que le choix change,
-   et elle est STOCKÉE parce qu'elle ne se déduit d'aucune donnée. */
-function cloreJournee(ecourtee){
+/* La clôture proprement dite. `heures` est ce qu'on COMPTE pour cette
+   journée — les heures pointées, la journée normale, ou une saisie.
+   Elle est STOCKÉE parce qu'elle ne se déduit d'aucune donnée. */
+function cloreJournee(heures){
   D.ended = Date.now();
-  if (ecourtee) D.ecourtee = true; else delete D.ecourtee;
+  var reel = workedMs(D);
+  D.hDecl = Math.max(0, Math.min(24, heures));
   save(); checkBadges(); renderAll();
-  var reel = workedMs(D), compte = msComptes(D);
-  toast('blue','■','Journée terminée', ecourtee
-    ? 'Journée écourtée : '+fmtDurShort(reel)+' comptées telles quelles. Tu peux la rouvrir avec ↻ Rouvrir.'
-    : 'Comptée '+fmtDurShort(compte)+
-      (compte - reel > 60000 ? ' (tu en avais pointé '+fmtDurShort(reel)+').' : '.')+
-      ' Tu peux la rouvrir avec ↻ Rouvrir.');
+  var compte = msComptes(D), ecart = compte - reel;
+  toast('blue','■','Journée terminée',
+    'Comptée ' + fmtDurShort(compte) +
+    (Math.abs(ecart) > 60000 ? ' (tu en avais pointé ' + fmtDurShort(reel) + ').' : '.') +
+    ' Tu peux la rouvrir avec ↻ Rouvrir.');
+}
+/* Les crans du sélecteur : le quart d'heure, de 0 h à 12 h. Assez fin
+   pour une pause ou une demi-heure de plus, assez court pour se dérouler
+   d'un coup d'œil. La valeur pointée y est amenée au cran le plus proche
+   — on ne propose jamais un chiffre qui ne soit pas dans la liste. */
+function remplirSelecteurHeures(){
+  var sel = $('finSelect');
+  if (sel.options.length === 0){
+    /* ⚠ Une invite en tête, et elle n'est pas décorative : c'est elle qui
+       rend le choix détectable. Sans elle, présélectionner le temps pointé
+       ferait qu'un clic sur cette même valeur n'émettrait AUCUN événement,
+       et le bouton paraîtrait mort. */
+    var vide = document.createElement('option');
+    vide.value = ''; vide.textContent = 'J’ai travaillé…';
+    sel.appendChild(vide);
+    for (var q = 0; q <= 48; q++){
+      var h = q / 4, o = document.createElement('option');
+      o.value = String(h);
+      o.textContent = Math.floor(h) + ' h' + (q % 4 ? ' ' + String((q % 4) * 15).padStart(2, '0') : '');
+      sel.appendChild(o);
+    }
+  }
+  sel.value = '';
 }
 function toggleDay(){ isRunning(D)?pauseDay():startDay(); }
 
@@ -2417,7 +2550,7 @@ function addProposal(sold){
   save(); checkBadges(); renderAll();
   if (sold){
     var mk=moisKey(Date.now()), sm=statsMois(mk);
-    toast('amber','💰','Vente signée !', sm.sales+' sur '+DB.settings.salesPerMonth+' ce mois-ci. Conversion du jour : '+convTxt()+'.');
+    toast('amber','💰','Vente signée !', sm.sales+' ce mois-ci, pour '+fmt(sm.cibleV,1)+' attendues a ce stade. Conversion du jour : '+convTxt()+'.');
   }
   if (hitMin){ burst(100); toast('green','📱','PPH attendu tenu', pmin+' propositions, soit '+fmt(DB.settings.propPerHour,2)+' par heure. C’est ce qu’on te demande.'); }
   if (hitBadge) toast('green','📶','Journée pleine', pbadge+' propositions — une moitié de plus que l’attendu.');
@@ -2453,7 +2586,7 @@ function ajouterForfait(){
   pulse('btnForfait'); floatGain('+1 forfait', $('btnForfait'), 'var(--amber)'); ding('sale'); burst(70);
   save(); checkBadges(); renderAll();
   var mk=moisKey(Date.now()), sm=statsMois(mk);
-  toast('amber','📶','Forfait ajouté', 'Cet abonné en a pris '+nb+'. '+sm.sales+' vente'+(sm.sales>1?'s':'')+' sur '+DB.settings.salesPerMonth+' ce mois-ci, et la proposition reste unique.');
+  toast('amber','📶','Forfait ajouté', 'Cet abonné en a pris '+nb+'. '+sm.sales+' vente'+(sm.sales>1?'s':'')+' ce mois-ci, pour '+fmt(sm.cibleV,1)+' attendues a ce stade, et la proposition reste unique.');
 }
 /* ⚠ LA CONVERSION SE CALCULE SUR LES ABONNÉS, PAS SUR LES FORFAITS —
    2026-08-23. Trois forfaits vendus à un seul abonné, c'est 100 % de
@@ -2771,7 +2904,7 @@ function renderCounters(){
     label: 'Conversion', taux: convTxt(), cible: 'sur ' + pr + ' proposition' + (pr > 1 ? 's' : ''),
     ecart: demarree ? ecartTxt(eV, 'vente', 'ventes') : '—',
     fait: sa >= sg,
-    note: sm.sales + ' / ' + DB.settings.salesPerMonth + ' ventes ce mois'
+    note: sm.sales + ' / ' + fmt(sm.cibleV, 1) + ' ventes ce mois'
   });
 
   $('btnUndoClo').disabled  = (cl === 0);
@@ -2880,14 +3013,14 @@ var vueActive='jour';
 var moisAffiche=moisKey(Date.now());
 
 function premierMois(){ var k=sortedKeys(); return k.length ? moisDeCle(k[0]) : moisKey(Date.now()); }
-/* Jours ouvrés qui restent, aujourd'hui COMPRIS — c'est ce qui rend le
-   « reste à faire » utilisable le matin même. */
-function joursOuvresRestants(mk){
-  var auj=new Date(), mkAuj=moisKey(auj.getTime());
-  if (mk < mkAuj) return 0;
-  if (mk > mkAuj) return joursOuvres(mk);
-  return Math.max(0, joursOuvres(mk) - joursOuvres(mk, auj.getDate()-1));
-}
+/* ⚠ `joursOuvresRestants` A ÉTÉ RETIRÉE LE 2026-08-24, et il ne faut pas
+   la réécrire. Elle comptait les jours ouvrés du calendrier restant à
+   courir, aujourd'hui compris, pour alimenter « il te reste X clôtures,
+   soit Y par jour ». Ce calcul supposait que tous ces jours seraient
+   travaillés — or l'application ignore les congés, les rotations et les
+   jours non travaillés. Il donnait donc un chiffre faux qui avait l'air
+   juste. Le mois se lit désormais sur ce qui a été TRAVAILLÉ, pas sur ce
+   qu'un calendrier laisse supposer. */
 
 /* ============================================================
    LES SEPT VUES — UNE SEULE RANGÉE, EN HAUT (2026-08-22)
@@ -2945,7 +3078,7 @@ function renderResume(){
   if (vueActive==='jour'){
     var sm=statsMois(moisKey(Date.now()));
     $('vueResume').innerHTML = sm.actif
-      ? 'Ce mois-ci : <b>CPH '+fmtFixed(sm.cph,2)+'</b> · <b>PPH '+fmtFixed(sm.pph,2)+'</b> · <b>'+sm.sales+'/'+DB.settings.salesPerMonth+'</b> ventes, sur '+sm.jours+' jour'+(sm.jours>1?'s':'')+'.'
+      ? 'Ce mois-ci : <b>CPH '+fmtFixed(sm.cph,2)+'</b> · <b>PPH '+fmtFixed(sm.pph,2)+'</b> · <b>'+sm.sales+'/'+fmt(sm.cibleV,1)+'</b> ventes, sur '+sm.jours+' jour'+(sm.jours>1?'s':'')+'.'
       : 'Ce mois-ci : aucune journée enregistrée pour l’instant.';
   } else {
     var sa=salesOf(D), w=msComptes(D);
@@ -2969,89 +3102,107 @@ function majMoisNav(){
 }
 
 function renderMois(){
-  var mk = moisAffiche, s = statsMois(mk), h = s.h;
+  var mk = moisAffiche, s = statsMois(mk);
   var courant = (mk === moisKey(Date.now()));
   majMoisNav();
 
-  var hp = heuresPrevues(mk), jo = joursOuvres(mk);
-  var jr = joursOuvresRestants(mk), hRest = jr * DB.settings.workHours;
-  var cibleC = cibleMoisClotures(mk), cibleP = cibleMoisProps(mk), cibleV = vphVise(mk);
+  /* ⚠ LES CIBLES VIENNENT DE statsMois DEPUIS LE 2026-08-24 : elles se
+     déduisent des heures TRAVAILLÉES, plus des heures du calendrier. */
+  var cibleC = s.cibleC, cibleP = s.cibleP, cibleV = s.cibleV;
   var resteC = Math.max(0, cibleC - s.closures);
   var resteP = Math.max(0, cibleP - s.proposals);
-  var resteV = Math.max(0, DB.settings.salesPerMonth - s.sales);
+  var resteV = Math.max(0, cibleV - s.sales);
+  var moisComplet = ventesMoisComplet(mk);
 
-  /* La phrase du mois porte sur les VENTES : c'est le seul engagement
-     du mois qui soit un nombre, et donc la seule question à laquelle on
-     peut répondre par « il t'en reste tant ». */
+  /* La phrase du mois porte sur les VENTES — le repère que Clément suit.
+     ⚠ Elle ne dit plus « il te reste N ventes sur 10 » : ce compte
+     supposait de savoir combien d'heures seraient encore travaillées
+     d'ici la fin du mois, ce que rien ne permet de connaître. Elle dit
+     désormais où en est le RYTHME, seule chose qui soit vraie à l'instant
+     où on la lit. Le repère du mois complet reste, en note. */
   if (!s.actif){
     $('moisPhrase').innerHTML = 'Aucune journée enregistrée sur ce mois.';
     $('moisNote').textContent = 'Les chiffres apparaîtront dès la première clôture.';
   } else if (!courant){
     $('moisPhrase').innerHTML = 'Mois terminé : <b>' + s.sales + ' vente' + (s.sales > 1 ? 's' : '') +
-      '</b> sur ' + DB.settings.salesPerMonth + ', CPH <b>' + fmtFixed(s.cph, 2) + '</b>.';
+      '</b>, VPH <b>' + fmtFixed(s.vph, 3) + '</b>, CPH <b>' + fmtFixed(s.cph, 2) + '</b>.';
     $('moisNote').textContent = s.jours + ' jour' + (s.jours > 1 ? 's' : '') + ' travaillé' + (s.jours > 1 ? 's' : '') +
-      ' · ' + fmtDurShort(s.ms) + ' comptées' + (s.planche ? ' (' + fmtDurShort(s.msReel) + ' réellement travaillées)' : '') + ' sur ' + fmt(hp, 0) + ' h prévues (' + jo + ' jours ouvrés)';
+      ' · ' + fmtDurShort(s.ms) + ' comptées' + (s.planche ? ' (' + fmtDurShort(s.msReel) + ' réellement travaillées)' : '');
   } else {
     $('moisPhrase').innerHTML = resteV > 0
-      ? 'Il te reste <b style="color:var(--amber)">' + resteV + ' vente' + (resteV > 1 ? 's' : '') + '</b> à signer ce mois-ci.'
-      : 'Les <b style="color:var(--green-dark)">' + DB.settings.salesPerMonth + ' ventes</b> du mois sont faites. 🎉';
+      ? 'Il te manque <b style="color:var(--amber)">' + fmt(resteV, 1) + ' vente' + (resteV >= 2 ? 's' : '') +
+        '</b> pour tenir ton VPH sur ce que tu as travaillé.'
+      : 'Ton VPH tient : <b style="color:var(--green-dark)">' + fmtFixed(s.vph, 3) + '</b> pour ' +
+        fmtFixed(vphVise(), 3) + ' attendu. 🎉';
     $('moisNote').textContent = s.jours + ' jour' + (s.jours > 1 ? 's' : '') + ' travaillé' + (s.jours > 1 ? 's' : '') +
-      ' · ' + fmtDurShort(s.ms) + ' comptées' + (s.planche ? ' (' + fmtDurShort(s.msReel) + ' réellement travaillées)' : '') + ' sur ' + fmt(hp, 0) + ' h prévues · ' +
-      jr + ' jour' + (jr > 1 ? 's' : '') + ' ouvré' + (jr > 1 ? 's' : '') + ' restant' + (jr > 1 ? 's' : '') + ', aujourd’hui compris';
+      ' · ' + fmtDurShort(s.ms) + ' comptées' + (s.planche ? ' (' + fmtDurShort(s.msReel) + ' réellement travaillées)' : '') +
+      ' · sur un mois complet, ' + fmt(moisComplet, 0) + ' ventes sont attendues';
   }
 
-  /* Les chiffres qui disent quoi faire DEMAIN, pas ce qui s'est passé. */
+  /* Ce que le mois a produit — on CONSTATE, on ne projette plus.
+     ⚠ Les quatre tuiles disaient « jours ouvrés restants », « heures
+     restantes », « CPH à tenir » et « VPH à tenir ». Toutes les quatre
+     reposaient sur le calendrier : elles supposaient connu le nombre de
+     jours encore travaillés, ce que l'application ne sait pas. Le mois en
+     cours et le mois passé montrent donc désormais les mêmes chiffres. */
   function stat(v, l, col){
     return '<div class="pstat"><div class="v num"' + (col ? ' style="color:' + col + '"' : '') + '>' + v + '</div><div class="l">' + l + '</div></div>';
   }
-  $('moisStats').innerHTML = courant
-    ? stat(jr, 'Jours ouvrés restants') +
-      stat(fmt(hRest, 0) + ' h', 'Heures restantes') +
-      stat(hRest > 0.05 ? fmtFixed(resteC / hRest, 2) : '✓', 'CPH à tenir', resteC === 0 ? 'var(--green-dark)' : '') +
-      stat(hRest > 0.05 ? fmtFixed(resteV / hRest, 3) : '✓', 'VPH à tenir', resteV === 0 ? 'var(--green-dark)' : '')
-    : stat(s.jours, 'Jours travaillés') +
+  $('moisStats').innerHTML =
+      stat(s.jours, 'Jours travaillés') +
       stat(fmtDurShort(s.ms), 'Temps travaillé') +
-      stat(fmtFixed(s.cph, 2), 'CPH du mois') +
-      stat(fmtFixed(s.vph, 3), 'VPH du mois');
+      stat(fmtFixed(s.cph, 2), 'CPH du mois', s.cph >= DB.settings.perHour - 0.001 ? 'var(--green-dark)' : '') +
+      stat(fmtFixed(s.vph, 3), 'VPH du mois', s.vph >= vphVise() - 0.0005 ? 'var(--green-dark)' : '');
 
-  /* Combien par jour sur ce qui reste — la traduction en geste. */
-  function parJour(reste, unite, unites){
-    if (!courant) return 'mois terminé';
-    if (reste <= 0) return 'objectif du mois atteint';
-    if (jr <= 0)    return 'plus de jour ouvré ce mois-ci';
-    var a = fmt(reste / jr, 1);
-    return a + ' ' + accord(a, unite, unites) + ' par jour, sur ' +
-           jr + ' jour' + (jr > 1 ? 's' : '') + ' ouvré' + (jr > 1 ? 's' : '');
+  /* ⚠ Ce bloc ne PROJETTE plus : il dit ce qui manque MAINTENANT.
+     Il annonçait « X à faire, soit Y par jour sur les Z jours ouvrés
+     restants ». Ce calcul supposait connu le nombre de jours encore
+     travaillés — or l'application ne sait ni les congés, ni les
+     rotations, ni un mardi non travaillé. Elle donnait donc un chiffre
+     faux qui avait l'air juste, exactement ce que ce projet s'interdit. */
+  function manque(reste, unite, unites){
+    if (reste <= 0) return '<b>au niveau</b><br>sur ce que tu as travaillé';
+    var a = fmt(reste, 1);
+    return '<b>' + a + '</b> ' + accord(a, unite, unites) + ' de retard<br>sur ce que tu as travaillé';
   }
+  /* ⚠ L'UNITÉ DES SEUILS EST LA JOURNÉE SUR LE MOIS, PAS L'HEURE — 2026-08-24.
+     `etatDe` réglait ses seuils sur la cible HORAIRE (3,5), ce qui est
+     juste sur une journée et absurde sur un mois : la zone « au niveau »
+     valait ±1 clôture sur 500, et deux centièmes de CPH faisaient passer
+     du orange au rouge. À l'échelle du mois, l'unité qui parle est la
+     journée de travail — être « en retard », c'est en avoir perdu une. */
+  var uC = DB.settings.perHour * DB.settings.workHours;
+  var uP = DB.settings.propPerHour * DB.settings.workHours;
+  var uV = DB.settings.vphCible * DB.settings.workHours;
 
   majBloc('mClo', {
-    etat: etatDe(s.closures - DB.settings.perHour * h, DB.settings.perHour, s.actif),
-    n: s.closures, obj: '/ ' + fmt(cibleC, 0) + ' ce mois',
+    etat: etatDe(s.closures - cibleC, uC, s.actif),
+    n: s.closures, obj: '/ ' + fmt(cibleC, 0) + ' à ce stade',
     valN: s.closures, cibleN: cibleC,
     taux: fmtFixed(s.cph, 2), cible: 'cible ' + fmt(DB.settings.perHour, 2),
-    ecart: ecartTxt(s.actif ? s.closures - DB.settings.perHour * h : 0, 'clôture', 'clôtures'),
+    ecart: ecartTxt(s.actif ? s.closures - cibleC : 0, 'clôture', 'clôtures'),
     fait: resteC === 0 && s.actif,
-    reste: '<b>' + fmt(resteC, 0) + '</b> ' + accord(fmt(resteC, 0), 'clôture', 'clôtures') + ' à faire<br>' + parJour(resteC, 'clôture', 'clôtures')
+    reste: manque(resteC, 'clôture', 'clôtures')
   });
 
   majBloc('mProp', {
-    etat: etatDe(s.proposals - DB.settings.propPerHour * h, DB.settings.propPerHour, s.actif),
-    n: s.proposals, obj: '/ ' + fmt(cibleP, 0) + ' ce mois',
+    etat: etatDe(s.proposals - cibleP, uP, s.actif),
+    n: s.proposals, obj: '/ ' + fmt(cibleP, 0) + ' à ce stade',
     valN: s.proposals, cibleN: cibleP,
     taux: fmtFixed(s.pph, 2), cible: 'cible ' + fmt(DB.settings.propPerHour, 2),
-    ecart: ecartTxt(s.actif ? s.proposals - DB.settings.propPerHour * h : 0, 'proposition', 'propositions'),
+    ecart: ecartTxt(s.actif ? s.proposals - cibleP : 0, 'proposition', 'propositions'),
     fait: resteP === 0 && s.actif,
-    reste: '<b>' + fmt(resteP, 0) + '</b> ' + accord(fmt(resteP, 0), 'proposition', 'propositions') + ' à faire<br>' + parJour(resteP, 'proposition', 'propositions')
+    reste: manque(resteP, 'proposition', 'propositions')
   });
 
   majBloc('mSale', {
-    etat: etatDe(s.actif ? s.sales - cibleV * h : 0, cibleV, s.actif),
-    n: s.sales, obj: '/ ' + DB.settings.salesPerMonth + ' ce mois',
-    valN: s.sales, cibleN: DB.settings.salesPerMonth,
-    taux: fmtFixed(s.vph, 3), cible: 'cible ' + fmtFixed(cibleV, 3),
-    ecart: ecartTxt(s.actif ? s.sales - cibleV * h : 0, 'vente', 'ventes'),
+    etat: etatDe(s.actif ? s.sales - cibleV : 0, uV, s.actif),
+    n: s.sales, obj: '/ ' + fmt(cibleV, 1) + ' à ce stade',
+    valN: s.sales, cibleN: cibleV,
+    taux: fmtFixed(s.vph, 3), cible: 'cible ' + fmtFixed(vphVise(), 3),
+    ecart: ecartTxt(s.actif ? s.sales - cibleV : 0, 'vente', 'ventes'),
     fait: resteV === 0 && s.actif,
-    reste: '<b>' + resteV + '</b> ' + accord(resteV, 'vente', 'ventes') + ' à signer<br>' + parJour(resteV, 'vente', 'ventes')
+    reste: manque(resteV, 'vente', 'ventes')
   });
 
   renderMchart(mk, s);
@@ -3062,11 +3213,12 @@ function renderMois(){
   $('moisDetail').innerHTML = blocJournees();
 }
 
-/* ---- le graphique du mois : UNE barre par jour, les clôtures ----
-   Trois séries seraient illisibles sur 31 colonnes en fenêtre étroite.
-   La couleur porte l'information manquante : vert = le CPH du jour
-   tenait la cible, bleu = il était en dessous. Les propositions et les
-   ventes vivent dans le tableau juste en dessous. */
+/* ---- le graphique du mois : TROIS barres par jour ----
+   ⚠ Ce commentaire décrivait encore une barre unique dont la COULEUR
+   disait « objectif tenu », ce qui est interdit depuis le 2026-08-21 —
+   le vert veut dire « propositions » partout ailleurs. Corrigé le
+   2026-08-24 : clôtures en bleu, propositions en vert, ventes en jaune,
+   et « CPH tenu » se lit au SOUBASSEMENT, le trait fin sous la colonne. */
 /* Le jour choisi au clic dans le graphique du mois. Null = aucun, et on
    affiche alors le résumé du mois plutôt qu'une ligne vide. */
 var mjourSel = null;
@@ -3182,7 +3334,7 @@ function renderMday(mk, s){
     '<span class="mdv"><span class="sw" style="background:var(--blue)"></span>'+d.closures.length+' clôture'+(d.closures.length>1?'s':'')+' · CPH '+fmtFixed(cph,2)+'</span>'+
     '<span class="mdv"><span class="sw" style="background:var(--green)"></span>'+pr+' proposition'+(pr>1?'s':'')+' · PPH '+fmtFixed(pph,2)+'</span>'+
     '<span class="mdv"><span class="sw" style="background:var(--amber)"></span>'+sa+' vente'+(sa>1?'s':'')+' signée'+(sa>1?'s':'')+'</span>'+
-    '<span class="mdx">'+fmtDurShort(msComptes(d))+(d.ecourtee?' (journée écourtée)':'')+'</span>';
+    '<span class="mdx">'+fmtDurShort(msComptes(d))+(typeof d.hDecl==='number'?' (déclarées)':'')+'</span>';
 }
 function cleJour(an,mo,j){ return an+'-'+String(mo+1).padStart(2,'0')+'-'+String(j).padStart(2,'0'); }
 
@@ -3241,7 +3393,7 @@ function blocJournees(){
   var keys = s.cles.slice();          // statsMois range déjà dans l'ordre du calendrier
   if (!keys.length) return '<div class="empty">Aucune journée enregistrée sur '+esc(moisLong(mk))+'.<br>Utilise les flèches ‹ › pour aller voir un autre mois.</div>';
   var okDays = keys.filter(function(k){ return goalReached(DB.days[k]); }).length;
-  var cibleV = DB.settings.salesPerMonth;
+  var cibleV = s.cibleV;
 
   /* ⚠ LA BANNIÈRE A ÉTÉ SUPPRIMÉE ICI — 2026-08-23, à la fusion des deux vues.
      Elle écrivait en grand les ventes, les clôtures, les propositions, le
@@ -3289,7 +3441,7 @@ function blocJournees(){
       '<td><b>'+jourCourt(k)+' '+shortDate(k)+'</b>'+(k===today?' <span class="tag tag--today">aujourd’hui</span>':'')+'</td>'+
       '<td class="ta-r num"><b>'+d.closures.length+'</b></td>'+
       '<td class="ta-r num" style="color:'+(ok?'var(--green-dark)':'var(--amber)')+'">'+fmtFixed(cph,2)+'</td>'+
-      '<td class="ta-r num" style="color:var(--txt-3)" title="'+(d.ecourtee?'journée écourtée : temps réel':'7 h au minimum, comme toute journée terminée')+'">'+fmtDurShort(msComptes(d))+(d.ecourtee?'*':'')+'</td>'+
+      '<td class="ta-r num" style="color:var(--txt-3)" title="'+(typeof d.hDecl==='number'?'heures déclarées en terminant la journée':'7 h au minimum, comme toute journée terminée')+'">'+fmtDurShort(msComptes(d))+(typeof d.hDecl==='number'?'*':'')+'</td>'+
       '<td class="ta-r num">'+d.proposals.length+'</td>'+
       '<td class="ta-r num" style="color:var(--txt-3)">'+fmtFixed(pph,2)+'</td>'+
       '<td class="ta-r num">'+(sa||'—')+'</td>'+
@@ -3550,7 +3702,7 @@ function teamsSummary(){
   lines.push('✅ Clôtures : '+cl+' / '+fmt(goal,1)+'  (CPH '+fmtFixed(r,2)+' '+(r>=DB.settings.perHour?'✔️':'⚠️')+')');
   lines.push('📱 Propositions : '+pr+' / '+pmin+'  (PPH '+fmtFixed(pph,2)+' '+(pph>=DB.settings.propPerHour?'✔️':'⚠️')+')');
   lines.push('💰 Ventes : '+sa+(pr?'  (conversion '+Math.round(propsSignees(D)/pr*100)+'%)':''));
-  if (sm.actif) lines.push('📅 Le mois : CPH '+fmtFixed(sm.cph,2)+' · PPH '+fmtFixed(sm.pph,2)+' · VPH '+fmtFixed(sm.vph,3)+'  ('+sm.sales+'/'+DB.settings.salesPerMonth+' ventes)');
+  if (sm.actif) lines.push('📅 Le mois : CPH '+fmtFixed(sm.cph,2)+' · PPH '+fmtFixed(sm.pph,2)+' · VPH '+fmtFixed(sm.vph,3)+'  ('+sm.sales+'/'+fmt(sm.cibleV,1)+' ventes)');
   var bh=bestHourOf(D); if (bh) lines.push('🔥 Meilleure heure : '+bh+' clôtures');
   /* La ligne « Niveau … XP » vivait ici. Retirée le 2026-08-22 avec les
      points ; les badges du jour la remplacent — ils disent quelque chose
@@ -3708,7 +3860,7 @@ function publierAuTray(){
     moisPph      : fmtFixed(sm.pph, 2),
     moisVph      : fmtFixed(sm.vph, 3),
     moisVentes   : sm.sales,
-    moisCible    : DB.settings.salesPerMonth
+    moisCible    : fmt(sm.cibleV, 1)
   });
 }
 
@@ -3747,8 +3899,16 @@ if (window.comproxi){
 /* ============================================================ ÉVÉNEMENTS ============================================================ */
 $('btnToggleDay').addEventListener('click', toggleDay);
 $('btnEndDay').addEventListener('click', endDay);
-$('btnFinPlein').addEventListener('click', function(){ closeModal('ovlFin'); cloreJournee(false); });
-$('btnFinReel').addEventListener('click',  function(){ closeModal('ovlFin'); cloreJournee(true); });
+/* Les trois issues de la fin de journée. Chacune passe par cloreJournee
+   avec un nombre d'heures : il n'y a plus de cas « par défaut » implicite,
+   donc plus de journée dont on ne saurait pas ce qu'elle compte. */
+$('btnFinPlein').addEventListener('click', function(){ closeModal('ovlFin'); cloreJournee(DB.settings.workHours); });
+$('btnFinReel').addEventListener('click',  function(){ closeModal('ovlFin'); cloreJournee(workedMs(D) / HOUR); });
+$('finSelect').addEventListener('change', function(){
+  if (this.value === '') return;
+  var h = parseFloat(this.value);
+  closeModal('ovlFin'); cloreJournee(h);
+});
 $('btnReopenNo').addEventListener('click', function(){ closeModal('ovlReopen'); actionEnAttente=null; });
 $('btnReopenYes').addEventListener('click', function(){
   closeModal('ovlReopen');
@@ -3821,7 +3981,7 @@ document.addEventListener('click', function(e){
 $('btnSettings').addEventListener('click', function(){
   $('setName').value=DB.settings.name; $('setPerHour').value=DB.settings.perHour; $('setWorkHours').value=DB.settings.workHours;
   $('setPropPerHour').value=DB.settings.propPerHour;
-  $('setSalesMonth').value=DB.settings.salesPerMonth; $('setSalesDay').value=DB.settings.salesPerDay;
+  $('setVph').value=DB.settings.vphCible; $('setSalesDay').value=DB.settings.salesPerDay;
   majIndicesReglages();
   // Ce réglage-là ne vit pas dans nos données : c'est Windows qui le tient.
   // On le lui demande à chaque ouverture, sinon on afficherait un état périmé
@@ -3842,14 +4002,14 @@ function majIndicesReglages(){
   function lu(id){ return parseFloat(String($(id).value).replace(',','.')); }
   var wh=lu('setWorkHours'); if (!(wh>0)) wh=DB.settings.workHours;
   var ph=lu('setPerHour')||0, pp=lu('setPropPerHour')||0;
-  var sm=parseInt($('setSalesMonth').value,10)||0;
+  var vp=lu('setVph')||0;
   var mk=moisKey(Date.now()), jo=joursOuvres(mk), hp=jo*wh;
   $('hintCph').textContent = 'Clôtures par heure — soit '+fmt(ph*wh,1)+' par jour';
   $('hintWh').textContent  = 'Au minimum ' + fmt(wh, 2) + ' h comptées. Au-delà, ton temps réel compte.';
   $('hintPph').textContent = 'Propositions par heure — soit '+Math.round(pp*wh)+' par jour';
-  $('hintVph').textContent = 'VPH attendu '+(hp>0?fmtFixed(sm/hp,3):'—')+' — '+jo+' jours ouvrés × '+fmt(wh,2)+' h ce mois';
+  $('hintVph').textContent = 'Ventes par heure — soit environ '+fmt(vp*hp,0)+' ventes sur un mois complet ('+jo+' jours ouvrés × '+fmt(wh,2)+' h)';
 }
-['setPerHour','setWorkHours','setPropPerHour','setSalesMonth'].forEach(function(id){
+['setPerHour','setWorkHours','setPropPerHour','setVph'].forEach(function(id){
   $(id).addEventListener('input', majIndicesReglages);
 });
 
@@ -3857,12 +4017,12 @@ $('btnSaveSettings').addEventListener('click', function(){
   var ph=parseFloat(String($('setPerHour').value).replace(',','.'));
   var wh=parseFloat(String($('setWorkHours').value).replace(',','.'));
   var pp=parseFloat(String($('setPropPerHour').value).replace(',','.'));
-  var sm=parseInt($('setSalesMonth').value,10), sd=parseInt($('setSalesDay').value,10);
+  var vp=parseFloat(String($('setVph').value).replace(',','.')), sd=parseInt($('setSalesDay').value,10);
   DB.settings.name=$('setName').value.trim().slice(0,30);
   if (ph>0&&ph<=20) DB.settings.perHour=ph;
   if (wh>0&&wh<=14) DB.settings.workHours=wh;
   if (pp>=0&&pp<=20) DB.settings.propPerHour=pp;
-  if (sm>=0&&sm<=500) DB.settings.salesPerMonth=sm;
+  if (vp>=0&&vp<=5) DB.settings.vphCible=vp;
   if (sd>=0&&sd<=50) DB.settings.salesPerDay=sd;
   save(); closeModal('ovlSettings'); renderAll();
   toast('green','⚙','Réglages enregistrés','Objectif du jour : '+fmt(dayGoalClosures(),1)+' clôtures et '+dayGoalProps()+' propositions.');

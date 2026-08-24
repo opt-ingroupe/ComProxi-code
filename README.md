@@ -50,15 +50,21 @@ de notification, les raccourcis clavier et la sauvegarde des données.
 - **Le temps piloté à la main** — trois boutons selon l'état : Démarrer,
   Pause, Reprendre. Les pauses ne sont **jamais** comptées : ni les
   déjeuners, ni les réunions, ni les interruptions.
-  Et une journée terminée compte **7 heures au minimum**, même si le
-  pointage a démarré en retard — c'est ce qui rend le rythme comparable
-  d'un jour à l'autre. Une vraie demi-journée, elle, se déclare au moment
-  de terminer, et compte alors son temps réel.
+  En terminant sa journée, on choisit ce qu'elle compte : les heures
+  réellement pointées, une **journée normale** de 7 heures, ou un nombre
+  qu'on saisit soi-même. C'est là — et nulle part ailleurs — qu'on
+  rattrape une pause oubliée ou une demi-heure restée en dehors.
 - **Deux compteurs pour le mobile** — propositions et ventes signées, avec le
   taux de conversion. Une vente compte aussi comme une proposition — mais un
   abonné qui souscrit **plusieurs forfaits d'un coup** ne compte qu'**une**
   proposition, comme dans le logiciel officiel. Le taux de conversion compte
   donc des abonnés, pas des forfaits : il ne dépasse jamais 100 %.
+- **Une vue du mois qui suit les jours réellement travaillés** — la cible
+  en clôtures, propositions et ventes **grandit à mesure qu'on travaille**,
+  au lieu d'être posée d'avance sur le calendrier. L'application ne peut
+  savoir ni les congés, ni les rotations, ni un jour non travaillé : elle
+  ne suppose donc plus rien, elle constate. Les objectifs se règlent en
+  taux horaires — CPH, PPH et **VPH**.
 - **Un graphique heure par heure**, clôtures et propositions superposées.
 - **De quoi tenir dans la durée** — des badges à décrocher chaque jour et
   chaque mois, en trois niveaux de difficulté, des records personnels et une
