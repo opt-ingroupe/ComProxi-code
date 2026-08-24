@@ -1,7 +1,7 @@
 {
   "name": "comproxi",
   "productName": "ComProxi",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "ComProxi — compteur de journée pour une assistance de proximité : clôtures, rythme horaire et propositions mobiles.",
   "author": "Clément",
   "license": "UNLICENSED",
@@ -9,7 +9,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win"
+    "dist": "electron-builder --win --dir && powershell -NoProfile -ExecutionPolicy Bypass -File ./poser-icone-exe.ps1 -Exe dist/win-unpacked/ComProxi.exe -Ico build/icon.ico && electron-builder --win --prepackaged dist/win-unpacked"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -35,6 +35,8 @@
     },
     "nsis": {
       "artifactName": "ComProxi-Installeur.exe",
+      "installerIcon": "build/installerIcon.ico",
+      "uninstallerIcon": "build/installerIcon.ico",
       "oneClick": true,
       "perMachine": false,
       "createDesktopShortcut": true,

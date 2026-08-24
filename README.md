@@ -104,8 +104,11 @@ minuscule, sans aucune dépendance à l'exécution :
 | `Compteur-Proxi.html` | **toute l'application** — présentation, écrans et calculs dans un seul fichier |
 | `main.js` | l'enveloppe Windows : ouvre la fenêtre, gère la zone de notification |
 | `panneau.html` | le petit panneau coloré de la zone de notification |
+| `preload.js` · `preload-panneau.js` | les deux ponts entre l'enveloppe et les pages |
 | `package.json` | l'empaquetage (electron-builder, cible « nsis » : un installeur) |
-| `build/icon.ico` | l'icône |
+| `build/icon.ico` | l'icône de l'application |
+| `build/installerIcon.ico` | celle de l'installeur, volontairement différente |
+| `poser-icone-exe.ps1` | pose l'icône sur l'exécutable — voir plus bas |
 
 ```bash
 npm install     # une fois
@@ -113,9 +116,21 @@ npm start       # lancer en développement
 npm run dist    # fabriquer dist/ComProxi-Installeur.exe
 ```
 
-La fenêtre tourne en isolation complète (`contextIsolation`, sans
-`nodeIntegration`, sans script de préchargement) : la page ne peut rien faire
-sur la machine hors de sa propre fenêtre.
+La fenêtre tourne en isolation complète : `contextIsolation` activé,
+`nodeIntegration` désactivé. La page et le panneau ne parlent à l'enveloppe
+que par **deux ponts séparés**, qui n'exposent chacun qu'une liste de
+fonctions nommées — aucun accès au système de fichiers, au réseau ni aux
+commandes. La seule chose que le programme touche hors de sa propre fenêtre
+est le réglage « lancer au démarrage de Windows », qui se lit et s'écrit par
+un oui/non.
+
+**Pourquoi la fabrication se fait en trois temps.** `signAndEditExecutable`
+est à `false` : ce réglage contourne un plantage de fabrication, mais il
+coupe aussi l'écriture de l'icône dans `ComProxi.exe`, qui gardait donc
+l'icône par défaut d'Electron. `npm run dist` fabrique donc l'application,
+pose l'icône avec `poser-icone-exe.ps1` — qui appelle les API de ressources
+de Windows, sans outil externe ni droit administrateur —, puis emballe
+l'installeur à partir du résultat.
 
 > **Note** — ce dépôt est une **copie publiée**, recopiée automatiquement
 > depuis un dépôt de travail à chaque nouvelle version. Toute modification
