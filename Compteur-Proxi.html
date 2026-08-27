@@ -61,11 +61,13 @@ input,select{font-family:inherit;font-size:13px}
 .brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .logo{
   width:34px;height:34px;border-radius:9px;flex:0 0 auto;
-  display:grid;place-items:center;
-  background:linear-gradient(150deg,var(--blue-2),var(--blue-dark));
+  display:grid;place-items:center;overflow:hidden;
+  /* ⚠ PLUS DE DÉGRADÉ ICI — retiré le 2026-08-27. L'icône embarquée porte
+     déjà sa propre tuile bleue et ses coins arrondis : en garder un dessous
+     faisait une tuile SUR une tuile. Le relief reste, lui. */
   box-shadow:0 3px 9px -3px rgba(37,99,235,.6);
 }
-.logo svg{display:block}
+.logo img,.logo svg{display:block}
 .brand-txt{display:flex;flex-direction:column;line-height:1.18}
 .brand-txt b{font-size:14px;font-weight:750;letter-spacing:-.01em}
 .brand-txt b span{color:var(--blue)}
@@ -1070,11 +1072,13 @@ textarea.prev{
   <header class="topbar">
     <div class="brand">
       <div class="logo">
-        <svg width="19" height="19" viewBox="0 0 20 20" fill="none">
-          <rect x="2"  y="11" width="4" height="7" rx="1.2" fill="#fff" opacity=".65"/>
-          <rect x="8"  y="7"  width="4" height="11" rx="1.2" fill="#fff" opacity=".85"/>
-          <rect x="14" y="3"  width="4" height="15" rx="1.2" fill="#fff"/>
-        </svg>
+        <!-- ⚠ CE N'EST PAS UN DESSIN APPROCHANT : c'est build/icon.ico lui-meme,
+             son image 64 px, embarquee ici en base64. Motif : l'en-tete portait
+             encore les TROIS BARRES d'origine alors que l'identite est l'anneau
+             depuis la 1.9.0 — et un anneau redessine a la main aurait diverge du
+             vrai fichier au premier retouchage. Pour la changer : reprendre
+             l'image depuis build/icon.ico, jamais la redessiner. -->
+        <img src="data:image/png;base64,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" width="34" height="34" alt="">
       </div>
       <div class="brand-txt">
         <b>Com<span>Proxi</span></b>
@@ -1428,7 +1432,7 @@ textarea.prev{
 <!-- ======================= MODALE RÉGLAGES ======================= -->
 <div class="ovl" id="ovlSettings">
   <div class="modal">
-    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.11.1</span></h3>
+    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.11.2</span></h3>
     <p class="msub">Tout est enregistré sur ce poste uniquement. Rien ne part sur Internet.</p>
     <div class="frow"><label>Prénom<small>Apparaît dans le résumé partagé</small></label><input type="text" id="setName" placeholder="Clément"></div>
     <!-- Les objectifs se règlent en TAUX HORAIRES. Chaque ligne montre
@@ -4058,7 +4062,7 @@ $('btnMaj').addEventListener('click', function(){
   b.disabled = true;
 
   if (b.dataset.etape === 'installer'){
-    note.textContent = 'ComProxi va se fermer pour installer la mise à jour… Si son icône passe derrière le chevron « ^ », refais-la glisser une fois dans la barre.';
+    note.textContent = 'ComProxi va se fermer pour installer la mise à jour…';
     window.comproxi.maj.installer();
     return;
   }
@@ -4071,13 +4075,17 @@ $('btnMaj').addEventListener('click', function(){
       b.disabled = false;
       if (r && r.ok){
         b.dataset.etape = 'installer'; b.textContent = 'Installer maintenant';
-        /* ⚠ L'AVERTISSEMENT DE L'ICÔNE SE LIT ICI, et non à l'étape suivante :
-           après le clic sur « Installer », l'application se ferme aussitôt et
-           plus personne ne lit l'écran. Motif : chaque mise à jour efface le
-           dossier de l'application, et Windows 11 oublie alors qu'on avait
-           épinglé son icône — il la renvoie derrière le chevron. Ce n'est pas
-           réparable depuis l'application, on le DIT donc. */
-        note.textContent = 'Version téléchargée. ComProxi se fermera et se rouvrira tout seul. ⚠ Ensuite, son icône peut être retournée derrière le chevron « ^ » de la barre des tâches : refais-la glisser une fois, Windows oublie ce réglage quand le fichier est remplacé.';
+        /* ⚠ CE MESSAGE SE LIT ICI, et non à l'étape suivante : après le clic
+           sur « Installer », l'application se ferme aussitôt et plus personne
+           ne lit l'écran.
+           ⚠ IL A ÉTÉ CORRIGÉ LE 2026-08-27, LE JOUR MÊME OÙ IL A ÉTÉ ÉCRIT.
+           Il annonçait que l'icône repartirait se cacher derrière le chevron.
+           C'ÉTAIT FAUX PAR CE CHEMIN-LÀ : quand c'est le bouton qui met à jour,
+           l'installeur RENOMME les fichiers de côté au lieu de les supprimer,
+           donc Windows ne perd ni l'épinglage ni le démarrage automatique —
+           constaté par Clément sur son poste. C'est la réinstallation À LA MAIN
+           qui efface pour de bon. Le message dit donc la règle, pas la peur. */
+        note.textContent = 'Version téléchargée. ComProxi se fermera et se rouvrira tout seul, en gardant son icône épinglée et ton lancement au démarrage. ⚠ C\'est le seul bon chemin : réinstaller à la main depuis le fichier téléchargé ferait oublier ces réglages à Windows.';
       } else {
         b.dataset.etape = ''; b.textContent = 'Réessayer';
         note.textContent = 'Le téléchargement a échoué. ' + messageReseau(r);

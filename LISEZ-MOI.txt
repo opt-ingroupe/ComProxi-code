@@ -32,7 +32,7 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
   elle se réduit dans la zone de notification, en bas à droite
   (à côté de l'horloge), et le compteur continue de tourner.
 
-• Sur son icône (le petit logo bleu à barres), trois gestes :
+• Sur son icône (le petit anneau bleu), trois gestes :
       CLIC          → ouvre le panneau ; un second clic le referme.
                       Il tient en trois colonnes :
                       clôtures, propositions, ventes. Chacune porte
@@ -110,26 +110,50 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
 5. RÉGLAGES
 ──────────────────────────────────────────────────────────────
 • L'engrenage ⚙ en haut à droite : prénom, CPH attendu,
-  heures d'une journée, PPH attendu, ventes attendues par
-  mois, ventes idéales par jour.
+  heures d'une journée, PPH attendu, VPH attendu, ventes
+  idéales par jour.
 
-• LES HEURES D'UNE JOURNÉE SONT UN PLANCHER : si tu pointes
-  moins de 7 h, l'application en compte quand même 7. Si tu
-  dépasses, c'est ton temps réel qui compte, et ton objectif
-  du jour monte avec lui.
-  Tu n'as donc pas à te soucier de tes pauses : elles ne sont
-  jamais comptées, et démarrer le pointage avec dix minutes
-  de retard ne change rien à ta journée.
+• C'EST TOI QUI DIS CE QUE COMPTE TA JOURNÉE. Quand tu cliques
+  « ■ Terminer », l'application pose TOUJOURS la question, et
+  elle a trois réponses — chaque bouton porte son chiffre :
+      → « Compter mes 8h30 pointées » : ton temps réel, tel quel.
+      → « Journée normale » (le bouton bleu) : 7 h.
+      → un sélecteur au quart d'heure, pour saisir toi-même.
+  C'est LÀ, et nulle part ailleurs, que tu rattrapes une pause
+  oubliée ou une demi-heure restée en dehors du pointage.
 
-• LA VRAIE DEMI-JOURNÉE, ELLE, SE DÉCLARE : quand tu cliques
-  « ■ Terminer » avec moins de 7 h au compteur, l'application
-  demande si c'était une journée normale ou une journée
-  écourtée. « Écourtée » compte ton temps réel et abaisse
-  l'objectif du jour d'autant — c'est ce qu'il faut choisir
-  pour un après-midi de congé, pas pour un oubli de pointage.
+• Si tu OUBLIES de terminer ta journée, l'application compte
+  7 h au minimum. Tu n'as donc pas à courir après le pointage :
+  démarrer avec dix minutes de retard ne te pénalise pas.
+
+• Ton objectif du jour suit ce que tu as déclaré : 8 h 30
+  comptées demandent 29,8 clôtures, une journée de 7 h en
+  demande 24,5.
 
 • Chaque réglage affiche en dessous ce que ça donne PAR JOUR,
   pour que tu vérifies d'un coup d'œil que tu as tapé le
   bon chiffre.
+
+──────────────────────────────────────────────────────────────
+6. LES MISES À JOUR
+──────────────────────────────────────────────────────────────
+• Dans les Réglages ⚙, un bouton « Vérifier » demande à GitHub
+  s'il existe une version plus récente, la télécharge et
+  l'installe. ComProxi se ferme et se rouvre tout seul.
+
+• RIEN NE PART TOUT SEUL : pas de vérification au démarrage,
+  pas de minuteur, et AUCUNE de tes données ne sort. La
+  question posée est « quelle est la dernière version ? »,
+  rien d'autre.
+
+• ⚠ METS TOUJOURS À JOUR PAR CE BOUTON, jamais en
+  retéléchargeant l'installeur à la main. Par le bouton,
+  Windows garde ton icône épinglée dans la barre des tâches
+  et ton lancement au démarrage. En réinstallant à la main,
+  il les oublie et tu dois les remettre.
+
+• Si le bouton ne répond pas, c'est que ton réseau n'atteint
+  pas GitHub. Ce n'est pas grave : TOUT LE RESTE fonctionne
+  hors ligne, comme d'habitude.
 
 Bonne journée, et bonnes clôtures !

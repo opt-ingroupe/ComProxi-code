@@ -68,9 +68,12 @@ de notification, les raccourcis clavier et la sauvegarde des données.
 - **Des mises à jour à la demande** — un bouton dans les Réglages dit s'il
   existe une version plus récente, la télécharge et l'installe. Rien ne part
   tout seul : l'application ne se connecte que si vous le lui demandez.
-  *Après une mise à jour, Windows peut renvoyer l'icône derrière le chevron
-  « ^ » de la barre des tâches : il oublie ce réglage quand le fichier de
-  l'application est remplacé. Il suffit de la refaire glisser une fois.*
+  **Mets toujours à jour par ce bouton**, jamais en retéléchargeant
+  l'installeur à la main : par le bouton, Windows garde ton icône épinglée
+  dans la barre des tâches et ton lancement au démarrage ; en réinstallant à
+  la main, il les oublie. *L'installeur lancé par l'application met les
+  anciens fichiers de côté au lieu de les supprimer — c'est toute la
+  différence.*
 - **Un graphique heure par heure**, clôtures et propositions superposées.
 - **De quoi tenir dans la durée** — des badges à décrocher chaque jour et
   chaque mois, en trois niveaux de difficulté, des records personnels et une
@@ -151,9 +154,11 @@ oui/non ; et, depuis la 1.11.0, la **vérification des mises à jour**.
 actif, l'enveloppe lit désormais elle-même la valeur du registre, avec la
 commande `reg query`. C'est **la même** valeur qu'elle écrivait déjà, et rien
 d'autre n'est lu — mais autant le dire, puisque cette page énumère ce que le
-programme touche. Motif : chaque mise à jour efface puis recrée le dossier de
-l'application, et la comparaison de chemin au caractère près faisait alors
-paraître le réglage désactivé **alors qu'il fonctionnait toujours**.
+programme touche. Motif : une réinstallation à la main efface puis recrée le
+dossier de l'application, et la comparaison de chemin au caractère près
+faisait alors paraître le réglage désactivé **alors qu'il fonctionnait
+toujours**. C'est un filet, pas un correctif miracle : par le bouton de mise
+à jour, le chemin ne bouge pas.
 
 **Sur les mises à jour, et c'est le seul appel réseau de l'application.**
 ComProxi ne se connecte à rien tant que personne ne clique. Il n'y a aucune
