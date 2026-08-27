@@ -267,9 +267,60 @@ if (!gotLock) {
   function optionsDemarrage() {
     return { path: cheminExecutable(), args: ['--discret'] };
   }
+
+  // ⚠ POURQUOI ON NE SE CONTENTE PAS D'ELECTRON — corrigé le 2026-08-27.
+  // Electron répond « cochée » en comparant le chemin inscrit dans Windows
+  // AU CARACTÈRE PRÈS avec le sien. Or chaque mise à jour EFFACE le dossier
+  // de l'application (`RMDir /r $INSTDIR`, dans le désinstalleur) puis le
+  // recrée : rien ne garantit qu'il soit réécrit avec la même casse.
+  // Une majuscule de différence, et la case repassait en gris ALORS QUE
+  // L'ENTRÉE ÉTAIT TOUJOURS LÀ et fonctionnait. Constaté par Clément sur
+  // tous les postes après la 1.11.0.
+  // ⚠ Ce qui NE change PAS : le réglage vit dans Windows et NULLE PART
+  // ailleurs. On ne mémorise rien de notre côté — on lit mieux, c'est tout.
+  const CLE_RUN = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+  const NOM_RUN = 'fr.comproxi.app';   // le nom sous lequel Electron range l'entrée
+
+  // La valeur telle que Windows la contient, ou null si elle est absente.
+  // On lit en latin1 : le chemin peut contenir un prénom accentué, et on ne
+  // cherche de toute façon qu'à savoir si la valeur EXISTE.
+  function valeurDemarrageBrute() {
+    try {
+      const sortie = require('child_process').execFileSync(
+        'reg', ['query', CLE_RUN, '/v', NOM_RUN],
+        { windowsHide: true, timeout: 4000, encoding: 'latin1' });
+      const m = String(sortie).match(/REG_[A-Z_]+\s+(.+)/);
+      return m ? m[1].trim() : null;
+    } catch (e) {
+      return null;   // la commande échoue quand la valeur n'existe pas
+    }
+  }
+
+  // Trois réponses, et pas deux : « exact » (Electron reconnaît le chemin),
+  // « autre » (l'entrée est là mais écrite autrement — typiquement après une
+  // mise à jour), « absent » (il n'y a rien). NE RÉPARE RIEN : c'est une
+  // lecture pure, sans quoi éteindre l'interrupteur le rallumerait aussitôt.
+  function demarrageInscrit() {
+    try {
+      if (app.getLoginItemSettings(optionsDemarrage()).openAtLogin) return 'exact';
+    } catch (e) { /* on retombe sur la lecture brute */ }
+    return valeurDemarrageBrute() ? 'autre' : 'absent';
+  }
+
   ipcMain.handle('comproxi:demarrage-lire', () => {
     try {
-      return { ok: true, actif: app.getLoginItemSettings(optionsDemarrage()).openAtLogin, chemin: cheminExecutable() };
+      const etat = demarrageInscrit();
+      let repare = false;
+      // L'entrée existe mais ne s'écrit plus comme notre chemin du jour :
+      // on la remet d'aplomb. Le démarrage marchait déjà ; ce qu'on répare,
+      // c'est qu'il continue de marcher et que la case cesse de mentir.
+      if (etat === 'autre') {
+        try {
+          app.setLoginItemSettings(Object.assign({ openAtLogin: true }, optionsDemarrage()));
+          repare = true;
+        } catch (e) { /* tant pis : on répond quand même « actif », ce qui est vrai */ }
+      }
+      return { ok: true, actif: etat !== 'absent', repare, chemin: cheminExecutable() };
     } catch (e) {
       return { ok: false, erreur: String(e && e.message || e) };
     }
@@ -279,7 +330,9 @@ if (!gotLock) {
       app.setLoginItemSettings(Object.assign({ openAtLogin: !!actif }, optionsDemarrage()));
       // On relit plutôt que de faire confiance : c'est Windows qui décide,
       // et une stratégie d'entreprise peut refuser l'écriture en silence.
-      const relu = app.getLoginItemSettings(optionsDemarrage()).openAtLogin;
+      // ⚠ La relecture est TOLÉRANTE elle aussi : sans ça, décocher aurait
+      // paru échouer chaque fois que le chemin inscrit différait du nôtre.
+      const relu = demarrageInscrit() !== 'absent';
       return { ok: relu === !!actif, actif: relu, chemin: cheminExecutable() };
     } catch (e) {
       return { ok: false, erreur: String(e && e.message || e) };

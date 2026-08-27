@@ -1428,7 +1428,7 @@ textarea.prev{
 <!-- ======================= MODALE RÉGLAGES ======================= -->
 <div class="ovl" id="ovlSettings">
   <div class="modal">
-    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.11.0</span></h3>
+    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.11.1</span></h3>
     <p class="msub">Tout est enregistré sur ce poste uniquement. Rien ne part sur Internet.</p>
     <div class="frow"><label>Prénom<small>Apparaît dans le résumé partagé</small></label><input type="text" id="setName" placeholder="Clément"></div>
     <!-- Les objectifs se règlent en TAUX HORAIRES. Chaque ligne montre
@@ -1895,6 +1895,19 @@ function vphVise(){ return DB.settings.vphCible; }
    réel qui faisait dire à la vue Mois « objectif tenu » et « en retard »
    en même temps. */
 function ventesMoisComplet(mk){ return DB.settings.vphCible * heuresPrevues(mk); }
+
+/* ⚠ UNE VENTE EST ENTIÈRE — la cible de ventes s'AFFICHE arrondie AU-DESSUS.
+   Demandé par Clément le 2026-08-27, et son argument tranche : « on ne peut
+   pas faire 1,5 vente ; si le réel attendu est 7,4 et qu'on arrondit à 8, on
+   est sûr et certain ». Le nombre affiché est donc celui qu'il faut ATTEINDRE
+   pour être certainement au niveau — jamais un nombre à virgule, que le
+   lecteur devrait convertir de tête.
+   ⚠ CETTE FONCTION NE SERT QU'À AFFICHER. Les verdicts — la couleur, l'écart,
+   la barre, les badges — continuent de se calculer sur la valeur EXACTE.
+   Arrondir ce qui juge déplacerait un seuil sans que personne ne le voie.
+   ⚠ La tolérance n'est pas une coquetterie : 0,07 × 100 h vaut
+   7.000000000000001 en machine, et Math.ceil() seul en ferait 8. */
+function ventesAttendues(v){ return Math.ceil(v - 1e-9); }
 
 function statsMois(mk){
   var s={ closures:0, proposals:0, sales:0, signees:0, ms:0, msReel:0, href:0, jours:0, cles:[] };
@@ -2558,8 +2571,8 @@ function addProposal(sold){
   var hitMin=(n===pmin), hitBadge=(n===pbadge);
   save(); checkBadges(); renderAll();
   if (sold){
-    var mk=moisKey(Date.now()), sm=statsMois(mk);
-    toast('amber','💰','Vente signée !', sm.sales+' ce mois-ci, pour '+fmt(sm.cibleV,1)+' attendues a ce stade. Conversion du jour : '+convTxt()+'.');
+    var mk=moisKey(Date.now()), sm=statsMois(mk), vA=ventesAttendues(sm.cibleV);
+    toast('amber','💰','Vente signée !', sm.sales+' ce mois-ci, pour '+vA+' '+accord(vA,'attendue','attendues')+' à ce stade. Conversion du jour : '+convTxt()+'.');
   }
   if (hitMin){ burst(100); toast('green','📱','PPH attendu tenu', pmin+' propositions, soit '+fmt(DB.settings.propPerHour,2)+' par heure. C’est ce qu’on te demande.'); }
   if (hitBadge) toast('green','📶','Journée pleine', pbadge+' propositions — une moitié de plus que l’attendu.');
@@ -2594,8 +2607,8 @@ function ajouterForfait(){
   var nb = D.proposals[i].ventes;
   pulse('btnForfait'); floatGain('+1 forfait', $('btnForfait'), 'var(--amber)'); ding('sale'); burst(70);
   save(); checkBadges(); renderAll();
-  var mk=moisKey(Date.now()), sm=statsMois(mk);
-  toast('amber','📶','Forfait ajouté', 'Cet abonné en a pris '+nb+'. '+sm.sales+' vente'+(sm.sales>1?'s':'')+' ce mois-ci, pour '+fmt(sm.cibleV,1)+' attendues a ce stade, et la proposition reste unique.');
+  var mk=moisKey(Date.now()), sm=statsMois(mk), vA=ventesAttendues(sm.cibleV);
+  toast('amber','📶','Forfait ajouté', 'Cet abonné en a pris '+nb+'. '+sm.sales+' vente'+(sm.sales>1?'s':'')+' ce mois-ci, pour '+vA+' '+accord(vA,'attendue','attendues')+' à ce stade, et la proposition reste unique.');
 }
 /* ⚠ LA CONVERSION SE CALCULE SUR LES ABONNÉS, PAS SUR LES FORFAITS —
    2026-08-23. Trois forfaits vendus à un seul abonné, c'est 100 % de
@@ -2913,7 +2926,7 @@ function renderCounters(){
     label: 'Conversion', taux: convTxt(), cible: 'sur ' + pr + ' proposition' + (pr > 1 ? 's' : ''),
     ecart: demarree ? ecartTxt(eV, 'vente', 'ventes') : '—',
     fait: sa >= sg,
-    note: sm.sales + ' / ' + fmt(sm.cibleV, 1) + ' ventes ce mois'
+    note: sm.sales + ' / ' + ventesAttendues(sm.cibleV) + ' ventes ce mois'
   });
 
   $('btnUndoClo').disabled  = (cl === 0);
@@ -3087,7 +3100,7 @@ function renderResume(){
   if (vueActive==='jour'){
     var sm=statsMois(moisKey(Date.now()));
     $('vueResume').innerHTML = sm.actif
-      ? 'Ce mois-ci : <b>CPH '+fmtFixed(sm.cph,2)+'</b> · <b>PPH '+fmtFixed(sm.pph,2)+'</b> · <b>'+sm.sales+'/'+fmt(sm.cibleV,1)+'</b> ventes, sur '+sm.jours+' jour'+(sm.jours>1?'s':'')+'.'
+      ? 'Ce mois-ci : <b>CPH '+fmtFixed(sm.cph,2)+'</b> · <b>PPH '+fmtFixed(sm.pph,2)+'</b> · <b>'+sm.sales+'/'+ventesAttendues(sm.cibleV)+'</b> ventes, sur '+sm.jours+' jour'+(sm.jours>1?'s':'')+'.'
       : 'Ce mois-ci : aucune journée enregistrée pour l’instant.';
   } else {
     var sa=salesOf(D), w=msComptes(D);
@@ -3120,7 +3133,12 @@ function renderMois(){
   var cibleC = s.cibleC, cibleP = s.cibleP, cibleV = s.cibleV;
   var resteC = Math.max(0, cibleC - s.closures);
   var resteP = Math.max(0, cibleP - s.proposals);
-  var resteV = Math.max(0, cibleV - s.sales);
+  /* ⚠ LE RESTE SE DÉDUIT DE LA CIBLE AFFICHÉE, pas de la valeur exacte —
+     sinon l'écran dirait « 4 / 8 » et « il te manque 3,4 ventes » dans le
+     même bloc. Le verdict ne bouge pas pour autant : les ventes sont des
+     nombres entiers, donc « sales >= cible » et « sales >= arrondi
+     au-dessus » sont vrais exactement dans les mêmes cas. */
+  var resteV = Math.max(0, ventesAttendues(cibleV) - s.sales);
   var moisComplet = ventesMoisComplet(mk);
 
   /* La phrase du mois porte sur les VENTES — le repère que Clément suit.
@@ -3206,7 +3224,7 @@ function renderMois(){
 
   majBloc('mSale', {
     etat: etatDe(s.actif ? s.sales - cibleV : 0, uV, s.actif),
-    n: s.sales, obj: '/ ' + fmt(cibleV, 1) + ' à ce stade',
+    n: s.sales, obj: '/ ' + ventesAttendues(cibleV) + ' à ce stade',
     valN: s.sales, cibleN: cibleV,
     taux: fmtFixed(s.vph, 3), cible: 'cible ' + fmtFixed(vphVise(), 3),
     ecart: ecartTxt(s.actif ? s.sales - cibleV : 0, 'vente', 'ventes'),
@@ -3460,6 +3478,20 @@ function blocJournees(){
   /* Le TOTAL, collé en bas du cadre : il reste sous les yeux quel que soit
      le défilement. Les heures sont les heures POINTÉES (plancher de 7 h
      par journée), comme partout ailleurs sur le mois. */
+  /* ⚠ LA CIBLE DE VENTES PASSE PAR ventesAttendues() — ce n'est plus un
+     nombre entier de nature. Jusqu'à la 1.10.0 ce dénominateur valait
+     salesPerMonth, donc 10, et s'écrivait tel quel : « 8 / 10 ». Depuis que
+     la cible du mois se déduit des HEURES TRAVAILLÉES (vphCible × href),
+     c'est un nombre à virgule — inséré brut, il s'est affiché pendant toute
+     la 1.11.0 « 4 / 1.5326198805555558 », sur tous les postes.
+     ⚠ Et c'est bien la cible COURANTE, jamais ventesMoisComplet : cette
+     cellule vit dans le tableau dont la colonne « Résultat » juge, et
+     opposer un chiffre de calendrier à des heures réelles est exactement
+     le défaut refermé le 2026-08-24. */
+  var cibleVTxt = String(ventesAttendues(cibleV));
+  var cibleVTitre = cibleVTxt+' '+accord(cibleVTxt, 'vente attendue', 'ventes attendues')+
+    ' à ce stade — VPH '+fmtFixed(DB.settings.vphCible,3)+' × '+fmtDurShort(s.ms)+
+    ' comptées, soit '+fmt(cibleV,2)+' arrondi au-dessus';
   var tot = '<tr class="tr-tot">'+
     '<td><b>Total — '+esc(moisLong(mk))+'</b></td>'+
     '<td class="ta-r num">'+s.closures+'</td>'+
@@ -3467,7 +3499,7 @@ function blocJournees(){
     '<td class="ta-r num">'+fmtDurShort(s.ms)+'</td>'+
     '<td class="ta-r num">'+s.proposals+'</td>'+
     '<td class="ta-r num">'+fmtFixed(s.pph,2)+'</td>'+
-    '<td class="ta-r num c-cum">'+s.sales+' / '+cibleV+'</td>'+
+    '<td class="ta-r num c-cum" title="'+esc(cibleVTitre)+'">'+s.sales+' / '+cibleVTxt+'</td>'+
     '<td class="ta-c">'+okDays+' / '+keys.length+'</td>'+
   '</tr>';
   return top+'<div class="tbl-scroll"><table><thead><tr>'+
@@ -3711,7 +3743,7 @@ function teamsSummary(){
   lines.push('✅ Clôtures : '+cl+' / '+fmt(goal,1)+'  (CPH '+fmtFixed(r,2)+' '+(r>=DB.settings.perHour?'✔️':'⚠️')+')');
   lines.push('📱 Propositions : '+pr+' / '+pmin+'  (PPH '+fmtFixed(pph,2)+' '+(pph>=DB.settings.propPerHour?'✔️':'⚠️')+')');
   lines.push('💰 Ventes : '+sa+(pr?'  (conversion '+Math.round(propsSignees(D)/pr*100)+'%)':''));
-  if (sm.actif) lines.push('📅 Le mois : CPH '+fmtFixed(sm.cph,2)+' · PPH '+fmtFixed(sm.pph,2)+' · VPH '+fmtFixed(sm.vph,3)+'  ('+sm.sales+'/'+fmt(sm.cibleV,1)+' ventes)');
+  if (sm.actif) lines.push('📅 Le mois : CPH '+fmtFixed(sm.cph,2)+' · PPH '+fmtFixed(sm.pph,2)+' · VPH '+fmtFixed(sm.vph,3)+'  ('+sm.sales+'/'+ventesAttendues(sm.cibleV)+' ventes)');
   var bh=bestHourOf(D); if (bh) lines.push('🔥 Meilleure heure : '+bh+' clôtures');
   /* La ligne « Niveau … XP » vivait ici. Retirée le 2026-08-22 avec les
      points ; les badges du jour la remplacent — ils disent quelque chose
@@ -3869,7 +3901,7 @@ function publierAuTray(){
     moisPph      : fmtFixed(sm.pph, 2),
     moisVph      : fmtFixed(sm.vph, 3),
     moisVentes   : sm.sales,
-    moisCible    : fmt(sm.cibleV, 1)
+    moisCible    : ventesAttendues(sm.cibleV)
   });
 }
 
@@ -4026,7 +4058,7 @@ $('btnMaj').addEventListener('click', function(){
   b.disabled = true;
 
   if (b.dataset.etape === 'installer'){
-    note.textContent = 'ComProxi va se fermer pour installer la mise à jour…';
+    note.textContent = 'ComProxi va se fermer pour installer la mise à jour… Si son icône passe derrière le chevron « ^ », refais-la glisser une fois dans la barre.';
     window.comproxi.maj.installer();
     return;
   }
@@ -4039,7 +4071,13 @@ $('btnMaj').addEventListener('click', function(){
       b.disabled = false;
       if (r && r.ok){
         b.dataset.etape = 'installer'; b.textContent = 'Installer maintenant';
-        note.textContent = 'Version téléchargée. ComProxi se fermera et se rouvrira tout seul.';
+        /* ⚠ L'AVERTISSEMENT DE L'ICÔNE SE LIT ICI, et non à l'étape suivante :
+           après le clic sur « Installer », l'application se ferme aussitôt et
+           plus personne ne lit l'écran. Motif : chaque mise à jour efface le
+           dossier de l'application, et Windows 11 oublie alors qu'on avait
+           épinglé son icône — il la renvoie derrière le chevron. Ce n'est pas
+           réparable depuis l'application, on le DIT donc. */
+        note.textContent = 'Version téléchargée. ComProxi se fermera et se rouvrira tout seul. ⚠ Ensuite, son icône peut être retournée derrière le chevron « ^ » de la barre des tâches : refais-la glisser une fois, Windows oublie ce réglage quand le fichier est remplacé.';
       } else {
         b.dataset.etape = ''; b.textContent = 'Réessayer';
         note.textContent = 'Le téléchargement a échoué. ' + messageReseau(r);
