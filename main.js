@@ -346,11 +346,22 @@ if (!gotLock) {
   // à personne : zéro fetch, zéro requête, mesuré. Ce n'est plus vrai,
   // et il faut pouvoir le dire honnêtement si l'informatique le demande.
   //
+  // ⚠ CE BLOC DISAIT « AUCUNE vérification automatique. Pas au démarrage,
+  // pas sur minuteur », et que cela permettait d'écrire « elle ne se
+  // connecte que si vous le demandez ». CE N'EST PLUS VRAI depuis le
+  // 2026-08-28 : la page interroge ce même canal AU DÉMARRAGE, au plus une
+  // fois par jour, pour signaler qu'une version existe.
+  // Verrou levé par Clément, et son motif d'origine est caduc : le bouton
+  // seul avait été choisi pour RÉPONDRE à une inconnue — le réseau de
+  // l'entreprise laisse-t-il passer GitHub ? —, constatée résolue le
+  // 2026-08-27 depuis les postes des collègues.
+  //
   // CE QUI ENCADRE CET APPEL, et qui ne doit pas être « simplifié » :
-  //   1. AUCUNE vérification automatique. Pas au démarrage, pas sur
-  //      minuteur. L'appel n'a lieu que si l'utilisateur clique dans les
-  //      Réglages. C'est ce qui permet d'écrire « elle ne se connecte que
-  //      si vous le demandez » — une phrase qui doit rester vraie.
+  //   1. On PRÉVIENT, on n'installe pas. La vérification du démarrage ne
+  //      fait qu'AFFICHER un bandeau ; le téléchargement puis
+  //      l'installation restent deux clics volontaires dans les Réglages.
+  //      ⚠ Et son échec est MUET côté page : un poste sans réseau ne voit
+  //      rien du tout. Ne jamais transformer ça en message d'erreur.
   //   2. autoDownload = false : savoir qu'une version existe ne la
   //      télécharge pas. Le téléchargement est un second clic.
   //   3. AUCUNE donnée ne sort. On demande « quelle est la dernière

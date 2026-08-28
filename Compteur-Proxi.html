@@ -303,10 +303,20 @@ input,select{font-family:inherit;font-size:13px}
    Géométrie déterministe : zone de tracé de hauteur fixe (--plot)
    au-dessus d'une ligne de libellés fixe (--lblh). TROIS barres par
    heure : clôtures (bleu), propositions (vert) et ventes signées (ambre).
-   La barre verte ne compte QUE les propositions non signées : une vente
-   reste une proposition dans les compteurs, mais la faire monter dans les
-   deux barres à la fois rendrait le graphique illisible. Vert + ambre =
-   le total des propositions de l'heure. */
+   ⚠ RÉÉCRIT LE 2026-08-28. Ce commentaire disait : « la barre verte ne
+   compte QUE les propositions non signées […] vert + ambre = le total des
+   propositions de l'heure ». La règle a changé, ET l'égalité était fausse
+   depuis la 1.7.0 — l'ambre compte des FORFAITS, le vert comptait des
+   ABONNÉS : trois forfaits d'un même abonné donnaient 0 + 3 pour UNE
+   proposition.
+   Depuis, chaque barre compte UNE SEULE grandeur :
+     bleu  = clôtures ;
+     vert  = TOUTES les propositions, signées comprises — il vaut donc
+             exactement le compteur « Propositions » de l'écran ;
+     ambre = les forfaits vendus.
+   Une vente fait monter le vert ET l'ambre : c'est voulu, une vente EST
+   une proposition. Les barres sont CÔTE À CÔTE, jamais empilées — aucune
+   hauteur n'est donc faussée par ce recouvrement. */
 .chart{
   --plot:150px; --lblh:20px; --ptop:16px;
   position:relative;height:186px;padding-top:var(--ptop);
@@ -571,8 +581,10 @@ input,select{font-family:inherit;font-size:13px}
 .b-sale{background:linear-gradient(160deg,var(--amber-2),var(--amber)); box-shadow:0 5px 15px -5px rgba(232,147,12,.72)}
 
 /* Chaque catégorie a SON annuler : un seul bouton commun obligeait à
-   deviner ce qu'il allait retirer. Le raccourci A, lui, ne change pas —
-   il reste « annuler la dernière action », toutes catégories confondues. */
+   deviner ce qu'il allait retirer.
+   ⚠ Ce commentaire ajoutait « le raccourci A, lui, ne change pas » :
+   faux depuis le 2026-08-28, la touche A n'existe plus. Il n'y a donc
+   plus d'annulation « toutes catégories confondues » nulle part. */
 .cat-pied{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 15px 0;min-height:22px}
 .cat-note{font-size:10.5px;color:var(--txt-3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cat-undo{
@@ -922,6 +934,11 @@ tbody tr:hover{background:var(--panel-2)}
    l'événement. C'est la même distinction que les annuler par catégorie. */
 .jrow .jdel--dev{font-size:11px}
 .jrow .jdel--dev:hover{background:var(--green-soft);color:var(--green-dark);border-color:var(--green)}
+/* « ↥ » rattache la vente à la précédente (2026-08-28). Il vire à l'ambre
+   au survol, la couleur des ventes, là où « ↓ » vire au vert, la couleur
+   des propositions : chacun se teinte de ce qu'il PRODUIT. */
+.jrow .jdel--rat{font-size:11px}
+.jrow .jdel--rat:hover{background:var(--amber-soft);color:var(--amber-dark);border-color:var(--amber)}
 .jrow .jacts{display:flex;gap:4px;flex:0 0 auto}
 /* Le choix de la journée lue par le Journal. Il ne parlait que
    d'aujourd'hui ; il suit désormais le mois affiché. */
@@ -1008,8 +1025,270 @@ textarea.prev{
 @media (max-width:560px){ .modal-actions--trois{flex-direction:column} }
 .danger-zone{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .danger-zone .dz-t{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
-.sc-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.sc{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);font-size:12px}
+/* ==================== LE TUTORIEL ====================
+   Il REMPLACE la modale « Comment ça marche » (2026-08-28), elle-même
+   provisoire depuis le retrait des raccourcis clavier le matin du même
+   jour. Objectif donné par Clément : que quelqu'un qui télécharge
+   l'application pour la première fois comprenne comment elle marche.
+
+   DEUX FORMES, ET LE PARTAGE N'EST PAS ARBITRAIRE :
+
+   1. Pour ce qui vit DANS la page — les onglets, les trois blocs, le
+      Journal —, le guide fait une VISITE GUIDÉE de l'application RÉELLE :
+      il change d'onglet, découpe un trou dans le voile autour du VRAI
+      bouton, et pose une bulle à côté. Ce qui est montré est donc juste
+      PAR CONSTRUCTION et ne peut pas rouiller : si le bouton se déplace,
+      le trou se déplace avec lui — il est calculé à l'instant même.
+      C'est le motif pour lequel il n'y a AUCUNE capture d'écran ici :
+      une image vieillit en silence, ce projet l'a déjà payé deux fois
+      (le README resté deux versions en arrière, les « sept onglets »).
+
+   2. Le panneau de la zone de notification est une FENÊTRE WINDOWS
+      SÉPARÉE : la page ne peut pas se montrer une fenêtre qui n'est pas
+      la sienne. Il est donc DESSINÉ, et le geste s'y joue tout seul.
+      ⚠ CE DESSIN EST UNE COPIE DE panneau.html. Si le panneau change —
+      une colonne, un bouton, une entrée du menu —, le dessin ment sans
+      que rien ne le signale. Dette assumée, inscrite en dossier ouvert
+      le jour de la livraison. La seule alternative était de ne rien
+      montrer du tout, ce qui laissait le geste le plus utilisé de
+      l'application sans explication.
+
+   ⚠ AUCUNE ÉTAPE N'ÉCRIT LA MOINDRE DONNÉE. Le guide ne compte rien, ne
+   démarre pas le chronomètre, ne touche à aucun réglage : il change de
+   vue et il éclaire, c'est tout. Et le voile couvre l'écran entier —
+   un clic ne peut donc pas atteindre un vrai bouton à travers un trou.
+   C'est la même prudence que le retrait des raccourcis : rien ne doit
+   pouvoir créer un événement faux en silence. */
+.tuto{position:fixed;inset:0;z-index:86;display:none}
+.tuto.open{display:block}
+/* Le voile ne reçoit aucun clic : c'est le conteneur .tuto qui les avale
+   tous. Sans ça, un trou de masque laisserait passer le clic vers le
+   vrai bouton qu'il éclaire. */
+.tuto-voile{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+/* Les trous et leurs cadres GLISSENT d'une étape à l'autre. x/y/width/
+   height sont des propriétés CSS animables sur un <rect> : c'est ce qui
+   donne le déplacement continu du projecteur, et ce qui fait comprendre
+   qu'on parle d'un autre endroit de la même page. */
+.tuto-trou,.tuto-cadre{
+  transition:x .34s cubic-bezier(.3,.85,.25,1),y .34s cubic-bezier(.3,.85,.25,1),
+             width .34s cubic-bezier(.3,.85,.25,1),height .34s cubic-bezier(.3,.85,.25,1),
+             opacity .2s ease;
+}
+.tuto-cadre{fill:none;stroke:#FFFFFF;stroke-width:2;opacity:.92}
+/* À l'ouverture, et pendant un défilement, on coupe l'animation : sinon
+   le projecteur poursuit la page avec un temps de retard. */
+.tuto.sans-anim .tuto-trou,.tuto.sans-anim .tuto-cadre,.tuto.sans-anim .tuto-bulle{transition:none}
+
+.tuto-bulle{
+  position:fixed;left:0;top:0;
+  width:min(400px,calc(100vw - 26px));
+  max-height:calc(100vh - 20px);overflow-y:auto;
+  background:var(--panel);border:1px solid var(--line-2);border-radius:15px;
+  padding:14px 16px 12px;
+  box-shadow:0 2px 6px rgba(23,32,46,.14),0 26px 64px -22px rgba(23,32,46,.55);
+  transition:left .34s cubic-bezier(.3,.85,.25,1),top .34s cubic-bezier(.3,.85,.25,1);
+}
+/* Les étapes sans cible — l'accueil, et les trois du panneau dessiné —
+   se posent au centre : il n'y a rien à désigner, donc rien à côtoyer. */
+.tuto-bulle--centre{
+  width:min(468px,calc(100vw - 26px));
+  left:50% !important;top:50% !important;transform:translate(-50%,-50%);
+}
+.tuto-fleche{
+  position:absolute;width:12px;height:12px;background:var(--panel);
+  border-left:1px solid var(--line-2);border-top:1px solid var(--line-2);
+  transform:rotate(45deg);display:none;
+}
+.tuto-bulle[data-fleche="haut"] .tuto-fleche{display:block;top:-7px}
+.tuto-bulle[data-fleche="bas"]  .tuto-fleche{display:block;bottom:-7px;transform:rotate(225deg)}
+.tuto-oeil{
+  font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--blue);display:flex;gap:7px;align-items:center;margin-bottom:3px;
+}
+.tuto-oeil .tuto-num{color:var(--txt-3);font-weight:700;letter-spacing:.04em}
+.tuto-bulle h3{margin:0 0 5px;font-size:16px;font-weight:750;letter-spacing:-.01em}
+.tuto-corps{font-size:12.5px;line-height:1.52;color:var(--txt-2)}
+.tuto-corps b{color:var(--txt);font-weight:700}
+.tuto-corps i{color:var(--txt-3);font-style:normal;font-size:11.5px}
+.tuto-esc{display:block;margin-top:8px;padding:7px 9px;border-radius:9px;
+  background:var(--panel-2);border:1px solid var(--line);font-size:11.5px}
+
+/* ⚠ Le pied COLLE au bas de la bulle. Mesuré : en fenêtre 360 × 420, les
+   trois étapes du dessin dépassent la hauteur disponible et la bulle se
+   met à défiler — sans ce collage, « Suivant » sortait de vue et le guide
+   paraissait sans issue. Même parade que le pied du tableau du mois. */
+.tuto-pied{display:flex;align-items:center;gap:8px;margin-top:13px;
+  padding-top:11px;border-top:1px solid var(--panel-3);
+  position:sticky;bottom:-12px;z-index:1;background:var(--panel);
+  padding-bottom:12px;margin-bottom:-12px}
+.tuto-passer{font-size:11.5px;font-weight:600;color:var(--txt-3);
+  padding:4px 6px;border-radius:7px;transition:.13s}
+.tuto-passer:hover{background:var(--panel-2);color:var(--txt-2)}
+/* Les pastilles disent où l'on en est. Elles ne sont pas cliquables :
+   un guide se suit, il ne se navigue pas. */
+.tuto-points{display:flex;gap:4px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.tuto-points i{width:5px;height:5px;border-radius:50%;background:var(--line-2);transition:.2s}
+.tuto-points i.on{background:var(--blue);transform:scale(1.25)}
+
+/* ---------- LE DESSIN DU PANNEAU (voir l'avertissement en tête) ----------
+   Un seul dessin, trois scènes. La classe portée par le <svg> décide
+   laquelle se joue : sc-a compter et annuler · sc-b la bascule jour/mois
+   · sc-c le menu « Action ». Tout est en keyframes CSS, donc le geste se
+   joue seul, en boucle, sans une ligne de JavaScript et sans minuteur. */
+.tuto-scene{margin-top:11px;display:flex;justify-content:center}
+.pan{width:100%;max-width:300px;height:auto;font-family:var(--font);display:block}
+@media (max-height:660px){ .pan{max-width:212px} }
+
+.pan .tb{fill:#222B3A}
+.pan .tb-h{fill:#C3CDDC;font-size:10px;font-weight:600;text-anchor:end}
+.pan .tb-c{fill:#8E9BAE;font-size:9px;text-anchor:middle}
+.pan .ti-bg{fill:#2E3849}
+.pan .ti-r{fill:none;stroke:#93B4F7;stroke-width:2}
+.pan .ti-a{fill:none;stroke:#12C98C;stroke-width:2;stroke-linecap:round}
+
+.pan .carte-fond{fill:#FFFFFF;stroke:#E4EAF2;stroke-width:1}
+.pan .bande{fill:#F5F8FC}
+.pan .sep{stroke:#E4EAF2;stroke-width:1}
+.pan .lbl{fill:#93A0B4;font-size:6.5px;font-weight:700;letter-spacing:.7px;text-anchor:middle}
+.pan .ech{fill:#93A0B4;font-size:6.5px;font-weight:800;letter-spacing:.7px;text-anchor:end}
+.pan .val{font-size:19px;font-weight:750;text-anchor:middle;letter-spacing:-.4px}
+.pan .tx{font-size:8px;font-weight:700;text-anchor:middle}
+.pan .c-clo{fill:#2563EB} .pan .c-prop{fill:#0FB57E} .pan .c-sale{fill:#E8930C}
+.pan .c-prop-d{fill:#0A8E63} .pan .c-sale-d{fill:#C77A06}
+.pan .b-clo{fill:#2C74EE} .pan .b-prop{fill:#11C088} .pan .b-sale{fill:#EF9B15}
+.pan .b-plus{fill:#FFFFFF;font-size:16px;font-weight:800;text-anchor:middle}
+.pan .b-quoi{fill:#FFFFFF;font-size:6.5px;font-weight:700;letter-spacing:.5px;text-anchor:middle}
+.pan .undo{fill:#F5F8FC;stroke:#E4EAF2;stroke-width:1}
+.pan .undo-t{fill:#93A0B4;font-size:9px;font-weight:700;text-anchor:middle}
+.pan .act{fill:#5C6B82;font-size:9.5px;font-weight:650}
+.pan .marque{fill:#93A0B4;font-size:7.5px;font-weight:600;text-anchor:end}
+.pan .mi{fill:#17202E;font-size:9px;font-weight:600}
+.pan .menu{opacity:0}
+.pan .mois-vals{opacity:0}
+.pan .v-plus{opacity:0}
+.pan .onde{fill:none;stroke:#17202E;stroke-width:2;opacity:0}
+/* Les pieces qui ne servent QU'A LA SCENE D — le volet des icones cachees,
+   l'icone en voyage, et le halo vert qui dit « elle est posee ». Elles
+   restent invisibles partout ailleurs. */
+.pan .volet{opacity:0}
+.pan .volet-fond{fill:#2E3849;stroke:#3D4859;stroke-width:1}
+.pan .vi{fill:#7A879B}
+.pan .ti-glisse{opacity:0}
+.pan .halo{fill:none;stroke:#12C98C;stroke-width:2;opacity:0}
+/* ⚠ transform-box et transform-origin sont écrits EN CLAIR : sans eux,
+   un transform CSS sur un élément SVG se calcule dans une boîte de
+   référence qui a changé de valeur par défaut selon les versions, et le
+   dessin se décale d'un coup sans qu'on comprenne pourquoi. */
+.pan .carte,.pan .curseur,.pan .ti-glisse,.pan .volet{transform-box:view-box;transform-origin:170px 160px}
+.pan .curseur{transform:translate(312px,236px)}
+.pan .cur-f{fill:#17202E;stroke:#FFFFFF;stroke-width:1.4;stroke-linejoin:round}
+
+/* --- scène D : sortir l'icône du volet « ^ » et la poser sur la barre ---
+   La carte du panneau n'a rien à faire ici : cette scène ne parle que de
+   la barre des tâches. On la retire, plutôt que de la laisser distraire. */
+.pan.sc-d .carte{display:none}
+.pan.sc-d .curseur{animation:panCurD 9s linear infinite}
+.pan.sc-d .onde-chevron{animation:panOndeF 9s linear infinite}
+.pan.sc-d .volet{animation:panVolet 9s ease-out infinite}
+.pan.sc-d .ti-glisse{animation:panGlisse 9s ease-in-out infinite}
+.pan.sc-d .ti{animation:panTiD 9s linear infinite}
+.pan.sc-d .halo{animation:panHalo 9s ease-out infinite}
+@keyframes panCurD{
+  0%{transform:translate(312px,236px)}  12%{transform:translate(276px,266px)}
+  19%{transform:translate(276px,266px)} 30%{transform:translate(254px,216px)}
+  35%{transform:translate(254px,216px)} 58%{transform:translate(300px,267px)}
+  68%{transform:translate(300px,267px)} 86%{transform:translate(312px,236px)}
+  100%{transform:translate(312px,236px)}
+}
+@keyframes panOndeF{ 0%,13%{opacity:0;r:8} 15%{opacity:.45;r:8} 24%{opacity:0;r:22} 25%,100%{opacity:0;r:8} }
+@keyframes panVolet{ 0%,13%{opacity:0} 18%,56%{opacity:1} 62%,100%{opacity:0} }
+/* L'icône quitte le volet et descend sur la barre : +46 en x, +51 en y —
+   exactement l'écart entre sa place dans le volet et celle où elle se pose. */
+@keyframes panGlisse{
+  0%,16%{opacity:0;transform:translate(0,0)}
+  20%,35%{opacity:1;transform:translate(0,0)}
+  58%{opacity:1;transform:translate(46px,51px)}
+  63%,100%{opacity:0;transform:translate(46px,51px)}
+}
+@keyframes panTiD{ 0%,57%{opacity:0} 62%,100%{opacity:1} }
+@keyframes panHalo{ 0%,61%{opacity:0;r:10} 67%{opacity:.75;r:10} 84%{opacity:0;r:24} 85%,100%{opacity:0;r:10} }
+
+/* --- scène A : ouvrir le panneau, compter, annuler --- */
+.pan.sc-a .curseur{animation:panCurA 8s linear infinite}
+.pan.sc-a .carte{animation:panCarteA 8s ease-out infinite}
+.pan.sc-a .onde-icone{animation:panOnde 8s linear infinite;animation-delay:-.06s}
+.pan.sc-a .onde-clo{animation:panOndeB 8s linear infinite}
+.pan.sc-a .onde-undo{animation:panOndeC 8s linear infinite}
+.pan.sc-a .v-clo{animation:panSort 8s linear infinite}
+.pan.sc-a .v-clo-plus{animation:panEntre 8s linear infinite}
+@keyframes panCurA{
+  0%{transform:translate(312px,236px)} 11%{transform:translate(300px,272px)}
+  20%{transform:translate(300px,272px)} 32%{transform:translate(80px,162px)}
+  50%{transform:translate(80px,162px)}  60%{transform:translate(172px,200px)}
+  80%{transform:translate(172px,200px)} 92%{transform:translate(312px,236px)}
+  100%{transform:translate(312px,236px)}
+}
+@keyframes panCarteA{
+  0%,13%{opacity:0;transform:translateY(10px) scale(.97)}
+  20%,100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes panOnde{ 12%{opacity:.5;r:8} 20%{opacity:0;r:20} 21%,100%{opacity:0;r:8} }
+@keyframes panOndeB{ 0%,33%{opacity:0;r:8} 35%{opacity:.45;r:8} 44%{opacity:0;r:26} 45%,100%{opacity:0;r:8} }
+@keyframes panOndeC{ 0%,61%{opacity:0;r:8} 63%{opacity:.45;r:8} 72%{opacity:0;r:26} 73%,100%{opacity:0;r:8} }
+@keyframes panSort{ 0%,35%{opacity:1} 38%,62%{opacity:0} 65%,100%{opacity:1} }
+@keyframes panEntre{ 0%,35%{opacity:0} 38%,62%{opacity:1} 65%,100%{opacity:0} }
+
+/* --- scène B : un clic sur la bande bascule jour / mois --- */
+.pan.sc-b .curseur{animation:panCurB 7s linear infinite}
+.pan.sc-b .onde-bande{animation:panOndeD 7s linear infinite}
+.pan.sc-b .jour-vals{animation:panSortB 7s linear infinite}
+.pan.sc-b .mois-vals{animation:panEntreB 7s linear infinite}
+.pan.sc-b .bande{animation:panBande 7s linear infinite}
+@keyframes panCurB{
+  0%{transform:translate(312px,236px)} 16%{transform:translate(174px,104px)}
+  56%{transform:translate(174px,104px)} 60%{transform:translate(174px,104px)}
+  84%{transform:translate(312px,236px)} 100%{transform:translate(312px,236px)}
+}
+@keyframes panOndeD{
+  0%,17%{opacity:0;r:9} 19%{opacity:.4;r:9} 28%{opacity:0;r:30}
+  29%,59%{opacity:0;r:9} 61%{opacity:.4;r:9} 70%{opacity:0;r:30} 71%,100%{opacity:0;r:9}
+}
+@keyframes panSortB{ 0%,19%{opacity:1} 23%,60%{opacity:0} 64%,100%{opacity:1} }
+@keyframes panEntreB{ 0%,19%{opacity:0} 23%,60%{opacity:1} 64%,100%{opacity:0} }
+@keyframes panBande{ 0%,19%{fill:#F5F8FC} 23%,60%{fill:#EAF1FE} 64%,100%{fill:#F5F8FC} }
+
+/* --- scène C : le menu « Action » se déplie --- */
+.pan.sc-c .curseur{animation:panCurC 8s linear infinite}
+.pan.sc-c .onde-action{animation:panOndeE 8s linear infinite}
+.pan.sc-c .carte{animation:panMonte 8s cubic-bezier(.3,.85,.25,1) infinite}
+.pan.sc-c .carte-fond{animation:panGrandit 8s cubic-bezier(.3,.85,.25,1) infinite}
+.pan.sc-c .menu{animation:panMenu 8s ease-out infinite}
+@keyframes panCurC{
+  0%{transform:translate(312px,236px)} 14%{transform:translate(58px,228px)}
+  20%{transform:translate(58px,228px)} 34%{transform:translate(70px,176px)}
+  46%{transform:translate(70px,193px)} 58%{transform:translate(70px,210px)}
+  70%{transform:translate(70px,227px)} 82%{transform:translate(312px,236px)}
+  100%{transform:translate(312px,236px)}
+}
+@keyframes panOndeE{ 0%,15%{opacity:0;r:8} 17%{opacity:.4;r:8} 26%{opacity:0;r:24} 27%,100%{opacity:0;r:8} }
+@keyframes panMonte{ 0%,17%{transform:translateY(0)} 26%,78%{transform:translateY(-78px)} 88%,100%{transform:translateY(0)} }
+@keyframes panGrandit{ 0%,17%{height:168px} 26%,78%{height:246px} 88%,100%{height:168px} }
+@keyframes panMenu{ 0%,20%{opacity:0} 28%,76%{opacity:1} 84%,100%{opacity:0} }
+
+/* Un geste qui se rejoue en boucle est une animation de confort : qui a
+   demandé moins de mouvement voit le dessin à son état final, immobile.
+   Le dessin reste lisible — c'est le panneau déplié, menu compris. */
+@media (prefers-reduced-motion:reduce){
+  .pan *{animation:none !important}
+  /* Scène D immobile : le volet ouvert ET l'icône déjà posée sur la barre.
+     Les deux états du geste sont visibles d'un coup — c'est ce qu'on peut
+     montrer de mieux sans mouvement. */
+  .pan.sc-d .volet{opacity:1}
+  .pan .carte{transform:translateY(-78px)}
+  .pan .carte-fond{height:246px}
+  .pan .menu{opacity:1}
+  .tuto-trou,.tuto-cadre,.tuto-bulle{transition:none}
+}
 
 /* ==================== TOASTS ==================== */
 #toasts{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
@@ -1033,6 +1312,30 @@ textarea.prev{
 
 .warnbar{display:none;align-items:center;gap:9px;padding:8px 18px;font-size:12px;background:var(--amber-soft);border-bottom:1px solid #F1CE8A;color:var(--amber)}
 .warnbar.show{display:flex}
+/* L'annonce de mise à jour (2026-08-28). Elle emprunte la géométrie de la
+   barre d'avertissement mais PAS sa couleur : l'ambre veut dire « attention »
+   partout ailleurs dans ComProxi, or une mise à jour disponible n'est pas un
+   problème. D'où le bleu, la couleur de l'information. */
+.majbar{display:none;align-items:center;gap:9px;padding:8px 18px;font-size:12px;
+  background:var(--blue-soft);border-bottom:1px solid #BBD3F7;color:var(--blue-dark)}
+.majbar.show{display:flex}
+.majbar-txt{flex:1;min-width:0}
+.majbar .btn--sm{padding:3px 11px;font-size:11.5px}
+.majbar-x{background:none;border:none;color:var(--blue-dark);opacity:.75;cursor:pointer;
+  font-size:11.5px;text-decoration:underline;padding:3px 4px}
+.majbar-x:hover{opacity:1}
+/* ⚠ En fenêtre étroite, le bandeau complet réclamait 103 px sur les 420 de
+   hauteur minimale — le quart de l'écran pour une information temporaire.
+   Mesuré le 2026-08-28, puis réduit : la phrase de rassurance tombe, le
+   numéro de version reste. Ce qu'il faut lire tient dans « ComProxi 1.12.0
+   est disponible » ; le reste s'apprend en cliquant sur Voir. */
+@media (max-width:560px){
+  /* ⚠ L'icône et le texte restent sur LA MÊME ligne : leur donner chacun
+     la largeur entière coûtait une ligne de plus pour rien (84 px au lieu
+     de 61, mesuré). Seuls les boutons passent dessous quand il le faut. */
+  .majbar{flex-wrap:wrap;gap:5px 8px;padding:7px 14px}
+  #majbarSous{display:none}
+}
 
 #fx{position:fixed;inset:0;z-index:70;pointer-events:none}
 /* Le « +1 » qui s'envole au clic. Il disait « +10 XP » jusqu'au 2026-08-22 :
@@ -1048,7 +1351,6 @@ textarea.prev{
 @media (max-width:880px){
   .card,.card--wide,.card--full{grid-column:span 12}
   .topbar{flex-wrap:wrap;gap:9px}
-  .sc-list{grid-template-columns:1fr}
 }
 /* Fenêtre basse : la barre du haut se replie sur trois lignes (~154 px).
    Collée, elle mangerait jusqu'au tiers de la hauteur utile. On la laisse
@@ -1066,6 +1368,20 @@ textarea.prev{
   <div class="warnbar" id="warnbar">
     <span>⚠</span>
     <span><b>Sauvegarde impossible sur ce poste.</b> Tes chiffres risquent de disparaître à la fermeture. Exporte ta journée depuis l'onglet Partage avant de fermer.</span>
+  </div>
+
+  <!-- ⚠ L'ANNONCE DE MISE À JOUR — 2026-08-28.
+       Elle n'apparaît QUE si une version plus récente existe vraiment. Elle
+       ne télécharge rien et n'installe rien : elle PRÉVIENT, et renvoie aux
+       Réglages où les deux clics existent déjà.
+       « Plus tard » ne la masque pas seulement pour cette fois : il retient
+       le numéro écarté, pour que la même version ne revienne pas demander
+       chaque matin. Une nouvelle version, elle, se re-signalera. -->
+  <div class="majbar" id="majbar">
+    <span>⬆</span>
+    <span class="majbar-txt"><b id="majbarTitre">Une mise à jour est disponible.</b> <span id="majbarSous"></span></span>
+    <button class="btn btn--sm btn--primary" id="majbarVoir">Voir</button>
+    <button class="majbar-x" id="majbarPlusTard" title="Ne plus me proposer cette version">Plus tard</button>
   </div>
 
   <!-- ======================= EN-TÊTE ======================= -->
@@ -1128,7 +1444,7 @@ textarea.prev{
         <div class="nv-txt" id="nivTxt">0 badge</div>
       </div>
       <button class="icon-btn" id="btnSound" title="Sons (désactivés)">🔇</button>
-      <button class="icon-btn" id="btnHelp" title="Raccourcis clavier">?</button>
+      <button class="icon-btn" id="btnHelp" title="Comment ça marche">?</button>
       <button class="icon-btn" id="btnSettings" title="Réglages">⚙</button>
     </div>
   </header>
@@ -1223,7 +1539,7 @@ textarea.prev{
             <span class="ec" id="jCloEcart">—</span>
           </div>
           <button class="cat-btn b-clo" id="btnClosure">
-            <span class="kbd bkbd">C</span><span class="plus num">+1</span><span class="quoi">Clôture</span>
+            <span class="plus num">+1</span><span class="quoi">Clôture</span>
           </button>
           <div class="cat-pied">
             <span class="cat-note" id="jCloNote">—</span>
@@ -1244,7 +1560,7 @@ textarea.prev{
             <span class="ec" id="jPropEcart">—</span>
           </div>
           <button class="cat-btn b-prop" id="btnProp">
-            <span class="kbd bkbd">P</span><span class="plus num">+1</span><span class="quoi">Proposition</span>
+            <span class="plus num">+1</span><span class="quoi">Proposition</span>
           </button>
           <div class="cat-pied">
             <span class="cat-note" id="jPropNote">—</span>
@@ -1268,14 +1584,14 @@ textarea.prev{
             <span class="ec" id="jSaleEcart">—</span>
           </div>
           <button class="cat-btn b-sale" id="btnSale">
-            <span class="kbd bkbd">V</span><span class="plus num">+1</span><span class="quoi">Vente</span>
+            <span class="plus num">+1</span><span class="quoi">Vente</span>
           </button>
           <div class="cat-pied">
             <span class="cat-note" id="jSaleNote">—</span>
             <!-- ⚠ Il n'apparaît QU'APRÈS une vente (renderCounters le masque
                  sinon) : hors de ce cas il n'a rien à quoi s'ajouter, et un
                  bouton qui ne peut rien faire est un bouton qui trompe. -->
-            <button class="cat-undo cat-plus" id="btnForfait" hidden>+1 forfait <span class="kbd bkbd">F</span></button>
+            <button class="cat-undo cat-plus" id="btnForfait" hidden>+1 forfait</button>
             <button class="cat-undo" id="btnUndoSale" title="Retirer la dernière vente, et la proposition qu'elle portait">↩ annuler</button>
           </div>
         </section>
@@ -1288,7 +1604,7 @@ textarea.prev{
           <div class="card-title"><i class="pip"></i>Heure par heure</div>
           <div class="chart-legend">
             <i><span class="sw sw--clo"></span>Clôtures</i>
-            <i><span class="sw sw--prop"></span>Propositions</i>
+            <i><span class="sw sw--prop"></span>Propositions <span class="hint">(ventes comprises)</span></i>
             <i><span class="sw sw--sale"></span>Ventes</i>
             <i><span class="sw sw--line"></span><span id="chartLineLbl">CPH attendu 3,5</span></i>
             <i><span class="sw sw--line sw--line-p"></span><span id="chartLineLblP">PPH attendu 1</span></i>
@@ -1374,7 +1690,7 @@ textarea.prev{
           <div class="card-title"><i class="pip"></i>Jour par jour</div>
           <div class="chart-legend">
             <i><span class="sw sw--clo"></span>Clôtures</i>
-            <i><span class="sw sw--prop"></span>Propositions</i>
+            <i><span class="sw sw--prop"></span>Propositions <span class="hint">(ventes comprises)</span></i>
             <i><span class="sw sw--sale"></span>Ventes</i>
             <i><span class="sw sw--line"></span><span id="mchartLineLbl">clôtures</span></i>
             <i><span class="sw sw--line sw--line-p"></span><span id="mchartLineLblP">propositions</span></i>
@@ -1432,7 +1748,7 @@ textarea.prev{
 <!-- ======================= MODALE RÉGLAGES ======================= -->
 <div class="ovl" id="ovlSettings">
   <div class="modal">
-    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.11.2</span></h3>
+    <h3>Réglages<span class="app-ver" title="Version de ComProxi">v1.12.0</span></h3>
     <p class="msub">Tout est enregistré sur ce poste uniquement. Rien ne part sur Internet.</p>
     <div class="frow"><label>Prénom<small>Apparaît dans le résumé partagé</small></label><input type="text" id="setName" placeholder="Clément"></div>
     <!-- Les objectifs se règlent en TAUX HORAIRES. Chaque ligne montre
@@ -1451,13 +1767,17 @@ textarea.prev{
       <label>Lancer au démarrage de Windows<small id="startupNote">ComProxi apparaît dans la zone de notification, sans ouvrir sa fenêtre</small></label>
       <input type="checkbox" id="setStartup">
     </div>
-    <!-- ⚠ LE SEUL ENDROIT DE COMPROXI QUI TOUCHE AU RÉSEAU — 2026-08-24.
-         Rien ne part tout seul : l'application ne se connecte QUE si on
-         clique sur ce bouton. Pas de vérification au démarrage, pas de
-         minuteur. C'est ce qui permet de dire, sans mentir, qu'elle ne
-         sort de la machine que sur demande de l'utilisateur. -->
+    <!-- ⚠ L'UN DES DEUX SEULS ENDROITS DE COMPROXI QUI TOUCHENT AU RÉSEAU.
+         Ce bouton date du 2026-08-24 ; depuis le 2026-08-28, l'application
+         regarde AUSSI au démarrage s'il existe une version plus récente —
+         au plus une fois par jour, et en silence si ça échoue.
+         ⚠ Ce commentaire disait « pas de vérification au démarrage, pas de
+         minuteur » : ce n'est plus vrai, et le libellé ci-dessous a dû
+         changer avec lui.
+         CE QUI RESTE VRAI, et qui est l'essentiel : rien ne se TÉLÉCHARGE
+         et rien ne s'INSTALLE sans un clic. Aucune donnée ne sort. -->
     <div class="frow hors-appli" id="rowMaj">
-      <label>Mises à jour<small id="majNote">ComProxi ne se connecte à rien tant que tu ne cliques pas ici</small></label>
+      <label>Mises à jour<small id="majNote">ComProxi regarde une fois par jour s’il en existe une — rien ne s’installe sans toi</small></label>
       <button class="btn btn--ghost btn--sm" id="btnMaj">Vérifier</button>
     </div>
     <div class="modal-actions">
@@ -1474,21 +1794,188 @@ textarea.prev{
   </div>
 </div>
 
-<!-- ======================= MODALE RACCOURCIS ======================= -->
-<div class="ovl" id="ovlHelp">
-  <div class="modal">
-    <h3>Raccourcis clavier</h3>
-    <p class="msub">Pensés pour compter sans quitter tes dossiers des yeux, même en pleine communication.</p>
-    <div class="sc-list">
-      <div class="sc"><span class="kbd">C</span> Ajouter une clôture</div>
-      <div class="sc"><span class="kbd">P</span> Ajouter une proposition</div>
-      <div class="sc"><span class="kbd">F</span> Un forfait de plus au même abonné</div>
-      <div class="sc"><span class="kbd">V</span> Ajouter une vente</div>
-      <div class="sc"><span class="kbd">A</span> Annuler la dernière action</div>
-      <div class="sc"><span class="kbd">Espace</span> Démarrer, reprendre ou mettre en pause</div>
-      <div class="sc"><span class="kbd">Échap</span> Fermer une fenêtre</div>
+<!-- ==================== LE TUTORIEL ====================
+     Il a remplacé la modale « Comment ça marche » le 2026-08-28. Le
+     raisonnement complet — pourquoi une visite guidée plutôt que des
+     captures, et pourquoi le panneau du tray est DESSINÉ — est en tête
+     du bloc de style « LE TUTORIEL ». On ne le recopie pas ici.
+     Le texte des étapes, lui, vit dans TUTO_ETAPES, au script : ici il
+     n'y a que le décor, qui ne change pas d'une étape à l'autre. -->
+<div class="tuto" id="tuto" hidden>
+
+  <!-- Le voile percé. Le masque porte QUATRE trous : c'est le maximum
+       qu'une étape éclaire à la fois (les trois « annuler », par
+       exemple). Les trous inutilisés sont ramenés à une taille nulle
+       plutôt que retirés, pour que le glissement d'une étape à l'autre
+       reste continu. -->
+  <svg class="tuto-voile" id="tutoVoile" aria-hidden="true">
+    <defs>
+      <mask id="tutoMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+        <rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"></rect>
+        <rect class="tuto-trou" id="tt0" x="0" y="0" width="0" height="0" rx="12" fill="#000000"></rect>
+        <rect class="tuto-trou" id="tt1" x="0" y="0" width="0" height="0" rx="12" fill="#000000"></rect>
+        <rect class="tuto-trou" id="tt2" x="0" y="0" width="0" height="0" rx="12" fill="#000000"></rect>
+        <rect class="tuto-trou" id="tt3" x="0" y="0" width="0" height="0" rx="12" fill="#000000"></rect>
+      </mask>
+    </defs>
+    <rect x="0" y="0" width="100%" height="100%" fill="rgba(23,32,46,.55)" mask="url(#tutoMask)"></rect>
+    <rect class="tuto-cadre" id="tc0" x="0" y="0" width="0" height="0" rx="12" style="opacity:0"></rect>
+    <rect class="tuto-cadre" id="tc1" x="0" y="0" width="0" height="0" rx="12" style="opacity:0"></rect>
+    <rect class="tuto-cadre" id="tc2" x="0" y="0" width="0" height="0" rx="12" style="opacity:0"></rect>
+    <rect class="tuto-cadre" id="tc3" x="0" y="0" width="0" height="0" rx="12" style="opacity:0"></rect>
+  </svg>
+
+  <div class="tuto-bulle" id="tutoBulle">
+    <span class="tuto-fleche" id="tutoFleche"></span>
+    <div class="tuto-oeil"><span id="tutoOu">—</span><span class="tuto-num" id="tutoNum">1 / 1</span></div>
+    <h3 id="tutoT">—</h3>
+    <div class="tuto-corps" id="tutoC">—</div>
+
+    <!-- LE DESSIN DU PANNEAU DE LA ZONE DE NOTIFICATION.
+         ⚠ C'est une COPIE de panneau.html : si le panneau change, ce
+         dessin ment sans que rien ne le signale (dette inscrite en
+         dossier ouvert). Il est là parce qu'une page ne peut pas se
+         montrer une fenêtre Windows qui n'est pas la sienne.
+         Trois scènes, choisies par la classe du <svg> : sc-a compter et
+         annuler · sc-b la bascule jour/mois · sc-c le menu « Action ».
+         Aucun minuteur : tout est en keyframes, le geste se joue seul. -->
+    <div class="tuto-scene" id="tutoScene" hidden>
+      <svg class="pan" viewBox="0 0 340 290" role="img"
+           aria-label="Dessin animé du panneau qui s'ouvre depuis la zone de notification">
+
+        <!-- la barre des tâches de Windows, pour situer d'où ça sort -->
+        <rect class="tb" x="0" y="252" width="340" height="38"></rect>
+        <text class="tb-h" x="326" y="275">14:32</text>
+        <text class="tb-c" x="272" y="274">^</text>
+        <!-- LE VOLET DES ICÔNES CACHÉES — scène D seulement.
+             Windows 11 range TOUTE icône neuve derrière ce chevron, et
+             c'est la première chose qui fait croire que ComProxi ne s'est
+             pas lancé. Les deux formes grises sont d'autres applications. -->
+        <g class="volet">
+          <rect class="volet-fond" x="236" y="200" width="76" height="40" rx="9"></rect>
+          <circle class="vi" cx="274" cy="220" r="6"></circle>
+          <rect class="vi" x="292" y="214" width="12" height="12" rx="3"></rect>
+        </g>
+
+        <!-- l'icône ComProxi telle qu'elle voyage du volet vers la barre -->
+        <g class="ti-glisse">
+          <circle class="ti-r" cx="250" cy="220" r="6"></circle>
+          <path class="ti-a" d="M250 214 A6 6 0 0 1 255.2 223"></path>
+        </g>
+
+        <!-- l'icône une fois posée sur la barre : c'est l'état des scènes
+             A, B et C, et l'aboutissement de la D -->
+        <g class="ti">
+          <circle class="ti-bg" cx="296" cy="271" r="10"></circle>
+          <circle class="ti-r" cx="296" cy="271" r="6"></circle>
+          <path class="ti-a" d="M296 265 A6 6 0 0 1 301.2 274"></path>
+        </g>
+        <circle class="halo" cx="296" cy="271" r="10"></circle>
+        <circle class="onde onde-icone" cx="296" cy="271" r="8"></circle>
+        <circle class="onde onde-chevron" cx="272" cy="270" r="8"></circle>
+
+        <g class="carte">
+          <rect class="carte-fond" x="26" y="76" width="288" height="168" rx="13"></rect>
+
+          <!-- la bande des chiffres : elle BASCULE au clic entre le jour
+               et le mois, les trois colonnes ensemble. -->
+          <path class="bande" d="M26 89 q0 -13 13 -13 h262 q13 0 13 13 v39 H26 Z"></path>
+          <line class="sep" x1="26" y1="128" x2="314" y2="128"></line>
+          <line class="sep" x1="122" y1="84" x2="122" y2="120"></line>
+          <line class="sep" x1="218" y1="84" x2="218" y2="120"></line>
+
+          <text class="lbl" x="74"  y="111">CLÔTURES</text>
+          <text class="lbl" x="170" y="111">PROP.</text>
+          <text class="lbl" x="266" y="111">VENTES</text>
+
+          <g class="jour-vals">
+            <text class="val c-clo  v-clo"      x="74"  y="100">12</text>
+            <text class="val c-clo  v-clo-plus" x="74"  y="100">13</text>
+            <text class="val c-prop" x="170" y="100">9</text>
+            <text class="val c-sale" x="266" y="100">1</text>
+            <text class="tx c-clo"    x="74"  y="122">CPH 3,42</text>
+            <text class="tx c-prop-d" x="170" y="122">PPH 1,18</text>
+            <text class="tx c-sale-d" x="266" y="122">6/10</text>
+            <text class="ech" x="307" y="85">JOUR</text>
+          </g>
+          <g class="mois-vals">
+            <text class="val c-clo"  x="74"  y="100">248</text>
+            <text class="val c-prop" x="170" y="100">71</text>
+            <text class="val c-sale" x="266" y="100">6</text>
+            <text class="tx c-clo"    x="74"  y="122">CPH 3,51</text>
+            <text class="tx c-prop-d" x="170" y="122">PPH 1,01</text>
+            <text class="tx c-sale-d" x="266" y="122">VPH 0,061</text>
+            <text class="ech" x="307" y="85">CE MOIS</text>
+          </g>
+
+          <!-- les trois boutons, un par catégorie, à l'aplomb de leur colonne -->
+          <rect class="b-clo"  x="36"  y="138" width="84" height="40" rx="11"></rect>
+          <rect class="b-prop" x="128" y="138" width="84" height="40" rx="11"></rect>
+          <rect class="b-sale" x="220" y="138" width="84" height="40" rx="11"></rect>
+          <text class="b-plus" x="78"  y="159">+1</text>
+          <text class="b-plus" x="170" y="159">+1</text>
+          <text class="b-plus" x="262" y="159">+1</text>
+          <text class="b-quoi" x="78"  y="170">CLÔTURE</text>
+          <text class="b-quoi" x="170" y="170">PROPOSITION</text>
+          <text class="b-quoi" x="262" y="170">VENTE</text>
+
+          <!-- UN SEUL annuler, et c'est celui des clôtures -->
+          <rect class="undo" x="36" y="186" width="268" height="24" rx="8"></rect>
+          <text class="undo-t" x="170" y="202">↩ Annuler une clôture</text>
+
+          <line class="sep" x1="26" y1="216" x2="314" y2="216"></line>
+          <text class="act" x="44" y="232">Action ▾</text>
+          <text class="marque" x="300" y="232">ComProxi</text>
+
+          <g class="menu">
+            <text class="mi" x="44" y="258">▶ Démarrer</text>
+            <text class="mi" x="44" y="275">Un forfait de plus</text>
+            <text class="mi" x="44" y="292">■ Terminer la journée</text>
+            <text class="mi" x="44" y="309">Ouvrir le compteur →</text>
+          </g>
+
+          <circle class="onde onde-clo"    cx="78"  cy="158" r="8"></circle>
+          <circle class="onde onde-undo"   cx="170" cy="198" r="8"></circle>
+          <circle class="onde onde-bande"  cx="170" cy="102" r="9"></circle>
+          <circle class="onde onde-action" cx="58"  cy="228" r="8"></circle>
+        </g>
+
+        <g class="curseur"><path class="cur-f" d="M0 0 L0 15 L4.2 11.2 L6.8 16.8 L9.4 15.6 L6.9 10.2 L12 9.6 Z"></path></g>
+      </svg>
     </div>
-    <div class="modal-actions"><button class="btn btn--primary" data-close>Compris</button></div>
+
+    <div class="tuto-pied">
+      <button class="tuto-passer" id="tutoPasser">Passer le guide</button>
+      <div class="tuto-points" id="tutoPoints"></div>
+      <button class="btn btn--ghost btn--sm" id="tutoPrec">Retour</button>
+      <button class="btn btn--primary btn--sm" id="tutoSuiv">Suivant</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LA PROPOSITION DE DÉMARRAGE AUTOMATIQUE ============
+     Demandée par Clément le 2026-08-28. Elle s'ouvre quand le tutoriel du
+     PREMIER LANCEMENT se referme — qu'on soit allé au bout ou qu'on ait
+     cliqué « Passer ». Le motif est précisément le « Passer » : celui qui
+     saute le guide est celui qui n'apprendrait jamais que ce réglage
+     existe, puisque rien d'autre ne l'y conduit.
+     Elle reprend le gabarit de l'accueil du prénom — même .ovl, même
+     .modal : c'est le format que l'utilisateur vient de voir.
+     ⚠ Les trois conditions qui l'empêchent d'apparaître (hors application,
+     déjà actif, pas un premier lancement) sont sur proposerDemarrage(). -->
+<div class="ovl" id="ovlDemarrage">
+  <div class="modal">
+    <h3>Un dernier réglage, et tu n’y penses plus</h3>
+    <p class="msub">
+      Veux-tu que ComProxi se lance <b>tout seul au démarrage de Windows</b> ? Il apparaîtra
+      simplement dans la <b>zone de notification</b>, sans ouvrir sa fenêtre : tu cliques sur son
+      icône, et ta journée commence — sans avoir à y penser chaque matin.
+    </p>
+    <p class="msub msub--fin">Ça se change à tout moment dans <b>⚙ Réglages</b>. Rien d’autre n’est modifié sur ton ordinateur, et aucune donnée ne sort d’ici.</p>
+    <div class="modal-actions">
+      <button class="btn btn--ghost" id="btnDemNon">Non merci</button>
+      <button class="btn btn--primary" id="btnDemOui">Oui, au démarrage</button>
+    </div>
   </div>
 </div>
 
@@ -1614,7 +2101,18 @@ var DEFAULT_SETTINGS = {
   name:'', perHour:3.5, workHours:7,
   propPerHour:1,
   vphCible:0.07, salesPerDay:1,
-  sound:false, seen:false
+  sound:false, seen:false,
+  /* ⚠ Deux valeurs de SERVICE, ajoutées le 2026-08-28 avec l'annonce de
+     mise à jour. Ce ne sont pas des réglages : elles n'apparaissent pas
+     dans la fenêtre des Réglages et l'utilisateur ne les touche jamais.
+       majDernierTest — quand la dernière vérification a eu lieu, pour
+                        n'interroger GitHub qu'UNE FOIS PAR JOUR ;
+       majEcartee     — la version que l'utilisateur a écartée d'un « plus
+                        tard », pour ne pas la lui representer chaque matin.
+     ⚠ Elles n'ont pas besoin de migration : le fusionnement des réglages
+     (Object.assign sur DEFAULT_SETTINGS) complète toute sauvegarde
+     ancienne qui ne les porte pas. */
+  majDernierTest:0, majEcartee:''
 };
 
 /* Les sauvegardes d'avant le 2026-08-21 portent propMin / propIdeal —
@@ -2629,14 +3127,52 @@ function undoLast(){
   else { var p=D.proposals.pop(); toast('blue','↩',(p.ventes>0?'Vente':'Proposition')+' annulée','Il te reste '+D.proposals.length+' propositions aujourd’hui.'); }
   save(); renderAll();
 }
+/* La vente signée qui PRÉCÈDE celle d'indice idx, dans la même journée —
+   ou -1 s'il n'y en a aucune. Sert au geste « rattacher » ci-dessous.
+
+   ⚠ On compare les HORODATAGES et non les indices : rien ne garantit que
+   `proposals` soit trié (une sauvegarde importée peut ne pas l'être). À
+   horodatage égal — deux clics dans la même milliseconde, c'est arrivé
+   ailleurs dans ce projet — on départage par l'indice, pour que « avant »
+   reste une relation stricte et qu'aucun événement ne se rattache à
+   lui-même. */
+function venteAvant(day, idx){
+  var ref = day.proposals[idx]; if (!ref) return -1;
+  var best = -1;
+  for (var i=0;i<day.proposals.length;i++){
+    var p = day.proposals[i];
+    if (i===idx || !(p.ventes>0)) continue;
+    if (p.t > ref.t || (p.t === ref.t && i > idx)) continue;   // pas « avant »
+    if (best < 0){ best = i; continue; }
+    var b = day.proposals[best];
+    if (p.t > b.t || (p.t === b.t && i > best)) best = i;      // le plus proche
+  }
+  return best;
+}
 /* ⚠ delEvent agit sur LA JOURNÉE OUVERTE DANS LE JOURNAL, plus seulement
    sur aujourd'hui (2026-08-22) : une clôture comptée à tort la veille
    était sinon impossible à retirer.
-   Trois actions, et la troisième est nouvelle :
-     'c'        retire une clôture ;
-     'p'        retire l'événement de proposition ENTIER — donc aussi la
-                vente qu'il portait, s'il était signé ;
-     'devendre' retire la seule vente, et laisse la proposition. */
+   Quatre actions, et la quatrième est nouvelle (2026-08-28) :
+     'c'         retire une clôture ;
+     'p'         retire l'événement de proposition ENTIER — donc aussi la
+                 vente qu'il portait, s'il était signé ;
+     'devendre'  retire UN forfait, et laisse la proposition ;
+     'rattacher' fait passer les forfaits de cette vente sur la vente
+                 PRÉCÉDENTE, puis supprime l'événement.
+
+   ⚠ POURQUOI 'rattacher' EXISTE — le trou laissé par la 1.7.0.
+   Elle a créé le BON geste pour l'abonné qui prend plusieurs forfaits
+   (« +1 Vente » puis « +1 forfait »), mais aucun moyen de réparer le
+   MAUVAIS : deux clics sur « +1 Vente » comptent DEUX propositions pour
+   UN seul abonné, et gonflent le quota du jour d'une unité.
+   Après ce geste, l'état est EXACTEMENT celui qu'aurait produit le bon :
+   une proposition, deux forfaits.
+
+   ⚠ Ce n'est PAS « garder la vente et retirer la proposition » — ça
+   n'existe pas : une vente EST une proposition marquée vendue (verrou du
+   2026-08-18). Le forfait ne reste donc jamais orphelin, il change de
+   porteur. C'est pour ça que le bouton n'apparaît pas quand il n'y a
+   aucune vente avant : il n'aurait rien à quoi rattacher. */
 function delEvent(action, idx){
   var cible = journeeDuJournal(), day = cible.day;
   if (action==='c'){
@@ -2652,6 +3188,22 @@ function delEvent(action, idx){
     toast('amber','↩','Forfait retiré', p.ventes>0
       ? 'Il en reste '+p.ventes+' pour cet abonné.'
       : 'La proposition reste comptée, elle n’est plus signée.');
+  } else if (action==='rattacher'){
+    var src = day.proposals[idx];
+    if (!src || !(src.ventes>0)) return;
+    var ci = venteAvant(day, idx);
+    if (ci < 0) return;                     // rien avant : le bouton n'est pas censé exister
+    var dest = day.proposals[ci];
+    var n = src.ventes;
+    /* On garde la RÉFÉRENCE à l'objet, pas son indice : le splice qui suit
+       décale le tableau, et un indice relu ensuite désignerait autre chose. */
+    dest.ventes += n;
+    day.proposals.splice(idx,1);
+    /* L'accord se fait sur le nombre AFFICHÉ, jamais sur la valeur brute —
+       règle du 2026-08-21, et elle vaut aussi pour un message. */
+    toast('amber','↥','Proposition retirée',
+      (n>1 ? 'Ses '+n+' forfaits sont rattachés' : 'Son forfait est rattaché')+
+      ' à la vente de '+hhmm(dest.t)+' — elle en compte '+dest.ventes+' maintenant.');
   } else {
     var q = day.proposals[idx];
     if (!q) return;
@@ -2667,9 +3219,12 @@ function delEvent(action, idx){
    Un seul bouton commun obligeait à deviner ce qu'il allait retirer :
    on venait de compter une vente, on cliquait « annuler », et c'était
    la clôture d'avant qui partait. Chaque catégorie a donc le sien.
-   ⚠ Le raccourci A, lui, ne bouge pas — il reste « annuler la dernière
-   action », toutes catégories confondues (décision verrouillée : les
-   raccourcis clavier sont figés).
+   ⚠ CE BLOC DISAIT que le raccourci A restait « annuler la dernière
+   action, toutes catégories confondues », au nom d'une décision
+   verrouillée. Le verrou a été LEVÉ par Clément le 2026-08-28 et la
+   touche A n'existe plus : ces trois boutons sont désormais le SEUL
+   moyen d'annuler dans la fenêtre. Le panneau de la zone de
+   notification, lui, garde son « annuler une clôture ».
    ⚠ Annuler une VENTE retire l'événement ENTIER, donc aussi la
    proposition qu'il portait — une vente est UN seul événement marqué
    vendu, jamais deux. C'est écrit sur l'infobulle du bouton. */
@@ -2970,14 +3525,32 @@ function renderChart(){
 
   var clo={}, prop={}, sale={};
   for (var i=0;i<D.closures.length;i++){ var hc=new Date(D.closures[i]).getHours(); clo[hc]=(clo[hc]||0)+1; }
-  // Une vente EST une proposition (décision verrouillée) et le reste dans
-  // D.proposals : les compteurs, l'objectif mobile et la conversion ne
-  // bougent pas. Ici, et ICI SEULEMENT, on la range dans sa propre barre —
-  // sinon un clic sur « Vente signée » ferait monter le vert ET l'ambre.
-  // Total des propositions de l'heure = prop[h] + sale[h].
+  /* ⚠ CHANGÉ LE 2026-08-28 — CHAQUE BARRE COMPTE MAINTENANT UNE SEULE
+     GRANDEUR, ET LE VERT VAUT LE COMPTEUR « PROPOSITIONS ».
+       vert  = TOUTES les propositions de l'heure, signées comprises ;
+       ambre = les FORFAITS vendus dans l'heure.
+     Une vente fait donc monter les DEUX barres, et c'est voulu : une
+     vente EST une proposition, le compteur de l'écran l'a toujours dit.
+
+     ⚠ CE BLOC DISAIT L'INVERSE, et son commentaire portait une égalité
+     FAUSSE : « total des propositions de l'heure = prop[h] + sale[h] ».
+     Vraie tant que `ventes` était un oui/non ; la 1.7.0 en a fait un
+     NOMBRE (2026-08-23, les forfaits multiples). Depuis, cette somme
+     additionnait des ABONNÉS et des FORFAITS : un abonné repartant avec
+     trois forfaits donnait 0 + 3 = 3 pour UNE proposition.
+     Personne ne l'avait vu pendant cinq jours — c'est Clément qui a
+     signalé le symptôme (« la barre verte ne monte pas »), et la cause
+     s'est révélée plus grave que le symptôme.
+
+     ⚠ NE PAS « corriger » en retirant les signées du vert pour éviter que
+     deux barres montent d'un coup : c'était le motif du 2026-08-21, levé
+     par Clément le 2026-08-28. Les barres sont CÔTE À CÔTE, jamais
+     empilées — aucune hauteur ne devient fausse, et la légende dit ce que
+     chacune compte. */
   for (var j=0;j<D.proposals.length;j++){
     var hp=new Date(D.proposals[j].t).getHours();
-    if (D.proposals[j].ventes>0) sale[hp]=(sale[hp]||0)+D.proposals[j].ventes; else prop[hp]=(prop[hp]||0)+1;
+    prop[hp]=(prop[hp]||0)+1;
+    if (D.proposals[j].ventes>0) sale[hp]=(sale[hp]||0)+D.proposals[j].ventes;
   }
 
   var max=Math.max(DB.settings.perHour+1.5, 4);
@@ -3049,12 +3622,20 @@ function premierMois(){ var k=sortedKeys(); return k.length ? moisDeCle(k[0]) : 
    qu'un calendrier laisse supposer. */
 
 /* ============================================================
-   LES SEPT VUES — UNE SEULE RANGÉE, EN HAUT (2026-08-22)
+   LES SIX VUES — UNE SEULE RANGÉE, EN HAUT (2026-08-22)
 
-   Deux vues « pilotent » (Aujourd'hui, Mois) et cinq se
-   « consultent ». Les cinq partagent un même conteneur, #vuePage, et une
-   seule s'affiche à la fois — il n'y a donc toujours qu'UN exemplaire de
-   chaque page, ce qui était le motif de l'ancienne règle.
+   ⚠ Ce commentaire annonçait SEPT vues et « cinq » pages à consulter :
+   faux depuis la 1.7.0 (2026-08-23), qui a fondu l'Historique dans la vue
+   Mois. Corrigé le 2026-08-28. Le poste de pilotage portait la même
+   erreur et l'a corrigée le 2026-08-27 — un contrôle de séance avait
+   bouclé sur ce septième onglet inexistant en concluant que « les sept
+   vues répondent ». Une liste fausse ne prouve rien, et elle rassure.
+
+   Deux vues « pilotent » (Aujourd'hui, Mois) et QUATRE se
+   « consultent » — ce sont exactement les clés de PAGES ci-dessous. Les
+   quatre partagent un même conteneur, #vuePage, et une seule s'affiche à
+   la fois — il n'y a donc toujours qu'UN exemplaire de chaque page, ce
+   qui était le motif de l'ancienne règle.
 
    ⚠ LE MOIS AFFICHÉ NE SE RÉINITIALISE PLUS quand on change de vue. Il le
    faisait ; ça n'a plus de sens maintenant que l'Historique remonte le
@@ -3307,7 +3888,12 @@ function renderMchart(mk, s){
   for (var j2=1;j2<=dans;j2++){
     var k=cleJour(an,mo,j2), d=DB.days[k];
     var cl=d?d.closures.length:0, hh=d?msComptes(d)/HOUR:0;
-    var sa=d?salesOf(d):0, pr=d?d.proposals.length-propsSignees(d):0;
+    /* ⚠ 2026-08-28 — même règle qu'au graphique du jour : le vert compte
+       TOUTES les propositions du jour, signées comprises, et vaut donc le
+       compteur de l'écran. Il valait `proposals.length - propsSignees(d)`,
+       c'est-à-dire les seules NON signées : une vente ne le faisait jamais
+       monter. L'ambre, lui, compte les FORFAITS (salesOf). */
+    var sa=d?salesOf(d):0, pr=d?d.proposals.length:0;
     var cph=hh>0.05?cl/hh:0, tenu=(hh>0.05 && cph>=DB.settings.perHour-0.001);
     var travaille=(cl>0 || (d&&d.proposals.length>0) || hh>0.05);
     var col=document.createElement('div');
@@ -3705,11 +4291,27 @@ function viewJournal(){
   return entete+'<div class="jrn">'+ev.map(function(e){
     var m=META[e.k], actions;
     if (e.k==='s') actions='<span style="width:24px"></span>';
-    else if (e.k==='v') actions='<span class="jacts">'+
+    else if (e.k==='v'){
+      /* ⚠ Le « ↥ » n'apparaît QUE s'il existe une vente avant celle-ci :
+         sans elle il n'aurait rien à quoi rattacher, et un bouton qui ne
+         peut rien faire est un bouton qui trompe (même règle que
+         « +1 forfait », masqué tant qu'aucune vente n'a été comptée).
+         Son infobulle annonce le RÉSULTAT et non le geste — un libellé
+         qui ne dit pas ce qu'il fait est interdit depuis le 2026-08-24. */
+      var ci = venteAvant(day, e.i);
+      var rat = '';
+      if (ci >= 0){
+        var dst = day.proposals[ci], tot = dst.ventes + e.nb;
+        rat = '<button class="jdel jdel--rat" data-act="rattacher" data-i="'+e.i+'" title="'+
+          'Même abonné qu’à '+hhmm(dst.t)+' ? Rattacher — il ne restera qu’une proposition, avec '+
+          tot+' forfait'+(tot>1?'s':'')+'">↥</button>';
+      }
+      actions='<span class="jacts">'+ rat +
         '<button class="jdel jdel--dev" data-act="devendre" data-i="'+e.i+'" title="'+
           (e.nb>1 ? 'Retirer UN forfait — il en resterait '+(e.nb-1) : 'Retirer la vente et garder la proposition')+'">↓</button>'+
         '<button class="jdel" data-act="p" data-i="'+e.i+'" title="Supprimer l’événement entier — la vente ET la proposition qu’elle porte">✕</button>'+
       '</span>';
+    }
     else actions='<button class="jdel" data-act="'+e.k+'" data-i="'+e.i+'" title="Supprimer cette '+(e.k==='c'?'clôture':'proposition')+'">✕</button>';
     return '<div class="jrow"><span class="jt">'+hhmm(e.t)+'</span><span class="ji '+m.cls+'">'+m.ico+'</span>'+
       '<span class="jx">'+(e.k==='s'
@@ -3744,20 +4346,34 @@ function teamsSummary(){
   var lines=[];
   lines.push('📊 Journée du '+shortDate(today)+name+' · ComProxi');
   lines.push('⏱️ '+fmtDurShort(msComptes(D))+' travaillées');
-  lines.push('✅ Clôtures : '+cl+' / '+fmt(goal,1)+'  (CPH '+fmtFixed(r,2)+' '+(r>=DB.settings.perHour?'✔️':'⚠️')+')');
-  lines.push('📱 Propositions : '+pr+' / '+pmin+'  (PPH '+fmtFixed(pph,2)+' '+(pph>=DB.settings.propPerHour?'✔️':'⚠️')+')');
+  /* ⚠ LES PASTILLES ✔️ / ⚠️ ONT ÉTÉ RETIRÉES LE 2026-08-28, à la demande
+     de Clément : « c'est trop pessimiste, et si on envoie le partage à
+     nos collègues il n'est pas nécessaire de rajouter ces icônes ».
+     ⚠ Les DEUX sont parties, pas seulement le triangle : garder la coche
+     seule aurait rendu son ABSENCE parlante, donc aurait dit exactement
+     la même chose en creux.
+     Ce résumé est le seul écran de ComProxi qui sorte de la machine — il
+     décrit, il ne juge pas. Le jugement reste dans l'application, où il
+     s'adresse à celui que ça concerne. */
+  lines.push('✅ Clôtures : '+cl+' / '+fmt(goal,1)+'  (CPH '+fmtFixed(r,2)+')');
+  lines.push('📱 Propositions : '+pr+' / '+pmin+'  (PPH '+fmtFixed(pph,2)+')');
   lines.push('💰 Ventes : '+sa+(pr?'  (conversion '+Math.round(propsSignees(D)/pr*100)+'%)':''));
   if (sm.actif) lines.push('📅 Le mois : CPH '+fmtFixed(sm.cph,2)+' · PPH '+fmtFixed(sm.pph,2)+' · VPH '+fmtFixed(sm.vph,3)+'  ('+sm.sales+'/'+ventesAttendues(sm.cibleV)+' ventes)');
   var bh=bestHourOf(D); if (bh) lines.push('🔥 Meilleure heure : '+bh+' clôtures');
-  /* La ligne « Niveau … XP » vivait ici. Retirée le 2026-08-22 avec les
-     points ; les badges du jour la remplacent — ils disent quelque chose
-     de vrai, là où un total d'XP ne se comparait à rien.
-     Ils se lisent des DONNÉES et non de D.badges, qui n'est qu'une trace
-     de ce qui a déjà été annoncé à l'écran. */
-  var bj = badgesDuJour(D, today);
-  if (bj.length) lines.push('🏅 Badges du jour : '+bj.map(function(id){ return badgeById(id).name; }).join(', '));
-  var st = currentStreak();
-  if (st > 1) lines.push('🔥 Série en cours : '+st+' jours à l’objectif');
+  /* ⚠ DEUX LIGNES ONT ÉTÉ RETIRÉES ICI LE 2026-08-28, à la demande de
+     Clément : « 🏅 Badges du jour » et « 🔥 Série en cours ».
+     Son motif : « ça ne sert strictement à rien » dans un message
+     destiné à des collègues. Une récompense se savoure pour soi ; elle
+     n'apprend rien à celui qui lit un relevé de journée.
+
+     ⚠ CE N'EST PAS UN RECUL SUR LA MÉCANIQUE DE JEU, et le verrou du
+     2026-08-18 reste entier : badges, série, records et confettis sont
+     intacts DANS l'application, où ils sont le cœur de l'adhésion. Seul
+     leur écho dans le message partagé disparaît. Ne pas confondre les
+     deux en relisant : l'un s'adresse à soi, l'autre aux autres.
+
+     Une troisième ligne était déjà partie d'ici — « Niveau … XP », avec
+     les points, le 2026-08-22. */
   return lines.join('\n');
 }
 function weekTable(){
@@ -3971,7 +4587,7 @@ $('btnUndoClo').addEventListener('click',  function(){ undoCategorie('closure');
 $('btnUndoProp').addEventListener('click', function(){ undoCategorie('prop'); });
 $('btnUndoSale').addEventListener('click', function(){ undoCategorie('sale'); });
 $('btnSound').addEventListener('click', function(){ DB.settings.sound=!DB.settings.sound; save(); renderHeader(); if (DB.settings.sound) ding('closure'); });
-$('btnHelp').addEventListener('click', function(){ openModal('ovlHelp'); });
+$('btnHelp').addEventListener('click', tutoOuvrir);
 /* ---- la bascule Jour / Mois ---- */
 $('vswitch').addEventListener('click', function(e){
   var b=e.target.closest('.vbtn'); if (!b) return;
@@ -4041,12 +4657,22 @@ $('btnSettings').addEventListener('click', function(){
     /* La ligne des mises à jour n'apparaît que dans l'application
        installée : dans un navigateur, le pont n'existe pas. On remet son
        texte d'origine à chaque ouverture, sinon un message d'échec
-       resterait affiché à la visite suivante. */
+       resterait affiché à la visite suivante.
+
+       ⚠ CE TEXTE EST RELU DU HTML, IL N'EST PLUS RECOPIÉ ICI — corrigé le
+       2026-08-28. Cette ligne portait en dur « ComProxi ne se connecte à
+       rien tant que tu ne cliques pas ici », c'est-à-dire une SECONDE
+       copie du libellé. Devenue fausse le jour où la vérification au
+       démarrage est arrivée, elle aurait ÉCRASÉ le bon texte à chaque
+       ouverture des Réglages — et le défaut aurait été invisible depuis
+       l'aperçu, où cette ligne reste masquée.
+       Trouvé parce que Clément a demandé pourquoi il ne voyait plus
+       l'information : sa question portait sur autre chose. */
     if (window.comproxi.maj){
       $('rowMaj').classList.remove('hors-appli');
       $('btnMaj').disabled = false;
       $('btnMaj').textContent = 'Vérifier';
-      $('majNote').textContent = 'ComProxi ne se connecte à rien tant que tu ne cliques pas ici';
+      $('majNote').textContent = MAJ_NOTE_DEFAUT;
     }
   }
   openModal('ovlSettings');
@@ -4156,15 +4782,12 @@ $('btnSaveSettings').addEventListener('click', function(){
   save(); closeModal('ovlSettings'); renderAll();
   toast('green','⚙','Réglages enregistrés','Objectif du jour : '+fmt(dayGoalClosures(),1)+' clôtures et '+dayGoalProps()+' propositions.');
 
+  /* ⚠ L'écriture elle-même vit dans appliquerDemarrage(), posée avec le
+     tutoriel, qui propose ce même réglage à la fin de son premier passage.
+     Elle était recopiée ici jusqu'au 2026-08-28 : deux exemplaires du même
+     geste, dont les messages auraient fini par diverger. */
   if (window.comproxi && window.comproxi.demarrageWindows && !$('setStartup').disabled){
-    var voulu = $('setStartup').checked;
-    window.comproxi.demarrageWindows.regler(voulu).then(function(r){
-      if (r && r.ok) toast(voulu?'green':'blue', voulu?'⏻':'○',
-        voulu ? 'Démarrage automatique activé' : 'Démarrage automatique désactivé',
-        voulu ? 'ComProxi apparaîtra dans la zone de notification à l’ouverture de Windows.'
-              : 'ComProxi ne se lancera plus tout seul.');
-      else toast('amber','⚠','Windows n’a pas accepté', (r && r.erreur) ? r.erreur : 'Le réglage n’a pas pris. Une stratégie d’entreprise peut l’interdire.');
-    });
+    appliquerDemarrage($('setStartup').checked);
   }
 });
 $('btnResetDay').addEventListener('click', function(){
@@ -4181,24 +4804,384 @@ $('btnResetAll').addEventListener('click', function(){
   save(); closeModal('ovlSettings'); renderAll();
   toast('red','🗑','Tout a été effacé','Nouvelle page blanche.');
 });
+/* ============================================================
+   LE CLAVIER — IL N'Y A PLUS QU'ÉCHAP (2026-08-28)
+
+   ⚠ LES SIX RACCOURCIS DE COMPTAGE ONT ÉTÉ RETIRÉS, ET C'EST UNE
+   DÉCISION DE CLÉMENT QUI LÈVE UN VERROU DU 2026-08-18.
+   C, P, V (compter) · A (annuler) · F (un forfait de plus) · Espace
+   (démarrer / reprendre / pause) ne répondent plus.
+
+   Son motif, et il se vérifie : ces six touches ÉCRIVAIENT une donnée
+   ou pilotaient le chronomètre. Frappées par mégarde — la fenêtre a le
+   focus sans qu'on le sache — elles créaient un événement faux, en
+   silence, que rien ne signalait. Et depuis le 2026-08-20 le panneau de
+   la zone de notification permet de compter sans même ouvrir
+   l'application : le service qu'elles rendaient existe ailleurs.
+
+   ⚠ NE PAS LES RÉÉCRIRE « puisque c'est plus rapide ». Les pastilles qui
+   les annonçaient sur les trois boutons de catégorie et sur « +1 forfait »
+   ont été retirées du même coup : une touche affichée qui ne répond pas
+   est pire que pas de touche du tout.
+
+   ÉCHAP RESTE, et il fait DEUX choses selon ce qui est ouvert :
+     1. une fenêtre de dialogue est ouverte → il la ferme. Les modales
+        « Bienvenue » et « Reprise » lui restent fermées, exprès : leur
+        réponse conditionne le calcul du temps (règle du 2026-08-21) ;
+     2. aucune fenêtre ouverte, et on consulte un onglet secondaire →
+        il ramène à « Aujourd'hui ».
+
+   ⚠ Le test du point 2 est `PAGES[vueActive]`, et ce n'est pas un
+   raccourci d'écriture : PAGES contient EXACTEMENT les quatre onglets
+   que Clément a nommés — Badges, Records, Journal, Partage. « Jour » et
+   « Mois » n'y sont pas, donc Échap ne les quitte jamais : ce sont les
+   deux vues qui pilotent, on ne « sort » pas d'elles.
+   Ne pas remplacer ce test par une liste écrite à la main : elle
+   divergerait le jour où une vue s'ajoute. */
 document.addEventListener('keydown', function(e){
+  if (e.key!=='Escape') return;
   if (e.ctrlKey||e.altKey||e.metaKey) return;
   var t=e.target.tagName;
   if (t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
-  if (e.key==='Escape'){
-    var op=document.querySelectorAll('.ovl.open');
+  /* Le tutoriel passe AVANT tout le reste : c'est lui qui est au premier
+     plan, et Échap doit le fermer comme il ferme une fenêtre. On sort
+     ensuite — le guide a pu changer d'onglet, et enchaîner sur un retour
+     à « Aujourd'hui » ferait deux gestes pour une seule frappe. */
+  if (TUTO.ouvert){ tutoFermer(); return; }
+  var op=document.querySelectorAll('.ovl.open');
+  if (op.length){
+    /* ⚠ On sort MÊME si rien n'a été fermé : quand la seule fenêtre
+       ouverte est « Bienvenue » ou « Reprise », Échap ne doit surtout pas
+       enchaîner sur le changement d'onglet — une question bloquante
+       attend sa réponse, et le décor ne doit pas bouger derrière. */
     for (var i=0;i<op.length;i++){ if (op[i].id==='ovlWelcome'||op[i].id==='ovlGap') continue; op[i].classList.remove('open'); }
     return;
   }
-  if (document.querySelector('.ovl.open')) return;
-  var k=e.key.toLowerCase();
-  if (k==='c'){ e.preventDefault(); addClosure(); }
-  else if (k==='p'){ e.preventDefault(); addProposal(false); }
-  else if (k==='v'){ e.preventDefault(); addProposal(true); }
-  else if (k==='f'){ e.preventDefault(); ajouterForfait(); }
-  else if (k==='a'){ e.preventDefault(); undoLast(); }
-  else if (k===' '){ e.preventDefault(); toggleDay(); }
+  if (PAGES[vueActive]) allerVue('jour');
 });
+
+/* ============================================================
+   LE TUTORIEL — la visite guidée qui a remplacé le « ? »
+   ============================================================
+   Demandé par Clément le 2026-08-28 : « que quelqu'un qui télécharge
+   l'application pour la première fois arrive à comprendre comment ça
+   fonctionne ». Il s'ouvre TOUT SEUL au premier lancement, juste après
+   la saisie du prénom, et le « ? » en haut à droite le rouvre.
+
+   ⚠ CE BLOC N'ÉCRIT AUCUNE DONNÉE, et c'est une règle, pas un constat.
+   Il ne compte rien, ne démarre pas le chronomètre, ne touche à aucun
+   réglage : il appelle `allerVue` et il éclaire. C'est la même prudence
+   que le retrait des raccourcis clavier le matin du même jour — rien ne
+   doit pouvoir créer un événement faux en silence. Le voile couvre
+   d'ailleurs l'écran entier : un clic ne peut pas atteindre le vrai
+   bouton qu'il éclaire à travers son trou.
+
+   POURQUOI AUCUNE CAPTURE D'ÉCRAN. Les étapes qui parlent de la page
+   désignent le VRAI élément : le trou est calculé à l'instant même par
+   getBoundingClientRect. Si le bouton se déplace, le trou se déplace
+   avec lui — ce qui est montré est donc juste PAR CONSTRUCTION et ne
+   peut pas rouiller. Une image, elle, vieillit en silence : ce projet
+   l'a payé deux fois (le README resté deux versions en arrière, et les
+   « sept onglets » restés quatre jours après qu'il n'y en eut plus que
+   six). Le panneau du tray fait exception — il est DESSINÉ, parce
+   qu'une page ne peut pas se montrer une fenêtre qui n'est pas la
+   sienne — et cette exception est une dette, écrite en tête du style.
+
+   ⚠ UNE CIBLE ABSENTE NE CASSE RIEN : elle est simplement ignorée, et
+   l'étape s'affiche sans son projecteur. C'est délibéré — un guide qui
+   plante parce qu'un bouton a été renommé serait pire que le guide
+   légèrement incomplet qu'il devient. */
+var TUTO_ETAPES = [
+  { ou:'Le guide', vue:'jour', cible:null,
+    t:'Bienvenue dans ComProxi',
+    c:'ComProxi compte ta journée et te dit, à tout moment, si tu es <b>en avance ou en retard</b> sur ce qu’on attend de toi — sans attendre le soir pour le découvrir.'
+     +'<br>On en fait le tour en une minute. Tu peux <b>passer</b> ce guide quand tu veux, et le rouvrir par le <b>?</b> en haut à droite.' },
+
+  { ou:'Le chronomètre', vue:'jour', cible:'.timer-block',
+    t:'D’abord, démarre ta journée',
+    c:'Rien ne se compte tant que le chronomètre ne tourne pas. Clique sur <b>▶ Démarrer</b> en arrivant, et sur <b>⏸ Pause</b> dès que tu t’interromps — réunion, déjeuner, autre chose.'
+     +'<br><b>C’est ce qui rend tes taux justes :</b> ils se calculent sur le temps <b>réellement travaillé</b>, jamais sur ton temps de présence.'
+     +'<br><i>Le soir, ■ Terminer clôt la journée — et te demande alors combien d’heures compter.</i>' },
+
+  { ou:'Compter', vue:'jour', cible:'.cats',
+    t:'Ensuite, tout se compte au clic',
+    c:'Trois blocs, un par catégorie. Chacun porte <b>tout</b> ce qui la concerne : ce que tu as fait, l’objectif du jour, la barre, ton taux — et le bouton pour compter.'
+     +'<br><b>CPH</b> = clôtures par heure, <b>PPH</b> = propositions par heure. À côté, l’écart est traduit en clair : « 3 clôtures d’avance ».'
+     +'<br><i>Une vente compte AUSSI comme une proposition : c’est un seul geste marqué « vendu », pas deux.</i>' },
+
+  { ou:'Vente ou forfait', vue:'jour', cible:'#jSale',
+    t:'« +1 Vente » ou « +1 forfait » ?',
+    c:'<b>+1 Vente</b> — un abonné de plus qui dit oui. Ça compte <b>une proposition et une vente</b>.'
+     +'<br><b>+1 forfait</b> — le <b>même</b> abonné prend une ligne de plus. Ça ajoute <b>une vente sans compter de proposition</b> supplémentaire.'
+     +'<br>Le bouton <b>+1 forfait</b> apparaît ici même, à côté de « annuler », <b>dès ta première vente comptée</b>.'
+     +'<br><i>Sans cette distinction, un abonné reparti avec trois forfaits gonflerait ton quota de propositions de trois.</i>' },
+
+  { ou:'Se tromper', vue:'jour', cible:['#jClo .cat-pied','#jProp .cat-pied','#jSale .cat-pied'],
+    t:'Chaque bloc a son propre « annuler »',
+    c:'Le <b>« ↩ annuler »</b> d’un bloc ne touche que <b>sa</b> catégorie : annuler une proposition ne retirera jamais une vente.'
+     +'<br><i>Annuler une vente retire l’événement entier — donc aussi la proposition qu’il portait. Le bouton le dit au survol.</i>' },
+
+  { ou:'Se déplacer', vue:'jour', cible:'#vswitch',
+    t:'Deux vues qui pilotent, quatre qui se consultent',
+    c:'<b>Aujourd’hui</b> dit quoi faire <b>maintenant</b>. <b>Mois</b> dit où tu en es du mois — <b>et c’est le mois que l’entreprise regarde</b>.'
+     +'<br>Les quatre suivantes se consultent quand tu veux : <b>Badges</b>, <b>Records</b>, <b>Journal</b>, <b>Partage</b>.' },
+
+  { ou:'Le mois', vue:'mois', cible:['#vueMois .cats','#moisNav'],
+    t:'Le mois, et les flèches qui remontent le temps',
+    c:'Les mêmes trois blocs, cumulés sur le mois — avec le <b>VPH</b>, les ventes par heure, qui ne se lit qu’ici.'
+     +'<br><b>La cible grandit avec les jours que tu travailles :</b> elle ne suppose pas un mois complet, elle constate ce que tu as fait.'
+     +'<br>Les flèches <b>‹ ›</b>, juste au-dessus, ouvrent les <b>mois précédents</b>. Elles servent aussi aux Badges et au Journal.' },
+
+  { ou:'Corriger', vue:'jrn', cible:'#vuePage',
+    t:'Le Journal : là où l’on répare',
+    c:'Chaque geste y est repris <b>avec son heure</b>, et le <b>✕</b> au bout de la ligne le supprime. C’est là qu’on retire une clôture comptée par erreur.'
+     +'<br>Le sélecteur du haut ouvre <b>n’importe quelle journée du mois affiché</b> : une erreur d’hier se répare aujourd’hui.'
+     +'<br><i>Sur une vente, deux gestes de plus : ↓ retire la vente en gardant la proposition · ↥ la rattache à la vente précédente, quand c’était le même abonné.</i>' },
+
+  { ou:'Tes données', vue:'exp', cible:'#vuePage',
+    t:'Tout reste sur ce poste',
+    c:'<b>Rien ne part nulle part</b> : pas de compte, pas de serveur, aucun envoi automatique. Tes chiffres sont enregistrés sur cet ordinateur, et personne d’autre n’y accède.'
+     +'<br>Ici tu peux <b>copier un résumé</b> à coller dans Teams — <b>sans aucune donnée client</b> — et <b>exporter une sauvegarde</b>.'
+     +'<br><i>C’est cette sauvegarde qui te permet d’emporter ton historique si tu changes de poste. Rien d’autre ne le fera.</i>' },
+
+  { ou:'Sans ouvrir l’appli', vue:'jour', cible:null, scene:'a',
+    t:'Le petit panneau, près de l’horloge',
+    c:'Fermer la fenêtre ne quitte pas ComProxi : il se range <b>dans la zone de notification</b>, à côté de l’horloge. Un <b>clic</b> sur son icône fait surgir ce panneau — les trois mêmes boutons, et tes chiffres.'
+     +'<br><b>« ↩ Annuler une clôture » ne retire qu’une clôture :</b> c’est le seul geste qu’on défait vraiment sur le terrain, quand un client rappelle.'
+     +'<br><i>Double-clic sur l’icône : la fenêtre complète. Clic droit : ouvrir, ou quitter ComProxi.</i>' },
+
+  { ou:'Jour ou mois', vue:'jour', cible:null, scene:'b',
+    t:'Un clic sur les chiffres bascule tout',
+    c:'Clique sur la <b>bande du haut</b> du panneau : les trois colonnes passent ensemble <b>sur le mois</b>. C’est là que se lisent le <b>CPH</b>, le <b>PPH</b> et le <b>VPH</b> mensuels.'
+     +'<br>Un mot dans le coin dit toujours quelle échelle tu regardes. Reclique pour revenir au jour.'
+     +'<br><i>Le VPH ne se lit que sur le mois : sur une seule journée, une vente le ferait bondir, puis il retomberait à zéro.</i>' },
+
+  { ou:'Le menu', vue:'jour', cible:null, scene:'c',
+    t:'« Action ▾ », en bas du panneau',
+    c:'Il déplie ce qu’on ne fait que deux ou trois fois par jour : <b>▶ Démarrer</b> (ou Reprendre), <b>■ Terminer la journée</b>, <b>Un forfait de plus</b> — dès qu’une vente est comptée — et <b>Ouvrir le compteur</b>.'
+     +'<br><i>Tu n’as donc pas besoin d’ouvrir la grande fenêtre : le panneau suffit du matin au soir.</i>' },
+
+  { ou:'Retrouver l’icône', vue:'jour', cible:null, scene:'d',
+    t:'Elle est cachée derrière le « ^ » — sors-la une fois',
+    c:'À la première installation, Windows range <b>toute icône nouvelle</b> dans le menu <b>« ^ »</b>, à gauche de l’horloge. Beaucoup croient alors que ComProxi ne s’est pas lancé.'
+     +'<br><b>Le geste ne se fait qu’une fois :</b> ouvre le <b>« ^ »</b>, attrape l’icône ComProxi et <b>fais-la glisser sur la barre</b>, à côté de l’horloge. Elle y restera.'
+     +'<br><i>Elle survit aux mises à jour faites par le bouton — c’est en réinstallant à la main qu’on la perd.</i>' },
+
+  { ou:'C’est tout', vue:'jour', cible:'#btnHelp',
+    t:'Voilà, tu sais t’en servir',
+    c:'Le <b>?</b> rouvre ce guide quand tu veux — rien ne se perd.'
+     +'<br>Juste à côté, <b>⚙ Réglages</b> porte ton prénom, tes objectifs, et de quoi lancer ComProxi <b>au démarrage de Windows</b>, pour ne plus y penser le matin.'
+     +'<span class="tuto-esc"><span class="kbd">Échap</span> ferme une fenêtre — et depuis Badges, Records, Journal ou Partage, ramène à « Aujourd’hui ».</span>' }
+];
+
+var TUTO = { i:0, ouvert:false, vueAvant:'jour', tid:0, premierLancement:false };
+
+/* Les éléments à éclairer pour l'étape en cours. Une cible introuvable
+   est SAUTÉE, jamais fatale — voir l'avertissement en tête. */
+function tutoCibles(){
+  var e = TUTO_ETAPES[TUTO.i];
+  if (!e || !e.cible) return [];
+  var sels = (typeof e.cible === 'string') ? [e.cible] : e.cible;
+  var out = [];
+  for (var i=0;i<sels.length;i++){
+    var el = document.querySelector(sels[i]);
+    if (el) out.push(el);
+  }
+  return out;
+}
+
+/* Place les trous du voile et la bulle. Appelée à chaque étape, et
+   re-appelée au redimensionnement et au défilement : le projecteur est
+   posé sur des coordonnées d'écran, il doit suivre ce qu'il désigne. */
+function tutoPlacer(){
+  var els = tutoCibles(), rects = [], i, r;
+  for (i=0;i<els.length;i++){
+    r = els[i].getBoundingClientRect();
+    if (r.width >= 1 && r.height >= 1) rects.push(r);
+  }
+  for (i=0;i<4;i++){
+    var m = $('tt'+i), c = $('tc'+i);
+    r = rects[i];
+    if (!r){
+      m.setAttribute('width',0);  m.setAttribute('height',0);
+      c.setAttribute('width',0);  c.setAttribute('height',0);
+      c.style.opacity = '0';
+      continue;
+    }
+    var x = Math.round(r.left - 6), y = Math.round(r.top - 6),
+        w = Math.round(r.width + 12), h = Math.round(r.height + 12);
+    m.setAttribute('x',x); m.setAttribute('y',y); m.setAttribute('width',w); m.setAttribute('height',h);
+    c.setAttribute('x',x); c.setAttribute('y',y); c.setAttribute('width',w); c.setAttribute('height',h);
+    c.style.opacity = '';
+  }
+
+  var b = $('tutoBulle');
+  if (!rects.length){                       // rien à désigner : la bulle se centre
+    b.classList.add('tuto-bulle--centre');
+    b.removeAttribute('data-fleche');
+    return;
+  }
+  b.classList.remove('tuto-bulle--centre');
+  /* La bulle se cale sur la PREMIÈRE cible, jamais sur l'ensemble : avec
+     deux zones éloignées, le milieu ne désigne rien. */
+  var r0 = rects[0], bw = b.offsetWidth, bh = b.offsetHeight, marge = 15, top, sens;
+  if (r0.bottom + marge + bh <= window.innerHeight - 8){ top = r0.bottom + marge; sens = 'haut'; }
+  else if (r0.top - marge - bh >= 8){ top = r0.top - marge - bh; sens = 'bas'; }
+  else {
+    /* Cible plus haute que l'écran : on pose la bulle EN BAS plutôt qu'au
+       milieu. Le haut de la zone éclairée reste visible — et c'est là que
+       se trouve ce dont on parle (le sélecteur de journée du Journal, la
+       première ligne du tableau). Une bulle centrée le recouvrirait. */
+    top = Math.max(8, window.innerHeight - bh - 12); sens = 'non';
+  }
+  var left = r0.left + r0.width/2 - bw/2;
+  left = Math.min(Math.max(10, left), Math.max(10, window.innerWidth - bw - 10));
+  b.style.left = Math.round(left)+'px';
+  b.style.top  = Math.round(top)+'px';
+  if (sens === 'non'){ b.removeAttribute('data-fleche'); }
+  else {
+    b.setAttribute('data-fleche', sens);
+    var fx = r0.left + r0.width/2 - left;
+    fx = Math.min(Math.max(20, fx), Math.max(20, bw - 20));
+    $('tutoFleche').style.left = Math.round(fx - 6)+'px';
+  }
+}
+
+function tutoAller(n){
+  if (n < 0) return;
+  if (n >= TUTO_ETAPES.length){ tutoFermer(); return; }
+  TUTO.i = n;
+  var e = TUTO_ETAPES[n];
+  if (e.vue && vueActive !== e.vue) allerVue(e.vue);
+  $('tutoOu').textContent  = e.ou;
+  $('tutoNum').textContent = (n+1)+' / '+TUTO_ETAPES.length;
+  $('tutoT').textContent   = e.t;
+  $('tutoC').innerHTML     = e.c;
+  var sc = $('tutoScene');
+  sc.hidden = !e.scene;
+  /* Changer la classe du dessin REDÉMARRE ses animations : c'est ce qui
+     fait que chaque scène se rejoue depuis le début quand on y revient. */
+  if (e.scene) sc.firstElementChild.setAttribute('class', 'pan sc-'+e.scene);
+  var pts = $('tutoPoints').children;
+  for (var i=0;i<pts.length;i++) pts[i].classList.toggle('on', i === n);
+  $('tutoPrec').disabled = (n === 0);
+  $('tutoSuiv').textContent = (n === TUTO_ETAPES.length-1) ? 'Terminer' : 'Suivant';
+
+  /* On ne fait défiler QUE si la cible n'est pas déjà bien visible : sinon
+     la page sauterait à chaque étape sans raison. La marge de 70 px tient
+     compte de la barre du haut, qui est collée. */
+  var els = tutoCibles();
+  if (els.length){
+    var r = els[0].getBoundingClientRect();
+    if (r.top < 70 || r.bottom > window.innerHeight - 70) els[0].scrollIntoView({block:'center', inline:'nearest'});
+  }
+  tutoPlacer();
+}
+
+/* Pendant un défilement, on coupe l'animation des trous : animés, ils
+   poursuivraient la page avec un temps de retard. */
+function tutoSuivre(){
+  $('tuto').classList.add('sans-anim');
+  tutoPlacer();
+  clearTimeout(TUTO.tid);
+  TUTO.tid = setTimeout(function(){ $('tuto').classList.remove('sans-anim'); }, 140);
+}
+
+function tutoOuvrir(){
+  if (TUTO.ouvert) return;
+  TUTO.ouvert = true;
+  TUTO.vueAvant = vueActive;              // on rendra l'écran tel qu'on l'a trouvé
+  if (!$('tutoPoints').children.length){
+    var h = '';
+    for (var i=0;i<TUTO_ETAPES.length;i++) h += '<i></i>';
+    $('tutoPoints').innerHTML = h;
+  }
+  var t = $('tuto');
+  t.hidden = false;
+  t.classList.add('open','sans-anim');     // la première pose ne s'anime pas
+  window.addEventListener('resize', tutoSuivre);
+  window.addEventListener('scroll', tutoSuivre, true);
+  tutoAller(0);
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){ $('tuto').classList.remove('sans-anim'); });
+  });
+}
+
+/* ⚠ UN SEUL CHEMIN POUR ÉCRIRE LE DÉMARRAGE WINDOWS, et c'est celui-ci.
+   Deux endroits le proposent désormais — les Réglages, et la bulle de fin
+   du tutoriel — mais ils appellent la MÊME fonction. Deux chemins
+   finiraient par ne plus dire la même chose ni relire de la même façon :
+   ce projet a payé cette leçon trois fois (le repère d'état mort deux
+   fois, la cible de ventes à seize décimales, le libellé des mises à jour
+   réécrit en dur). */
+function appliquerDemarrage(voulu){
+  if (!(window.comproxi && window.comproxi.demarrageWindows)) return;
+  window.comproxi.demarrageWindows.regler(voulu).then(function(r){
+    if (r && r.ok) toast(voulu?'green':'blue', voulu?'⏻':'○',
+      voulu ? 'Démarrage automatique activé' : 'Démarrage automatique désactivé',
+      voulu ? 'ComProxi apparaîtra dans la zone de notification à l’ouverture de Windows.'
+            : 'ComProxi ne se lancera plus tout seul.');
+    else toast('amber','⚠','Windows n’a pas accepté', (r && r.erreur) ? r.erreur : 'Le réglage n’a pas pris. Une stratégie d’entreprise peut l’interdire.');
+  });
+}
+
+/* ⚠ LA SEULE CHOSE QUE CE GUIDE PROPOSE D'ÉCRIRE — et elle ne s'écrit que
+   sur un clic explicite, dans Windows, jamais dans nos données.
+   Demandée par Clément le 2026-08-28 pour que la proposition SURVIVE à un
+   « Passer » : celui qui saute le guide est justement celui qui
+   n'apprendrait jamais que ce réglage existe.
+
+   TROIS CONDITIONS, et chacune évite un défaut que ce projet connaît :
+   • seulement au PREMIER lancement — la reposer à chaque ouverture du
+     « ? » serait du harcèlement, et un signal trop fréquent apprend à ne
+     plus être regardé ;
+   • seulement DANS l'application — hors d'elle le pont n'existe pas, et on
+     afficherait une promesse qu'on ne peut pas tenir. C'est exactement
+     l'écran où un libellé faux a dormi jusqu'au 2026-08-28 ;
+   • seulement si ce n'est pas DÉJÀ actif — on ne propose pas ce qui est
+     fait.
+
+   ⚠ RIEN N'EST MÉMORISÉ de notre côté : ni « déjà proposé », ni « refusé ».
+   Le drapeau vit en mémoire et meurt avec la fenêtre. Windows reste la
+   seule source de vérité de ce réglage — décision du 2026-08-21, et la
+   recopier ici créerait la deuxième vérité qu'elle interdit.
+   ⚠ L'échec est MUET, comme celui de la vérification de mise à jour : un
+   poste où Windows refuse même de lire ne voit rien du tout. */
+function proposerDemarrage(){
+  if (!TUTO.premierLancement) return;
+  TUTO.premierLancement = false;            // une seule fois, quoi qu'il advienne
+  if (!(window.comproxi && window.comproxi.demarrageWindows)) return;
+  window.comproxi.demarrageWindows.lire().then(function(r){
+    if (!r || r.ok === false) return;       // Windows refuse de répondre : on se tait
+    if (r.actif) return;                    // déjà fait : rien à proposer
+    openModal('ovlDemarrage');
+  }).catch(function(){});
+}
+
+function tutoFermer(){
+  if (!TUTO.ouvert) return;
+  TUTO.ouvert = false;
+  $('tuto').classList.remove('open');
+  $('tuto').hidden = true;
+  window.removeEventListener('resize', tutoSuivre);
+  window.removeEventListener('scroll', tutoSuivre, true);
+  /* Le guide a promené l'utilisateur d'un onglet à l'autre : on le
+     ramène là où il était avant de l'ouvrir, sans quoi il se retrouverait
+     sur « Partage » sans savoir comment il y est arrivé. */
+  if (vueActive !== TUTO.vueAvant) allerVue(TUTO.vueAvant);
+  /* Qu'on soit allé au bout ou qu'on ait cliqué « Passer », c'est le même
+     point de sortie — donc la même proposition. Échap y passe aussi. */
+  proposerDemarrage();
+}
+
+$('tutoSuiv').addEventListener('click', function(){ tutoAller(TUTO.i + 1); });
+$('tutoPrec').addEventListener('click', function(){ tutoAller(TUTO.i - 1); });
+$('tutoPasser').addEventListener('click', tutoFermer);
+$('btnDemOui').addEventListener('click', function(){ closeModal('ovlDemarrage'); appliquerDemarrage(true); });
+/* « Non merci » ne mémorise rien et n'écrit rien : le réglage reste dans
+   les Réglages, et la dernière étape du guide y renvoie. */
+$('btnDemNon').addEventListener('click', function(){ closeModal('ovlDemarrage'); });
+
 
 /* ============================================================ DÉMARRAGE ============================================================ */
 load();
@@ -4235,9 +5218,103 @@ if (!DB.settings.seen){
        n'y a plus de champ, et le lire renverrait une erreur. */
     DB.settings.seen=true;
     save(); closeModal('ovlWelcome'); renderAll();
-    toast('green','👋','Tout est prêt','Clique sur Démarrer en arrivant, puis compte avec C, P et V.');
+    /* ⚠ LE TUTORIEL S'OUVRE ICI — arbitré par Clément le 2026-08-28 : au
+       premier lancement, juste après la saisie du prénom.
+       Il REMPLACE le message vert qui s'affichait à cet endroit (« clique
+       sur Démarrer en arrivant, puis compte avec les trois boutons +1 »),
+       dont c'est mot pour mot la deuxième étape. Deux fois la même phrase
+       au même instant, dont une qui s'efface toute seule, ne valait pas
+       mieux qu'une — et la seconde recouvrait la première.
+       ⚠ Ce message-là portait déjà une correction du matin même : il
+       disait « compte avec C, P et V », faux depuis le retrait des
+       raccourcis. Le tutoriel reprend le sujet, sans la touche. */
+    TUTO.premierLancement = true;   // ouvre la porte à la proposition de fin
+    tutoOuvrir();
   });
 }
+
+/* ============================================================
+   L'ANNONCE DE MISE À JOUR AU DÉMARRAGE — 2026-08-28
+
+   ⚠ CECI LÈVE UN VERROU DU 2026-08-24, qui interdisait « une vérification
+   automatique au démarrage ou sur minuteur ». Levé par Clément : les
+   collègues n'avaient aucun moyen d'apprendre qu'une version existe, et
+   les prévenir un par un serait redondant.
+
+   ⚠ ET LE MOTIF D'ORIGINE EST DEVENU CADUC, c'est ce qui rend la levée
+   saine : le bouton seul avait été choisi parce qu'il RÉPONDAIT à une
+   inconnue — le réseau de l'entreprise laisse-t-il passer GitHub ? — au
+   lieu de parier dessus. Constaté le 2026-08-27 depuis les postes des
+   collègues : il passe. La question qu'il servait à poser n'existe plus.
+
+   CE QUI NE CHANGE PAS, et ne doit jamais changer :
+     • AUCUNE donnée ne sort. On demande « quelle est la dernière
+       version ? », rien d'autre — ni chiffres, ni nom, ni identifiant ;
+     • autoDownload = false et autoInstallOnAppQuit = false, posés dans
+       main.js : on PRÉVIENT, on n'installe pas. Le téléchargement puis
+       l'installation restent DEUX clics volontaires, dans les Réglages.
+
+   LES DEUX GARDE-FOUS DE CE BLOC, sans lesquels le remède serait pire :
+     1. ⚠ L'ÉCHEC EST MUET. Un poste momentanément sans réseau ne doit
+        RIEN afficher — ni bandeau, ni erreur, ni toast. Le bouton des
+        Réglages, lui, continue de tout expliquer et de distinguer
+        « réseau bloqué » de « release incomplète ». Ici, on se tait.
+     2. ⚠ UNE FOIS PAR JOUR AU PLUS. Sans ça, chaque ouverture de fenêtre
+        appellerait GitHub. L'heure du dernier essai est notée MÊME quand
+        il échoue, sinon un poste hors réseau rappellerait sans fin.
+   Et « Plus tard » retient le NUMÉRO écarté : la même version ne revient
+   pas demander chaque matin, mais la suivante se signalera.
+   ⚠ Le projet connaît déjà cette règle — un indicateur qui crie au loup
+   apprend à ne plus être regardé. */
+/* ⚠ Le libellé de la ligne « Mises à jour » n'a qu'UNE source : le HTML.
+   On le relève ici, une seule fois, avant que quoi que ce soit ait pu le
+   remplacer par un message d'état. C'est ce qui permet de le remettre en
+   place à chaque ouverture des Réglages sans en tenir une seconde copie —
+   deux exemplaires d'un même texte finissent toujours par diverger, et
+   celui-ci l'a fait. */
+var MAJ_NOTE_DEFAUT = ($('majNote') && $('majNote').textContent) || '';
+
+function afficherMajbar(dispo, installee){
+  $('majbarTitre').textContent = 'ComProxi ' + dispo + ' est disponible.';
+  $('majbarSous').textContent  = 'Tu es en ' + (installee || '—') + '. Rien ne s’installe sans toi.';
+  $('majbar').dataset.version = dispo;
+  $('majbar').classList.add('show');
+}
+if ($('majbarVoir')) $('majbarVoir').addEventListener('click', function(){
+  /* On renvoie là où les deux clics existent déjà, plutôt que de refaire
+     un chemin de téléchargement ici — il divergerait de l'autre. */
+  openModal('ovlSettings');
+});
+if ($('majbarPlusTard')) $('majbarPlusTard').addEventListener('click', function(){
+  DB.settings.majEcartee = $('majbar').dataset.version || '';
+  save();
+  $('majbar').classList.remove('show');
+});
+
+/* ⚠ Fonction NOMMÉE et non anonyme, exprès : c'est ce qui permet de la
+   rejouer avec un pont simulé pour l'éprouver hors de l'application
+   installée. Le contrôle porte alors sur le vrai code, et non sur une
+   copie de son raisonnement écrite pour l'occasion — ce projet a déjà
+   payé des contrôles qui mesuraient autre chose que ce qui casse. */
+function annoncerMaj(){
+  /* Hors de l'application installée — l'aperçu de développement — le pont
+     n'existe pas : on ne tente rien et on ne se plaint pas. */
+  if (!(window.comproxi && window.comproxi.maj && window.comproxi.maj.verifier)) return;
+  var JOUR = 24*60*60*1000;
+  if (Date.now() - (DB.settings.majDernierTest||0) < JOUR) return;
+
+  function noter(){ DB.settings.majDernierTest = Date.now(); save(); }
+  try {
+    return window.comproxi.maj.verifier().then(function(r){
+      noter();
+      if (!r || !r.ok) return;                                   // muet
+      if (r.aJour || !r.disponible) return;                      // rien de neuf
+      if (r.disponible === DB.settings.majEcartee) return;       // déjà écartée
+      afficherMajbar(r.disponible, r.version);
+    }).catch(function(){ noter(); });                            // muet aussi
+  } catch (e) { /* muet : aucune annonce ne vaut un message d'erreur */ }
+}
+annoncerMaj();
 addEventListener('beforeunload', function(){ if (D && isRunning(D)) D.lastSeen=Date.now(); save(); });
 </script>
 </body>

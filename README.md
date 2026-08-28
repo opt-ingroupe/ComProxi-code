@@ -35,14 +35,27 @@ lancement** — 12 secondes d'attente à chaque démarrage, et rien n'était jam
 nettoyé derrière. L'installeur démarre en moins d'une seconde et ne laisse
 rien traîner.*
 
+**Astuce Windows 11, et elle évite un faux départ :** par défaut, Windows
+range **toute icône nouvelle** dans le menu « ^ », à gauche de l'horloge — on
+croit alors que l'application ne s'est pas lancée. Ouvre ce menu, attrape
+l'icône ComProxi et **fais-la glisser sur la barre**. Le geste ne se fait
+qu'une fois. *Le guide du premier lancement le montre aussi.*
+
 Le fichier `LISEZ-MOI.txt`, joint à chaque release, explique tout le reste :
 l'avertissement Windows du premier lancement, la mise en veille dans la zone
-de notification, les raccourcis clavier et la sauvegarde des données.
+de notification, le panneau qui compte sans ouvrir l'application, et la
+sauvegarde des données.
 
 ---
 
 ## Ce que fait l'application
 
+- **Un guide au premier lancement** — quatorze étapes qui font le tour de
+  l'application en montrant les **vrais** boutons : il change d'onglet,
+  éclaire ce dont il parle et l'explique en une phrase. Les quatre dernières
+  sont des dessins animés du panneau de la zone de notification, qui est une
+  fenêtre à part. On peut le passer, et le rouvrir à tout moment par le
+  « ? » en haut à droite.
 - **L'avance et le retard en temps réel** — un anneau de progression et un
   indicateur de rythme, rafraîchis chaque seconde, sur un objectif de
   3,5 clôtures par heure. C'est le cœur de l'outil : pas le total brut, mais
@@ -65,16 +78,21 @@ de notification, les raccourcis clavier et la sauvegarde des données.
   savoir ni les congés, ni les rotations, ni un jour non travaillé : elle
   ne suppose donc plus rien, elle constate. Les objectifs se règlent en
   taux horaires — CPH, PPH et **VPH**.
-- **Des mises à jour à la demande** — un bouton dans les Réglages dit s'il
-  existe une version plus récente, la télécharge et l'installe. Rien ne part
-  tout seul : l'application ne se connecte que si vous le lui demandez.
+- **Des mises à jour annoncées, jamais imposées** — un bandeau prévient
+  qu'une version plus récente existe. L'application regarde à l'ouverture,
+  **au plus une fois par jour**, et ne demande jamais que « quelle est la
+  dernière version ? ». Le téléchargement puis l'installation restent **deux
+  clics volontaires**, depuis le bouton « Vérifier » des Réglages.
   **Mets toujours à jour par ce bouton**, jamais en retéléchargeant
   l'installeur à la main : par le bouton, Windows garde ton icône épinglée
   dans la barre des tâches et ton lancement au démarrage ; en réinstallant à
   la main, il les oublie. *L'installeur lancé par l'application met les
   anciens fichiers de côté au lieu de les supprimer — c'est toute la
   différence.*
-- **Un graphique heure par heure**, clôtures et propositions superposées.
+- **Un graphique heure par heure** — trois barres côte à côte, et **chacune
+  compte une seule chose** : les clôtures, les propositions (ventes
+  comprises), et les forfaits vendus. Une vente fait donc monter deux
+  barres, et c'est juste : une vente *est* une proposition.
 - **De quoi tenir dans la durée** — des badges à décrocher chaque jour et
   chaque mois, en trois niveaux de difficulté, des records personnels et une
   série de jours réussis qu'on essaie de ne pas casser. C'est assumé : un
@@ -82,9 +100,12 @@ de notification, les raccourcis clavier et la sauvegarde des données.
 - **La mémoire des journées passées** — historique, journal détaillé,
   sauvegarde complète, export vers Excel, et un résumé prêt à coller dans
   Teams.
-- **Des raccourcis clavier** pour compter sans quitter ses dossiers des yeux :
-  `C` clôture · `P` proposition · `V` vente · `F` un forfait de plus au
-  même abonné · `A` annuler · `Espace` démarrer / reprendre / pause.
+- **Tout se compte au clic** — trois boutons « +1 » (clôture, proposition,
+  vente), plus « +1 forfait » pour l'abonné qui repart avec plusieurs lignes.
+  *Les raccourcis clavier ont été retirés : une touche frappée par mégarde
+  comptait un chiffre faux sans rien signaler. Pour compter sans quitter ses
+  dossiers des yeux, le panneau de la zone de notification fait le même
+  travail, sans même ouvrir l'application.*
 
 ## Tes données ne sortent jamais de ta machine
 
@@ -92,12 +113,16 @@ de notification, les raccourcis clavier et la sauvegarde des données.
 serveur, pas de base partagée, aucune donnée client enregistrée — uniquement
 tes compteurs, écrits dans ton profil Windows (`%APPDATA%\ComProxi`).
 
-*Une seule chose sort, et seulement si tu la demandes :* depuis la 1.11.0, le
-bouton « Vérifier » des Réglages demande à GitHub quelle est la dernière
-version publiée. Il n'envoie **rien** — ni tes chiffres, ni ton nom, ni quoi
-que ce soit d'autre —, et il ne part **jamais tout seul** : ni au démarrage,
-ni sur minuteur. Tant que personne ne clique, l'application ne se connecte à
-rien.
+*Une seule question sort de ta machine, et c'est toujours la même :* depuis la
+1.11.0, ComProxi demande à GitHub **quelle est la dernière version publiée**.
+Il n'envoie **rien** d'autre — ni tes chiffres, ni ton nom, ni quoi que ce
+soit. Cette question est posée à l'ouverture, **au plus une fois par jour**,
+pour t'avertir qu'une version plus récente existe ; et à tout moment si tu
+cliques sur « Vérifier » dans les Réglages.
+
+**Être prévenu n'est pas être mis à jour :** rien ne se télécharge et rien ne
+s'installe sans que tu cliques. Si ton réseau n'atteint pas GitHub, le bandeau
+ne s'affiche simplement pas — aucune erreur, aucun message.
 
 C'est un choix de conception, pas un oubli : l'outil est personnel, et ses
 chiffres n'ont à remonter à personne. C'est aussi ce qui le rend utilisable
@@ -161,10 +186,15 @@ toujours**. C'est un filet, pas un correctif miracle : par le bouton de mise
 à jour, le chemin ne bouge pas.
 
 **Sur les mises à jour, et c'est le seul appel réseau de l'application.**
-ComProxi ne se connecte à rien tant que personne ne clique. Il n'y a aucune
-vérification au démarrage, aucun minuteur, aucun envoi : le bouton
-« Vérifier » des Réglages demande à GitHub quelle est la dernière version,
-et rien d'autre ne sort de la machine. Vos chiffres, eux, ne bougent
+ComProxi pose à GitHub une seule question — « quelle est la dernière version
+publiée ? » — et rien d'autre ne sort de la machine. Elle est posée à
+l'ouverture, **au plus une fois par jour**, et à chaque clic sur
+« Vérifier ». Il n'existe **aucun minuteur**, et **l'échec est muet** : un
+poste qui n'atteint pas GitHub ne voit simplement rien.
+
+*⚠ Ce paragraphe affirmait « aucune vérification au démarrage » jusqu'à la
+1.11.2. C'était vrai alors ; ça ne l'est plus depuis la 1.12.0, et il vaut
+mieux le dire que de laisser le texte mentir.* Vos chiffres, eux, ne bougent
 jamais — ils restent sur le poste, comme depuis le premier jour.
 
 **Pourquoi la fabrication se fait en quatre temps.** `signAndEditExecutable`

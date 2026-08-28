@@ -25,6 +25,13 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
       → puis sur « Exécuter quand même ».
   Windows ne te le redemandera plus ensuite.
 
+• Au tout premier lancement, ComProxi te demande ton prénom,
+  puis un GUIDE s'ouvre tout seul : il fait le tour de
+  l'application en quatorze étapes, en te montrant les VRAIS
+  boutons — il change d'onglet et éclaire ce dont il parle.
+  Tu peux le passer à tout moment, et le rouvrir quand tu veux
+  par le « ? » en haut à droite.
+
 ──────────────────────────────────────────────────────────────
 2. FERMER = MISE EN VEILLE (zone de notification / tray)
 ──────────────────────────────────────────────────────────────
@@ -36,10 +43,19 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
       CLIC          → ouvre le panneau ; un second clic le referme.
                       Il tient en trois colonnes :
                       clôtures, propositions, ventes. Chacune porte
-                      son compte du jour, son taux (CPH, PPH, VPH),
-                      son bouton +1 et son propre « annuler ». Tu
-                      comptes sans rouvrir l'application. Un clic
-                      ailleurs, ou la touche Échap, le referme.
+                      son compte du jour, son taux et son bouton +1.
+                      Un clic sur la BANDE DE CHIFFRES bascule les
+                      trois colonnes sur le MOIS — c'est là que se
+                      lisent le CPH, le PPH et le VPH mensuels.
+                      Dessous, UN SEUL bouton « ↩ Annuler une
+                      clôture » : c'est le seul geste qu'on défait
+                      vraiment sur le terrain, quand un client
+                      rappelle. Les annuler des propositions et des
+                      ventes restent dans la grande fenêtre.
+                      Tout en bas, « Action ▾ » déplie Démarrer,
+                      Terminer, Un forfait de plus, et Ouvrir le
+                      compteur.
+                      Un clic ailleurs, ou la touche Échap, referme.
       DOUBLE-CLIC   → la fenêtre complète s'ouvre.
       CLIC DROIT    → « Ouvrir le compteur » ou
                       « Quitter ComProxi » (pour quitter
@@ -59,17 +75,28 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
 ──────────────────────────────────────────────────────────────
 • En arrivant : clique « ▶ Démarrer ».
 • Au déjeuner / en pause : clique « ⏸ Pause ».
-• Pour compter, sans lâcher tes dossiers des yeux :
-      C = une clôture
-      P = une proposition mobile
-      V = une vente signée (compte 1 proposition et 1 vente)
-      F = un forfait de PLUS au même abonné — sans compter
-          une proposition de plus. C'est le cas de l'abonné
-          qui repart avec deux ou trois forfaits : ça reste
-          UNE proposition, comme dans le logiciel officiel.
-          Le bouton n'apparaît qu'après une vente.
-      A = annuler la dernière action, quelle qu'elle soit
-      Espace = démarrer / mettre en pause
+• Pour compter, tout se fait au CLIC — trois boutons « +1 » :
+      +1 Clôture     = un dossier clôturé
+      +1 Proposition = une proposition mobile
+      +1 Vente       = une vente signée
+                       (compte 1 proposition ET 1 vente)
+      +1 forfait     = un forfait de PLUS au même abonné,
+                       SANS compter une proposition de plus.
+                       C'est le cas de l'abonné qui repart avec
+                       deux ou trois forfaits : ça reste UNE
+                       proposition, comme dans le logiciel
+                       officiel. Ce bouton n'apparaît qu'après
+                       une vente.
+
+  Il n'y a plus de raccourcis clavier : une touche frappée par
+  mégarde comptait un chiffre faux sans rien dire. Pour compter
+  sans lâcher tes dossiers des yeux, sers-toi du petit panneau
+  de la zone de notification (voir plus haut) : il compte sans
+  que l'application prenne de place à l'écran.
+
+  Seule touche restante : Échap ferme une fenêtre — et depuis
+  Badges, Records, Journal ou Partage, elle te ramène à
+  « Aujourd'hui ».
 
 • Chaque catégorie a AUSSI son propre « ↩ annuler », sous son
   bouton : il ne retire que de cette catégorie-là. Annuler une
@@ -85,14 +112,31 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
 • TROIS TAUX, ET C'EST TOUT CE QU'IL FAUT RETENIR :
       CPH = clôtures par heure   (attendu : 3,5)
       PPH = propositions / heure (attendu : 1)
-      VPH = ventes par heure     (déduit des ventes du mois)
+      VPH = ventes par heure     (attendu : 0,07 — soit environ
+                                  10 ventes sur un mois complet)
 
-• DEUX VUES, en haut de l'écran :
+• SIX ONGLETS, en haut de l'écran. Les deux premiers pilotent :
       « Aujourd'hui »  → où tu en es de ta journée.
-      « Ce mois-ci »   → où tu en es du mois, et surtout
-                         CE QU'IL TE RESTE À FAIRE.
-  C'est le mois que l'entreprise regarde : les taux y sont
-  instables les premiers jours, puis ils se stabilisent.
+      « Mois »         → où tu en es du mois. C'est celui que
+                         l'entreprise regarde ; les taux y sont
+                         instables les premiers jours, puis ils
+                         se stabilisent.
+  Les flèches ‹ › ouvrent les mois précédents.
+  Les quatre autres se consultent : Badges, Records, Journal,
+  Partage & sauvegarde.
+
+  CE QUE LE MOIS NE FAIT PLUS : il ne dit plus « il te reste
+  X clôtures ». Ce compte supposait connus les jours à venir —
+  tes congés, tes rotations. Il dit désormais où tu en es SUR
+  CE QUE TU AS TRAVAILLÉ, et sa cible grandit à chaque journée
+  travaillée.
+
+• UNE ERREUR SE RÉPARE, dans l'onglet « Journal » : chaque
+  geste y est repris avec son heure, et le ✕ au bout de la
+  ligne le supprime — sur n'importe quelle journée du mois.
+  Sur une vente, deux gestes de plus : ↓ retire la vente en
+  gardant la proposition ; ↥ la rattache à la vente
+  précédente, quand c'était le même abonné.
 
 ──────────────────────────────────────────────────────────────
 4. TES DONNÉES
@@ -137,14 +181,23 @@ MERCI DE COMMENCER PAR LIRE CES QUELQUES LIGNES.
 ──────────────────────────────────────────────────────────────
 6. LES MISES À JOUR
 ──────────────────────────────────────────────────────────────
-• Dans les Réglages ⚙, un bouton « Vérifier » demande à GitHub
-  s'il existe une version plus récente, la télécharge et
-  l'installe. ComProxi se ferme et se rouvre tout seul.
+• ComProxi te PRÉVIENT quand une version plus récente existe :
+  un bandeau bleu apparaît en haut de la fenêtre. Il regarde
+  au plus UNE FOIS PAR JOUR, à l'ouverture. « Plus tard »
+  écarte cette version-là ; la suivante te sera signalée.
 
-• RIEN NE PART TOUT SEUL : pas de vérification au démarrage,
-  pas de minuteur, et AUCUNE de tes données ne sort. La
-  question posée est « quelle est la dernière version ? »,
-  rien d'autre.
+• Dans les Réglages ⚙, un bouton « Vérifier » fait la même
+  demande quand tu veux, puis télécharge et installe.
+  ComProxi se ferme et se rouvre tout seul.
+
+• RIEN NE S'INSTALLE TOUT SEUL, et AUCUNE de tes données ne
+  sort. La seule question posée à GitHub est « quelle est la
+  dernière version ? » — rien d'autre. Te prévenir, oui ;
+  télécharger et installer, seulement si tu cliques.
+
+• Si ton réseau n'atteint pas GitHub, le bandeau ne s'affiche
+  simplement pas : aucune erreur, rien qui clignote. Tout le
+  reste fonctionne hors ligne, comme d'habitude.
 
 • ⚠ METS TOUJOURS À JOUR PAR CE BOUTON, jamais en
   retéléchargeant l'installeur à la main. Par le bouton,
